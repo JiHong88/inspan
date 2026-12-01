@@ -1,0 +1,138 @@
+name: Publish to PyPI
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Package version to publish (must match src/inspan/__init__.py)
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-pypi
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.repository == 'JiHong88/inspan' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      artifact-id: ${{ steps.distributions.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - name: Require successful Core CI for this commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/core.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=1" \
+            --jq '.workflow_runs[0] | {head_sha, status, conclusion, html_url}' > core-ci.json
+          cat core-ci.json
+          jq --exit-status --arg sha "$GITHUB_SHA" \
+            '.head_sha == $sha and .status == "completed" and .conclusion == "success"' core-ci.json
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
+        with:
+          python-version: '3.14'
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: '22'
+          package-manager-cache: false
+      - name: Check the requested version
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          import runpy
+
+          actual = runpy.run_path('src/inspan/__init__.py')['__version__']
+          requested = os.environ['RELEASE_VERSION']
+          if actual != requested:
+              raise SystemExit(f'Requested {requested!r}, but the package version is {actual!r}')
+          print(f'Building Inspan {actual}')
+          PY
+      - name: Install build and verification dependencies
+        run: python -m pip install -r requirements.txt build twine
+      - name: Check documentation contracts
+        working-directory: tests
+        run: python -m unittest test_agent_docs
+      - name: Verify the installed distribution
+        run: python tools/check_distribution.py
+      - name: Build the source archive and its wheel
+        run: |
+          python -m build --outdir dist
+          python -m twine check --strict dist/*
+      - name: Check release archive contents
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          python - <<'PY'
+          import os
+          from pathlib import Path, PurePosixPath
+          import tarfile
+          import zipfile
+
+          version = os.environ['RELEASE_VERSION']
+          expected = {f'inspan-{version}.tar.gz', f'inspan-{version}-py3-none-any.whl'}
+          paths = sorted(Path('dist').iterdir())
+          if {path.name for path in paths} != expected:
+              raise SystemExit('Unexpected distribution files')
+          forbidden = {'tests', 'runs', '.docs', '.pypirc', '.env', 'TODO.md', '__pycache__', '.DS_Store'}
+          for path in paths:
+              if path.suffix == '.whl':
+                  with zipfile.ZipFile(path) as archive:
+                      names = archive.namelist()
+              else:
+                  with tarfile.open(path) as archive:
+                      names = archive.getnames()
+              rejected = [name for name in names if forbidden.intersection(PurePosixPath(name).parts)
+                          or name.endswith(('.pyc', '.pyo'))]
+              if rejected:
+                  raise SystemExit(f'Excluded files in {path.name}: {rejected}')
+              print(f'{path.name}: {len(names)} entries checked')
+          PY
+      - name: Smoke-test the release wheel outside the checkout
+        run: |
+          python -m venv "$RUNNER_TEMP/inspan-release-check"
+          release_python="$RUNNER_TEMP/inspan-release-check/bin/python"
+          "$release_python" -m pip install dist/*.whl
+          "$release_python" -m pip check
+          cd "$RUNNER_TEMP"
+          "$release_python" -m inspan --version
+          mkdir release-example
+          "$release_python" -m inspan init release-example --name 'Release check'
+          "$release_python" -m inspan validate --project release-example
+      - name: Save the verified distributions
+        id: distributions
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: inspan-${{ inputs.version }}
+          path: dist/*
+          if-no-files-found: error
+          retention-days: 30
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment:
+      name: pypi
+      url: https://pypi.org/project/inspan/
+    permissions:
+      id-token: write
+    steps:
+      - name: Download the verified distributions
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact-id }}
+          path: dist
+      - name: Publish with PyPI Trusted Publishing
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3

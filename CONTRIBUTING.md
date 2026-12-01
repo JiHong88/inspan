@@ -1,8 +1,8 @@
 # Contributing to Inspan
 
 This guide describes the local development
-workflow. The repository is [JiHong88/inspan](https://github.com/JiHong88/inspan);
-releases are not published to PyPI.
+workflow. The repository is [JiHong88/inspan](https://github.com/JiHong88/inspan).
+The [PyPI publishing workflow](.github/workflows/publish.yml) builds and publishes releases through GitHub Actions.
 The project is licensed under the [MIT License](LICENSE).
 
 ## Development setup
@@ -192,26 +192,41 @@ Complete these checks before publication:
    [English](guide/en/getting-started.md#install-update-and-uninstall) and
    [Korean](guide/ko/getting-started.md#설치업데이트제거) guides with the distribution being released.
 
-The following steps publish or expose release material and require the maintainer's decision:
+### Publish through GitHub Actions
 
-1. Make the GitHub repository public before distributing its source in a package.
-2. Upload to TestPyPI and check installation and the quick start:
+Publication is an explicit maintainer action. The workflow runs only through **Run workflow** on `main`;
+commits and pull requests do not publish packages.
 
-   ```bash
-   python -m twine upload --repository testpypi "dist/$release_version/"*
-   pipx install --index-url https://test.pypi.org/simple/ --pip-args="--extra-index-url https://pypi.org/simple/" "inspan==$release_version"
-   ```
+Configure a PyPI Trusted Publisher with these exact values. For the first upload, use the account's
+**Publishing** page to add a pending publisher; later releases use the same publisher.
 
-   Stop and correct failures before tagging or uploading to PyPI.
-3. Create and push the version tag, then upload the same distribution files tested in the previous step:
+| PyPI field | Value |
+| --- | --- |
+| Project name | `inspan` |
+| Owner | `JiHong88` |
+| Repository | `inspan` |
+| Workflow filename | `publish.yml` |
+| Environment | `pypi` |
 
-   ```bash
-   git tag -a "v$release_version" -m "Inspan $release_version"
-   git push origin "v$release_version"
-   python -m twine upload "dist/$release_version/"*
-   ```
+The workflow's publishing job uses the GitHub environment `pypi` and requests a short-lived OIDC token.
+No PyPI API token secret is needed. The build job has no publishing permission; the publishing job downloads
+the exact artifact produced by the build job and does not check out or execute project source.
 
-4. Create a GitHub Release from that tag, use the prepared notes as its body and attach the distribution files.
+1. Push the release commit to `main` and wait for its **Core contracts** workflow to finish successfully.
+   The publishing workflow checks the exact commit SHA and stops if that CI run is missing, unfinished or unsuccessful.
+2. Open **Actions → Publish to PyPI → Run workflow**, select `main`, and enter the package version, such as `1.0.0`.
+   The input must match `src/inspan/__init__.py`. The workflow checks the docs and installed distribution, builds
+   a source archive and a wheel from that archive, checks their contents, and smoke-tests the release wheel.
+3. The publishing job uploads those verified files to PyPI. Confirm that both files appear on the release page,
+   then install the published version in a fresh environment and exercise the quick start.
+4. Create the matching `v<version>` tag and GitHub Release at the workflow's commit. Use the prepared release notes
+   and attach the distributions downloaded from that workflow run's artifact; do not rebuild them for the attachment.
+
+The workflow targets production PyPI. TestPyPI is a separate service and requires its own publisher or API token
+if a maintainer chooses to rehearse publication there. A saved pending publisher alone does not create a project
+or reserve its name; the first successful upload does.
+
+See [PyPI's Trusted Publishing guide](https://docs.pypi.org/trusted-publishers/using-a-publisher/) for the authentication flow.
 
 If a published package is wrong, yank that version on PyPI and publish the correction under a new version.
 Keep existing tags; create a new tag for the corrected release. PyPI does not allow reusing a published version.
