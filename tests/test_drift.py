@@ -2,6 +2,7 @@
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import unittest
 import json
+from pathlib import Path
 import shlex
 import subprocess
 
@@ -315,13 +316,16 @@ class DriftReportTests(DriftCase):
         plain = subprocess.run([*CLI, 'drift'], cwd=app, capture_output=True, text=True, encoding='utf-8', timeout=60)
         self.assertEqual(plain.returncode, 0, plain.stderr)
         command, rest = json.loads(plain.stdout)['suggestion']['next'].split(' writes ')
-        self.assertRegex(command, r'^inspan drift --suggest-out design/register-\d+\.proposal\.json$')
+        argv = shlex.split(command)
+        self.assertEqual(argv[:3], ['inspan', 'drift', '--suggest-out'])
+        self.assertEqual(len(argv), 4)
+        self.assertRegex(Path(argv[3]).as_posix(), r'^design/register-\d+\.proposal\.json$')
         coverage = open_items(self.project)['categories']['coverage']['items']
         self.assertEqual(next(i['next'] for i in coverage if i.get('path') == 'lib/b.py'), command)
         written = subprocess.run([*CLI, *shlex.split(command)[1:]], cwd=app, capture_output=True, text=True,
                                  encoding='utf-8', timeout=60)
         self.assertEqual(written.returncode, 0, written.stderr)
-        draft = json.loads((app / command.split()[-1]).read_text(encoding='utf-8'))
+        draft = json.loads((app / argv[3]).read_text(encoding='utf-8'))
         self.assertEqual([op['artifact']['path'] for op in draft['operations'] if op['action'] == 'create_artifact'], ['lib/b.py'])
 
     def test_unobserved_files_fold_into_one_count_unless_details(self):

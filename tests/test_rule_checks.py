@@ -8,7 +8,11 @@ reads as before.
 """
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import json
+import ntpath
+from pathlib import PureWindowsPath
 import shutil
+from types import SimpleNamespace
+import unittest
 from unittest.mock import patch
 
 from test_artifact_model import binding
@@ -157,6 +161,21 @@ class WmsCase(DriftCase):
 
     def hits(self, report):
         return sorted((i['path'], i['checkId'], tuple(h['line'] for h in i['hits'])) for i in report['items'])
+
+
+class NativePathTests(unittest.TestCase):
+    def test_windows_full_sweep_keeps_nested_paths_in_the_design_path_format(self):
+        root = PureWindowsPath(r'C:\project\.inspan')
+        folders = ['frontend', '.inspan', 'node_modules']
+        walked = [(str(root.parent), folders, ['README.md']),
+                  (r'C:\project\frontend\src\pages', [], ['New.tsx'])]
+        with patch.object(rule_check, 'Path', PureWindowsPath), \
+                patch.object(rule_check, 'app_repository', return_value=(None, '')), \
+                patch.object(rule_check.os.path, 'relpath', ntpath.relpath), \
+                patch.object(rule_check.os, 'walk', return_value=walked):
+            files = rule_check._all_files(root, SimpleNamespace(artifacts={}))
+        self.assertEqual(files, {'README.md': False, 'frontend/src/pages/New.tsx': False})
+        self.assertEqual(folders, ['frontend'])
 
 
 class EngineTests(WmsCase):

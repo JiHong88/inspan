@@ -66,6 +66,34 @@ class ServerCase(GuiCase):
         return json.loads(data)
 
 
+class StartupBurstTests(GuiCase):
+    def test_requests_queued_before_the_accept_loop_all_receive_a_response(self):
+        server = make_server(self.project, 0)
+        clients, thread = [], None
+        try:
+            # Delay accepting until the entire page-load burst has reached the
+            # listener: this exercises the socket queue, independently of locks
+            # and of how fast the test machine schedules handler threads.
+            for _ in range(12):
+                client = http.client.HTTPConnection(*server.server_address, timeout=5)
+                clients.append(client)
+                client.request('GET', '/', headers={'Host': f'127.0.0.1:{server.server_address[1]}'})
+            thread = threading.Thread(target=server.serve_forever, daemon=True)
+            thread.start()
+            for client in clients:
+                response = client.getresponse()
+                body = response.read()
+                self.assertEqual(response.status, 200)
+                self.assertIn(server.app.token.encode(), body)
+        finally:
+            for client in clients:
+                client.close()
+            if thread is not None:
+                server.shutdown()
+                thread.join(timeout=5)
+            server.server_close()
+
+
 class SurfaceTests(ServerCase):
     def test_index_carries_the_token_and_security_headers(self):
         response, data = self.request('/', token=False)

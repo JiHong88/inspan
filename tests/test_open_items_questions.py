@@ -3,6 +3,7 @@
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import json
 import os
+from pathlib import Path
 import shlex
 import shutil
 import unittest
@@ -112,10 +113,11 @@ class LedgerQuestionTests(unittest.TestCase):
         self.assertEqual((report['counts']['questions'], report['scope']['openQuestions']), (4, 4))
         self.assertGreaterEqual(report['owners']['human'], 3)
         stale, days = category['items'][0], category['items'][1]
-        self.assertEqual(stale['next'], f"inspan bulk link {l5} b_access --proposal-file '<answered-proposal.json>' "
-                                        f"--out {self.root / 'l5-r6.json'} --project {self.app}")
+        self.assertEqual(stale['next'], shlex.join(['inspan', 'bulk', 'link', str(l5), 'b_access', '--proposal-file',
+                                                   '<answered-proposal.json>', '--out', str(self.root / 'l5-r6.json'),
+                                                   '--project', str(self.app)]))
         self.assertEqual(days['next'], shlex.join(['inspan', 'bulk', 'map', str(l5), '--index', str(self.paths['index']),
-                                                   '--file', where_case.DESIGN]) + f" --project {self.app}")
+                                                   '--file', where_case.DESIGN, '--project', str(self.app)]))
         self.assertNotIn('approvalMode', days)  # asked of the person in every approval mode
         # The gate: `any` and `questions` fail on them; the AI's items alone count with --owner ai.
         self.assertEqual(gate(report, ['questions'])['status'], 'failed')
@@ -227,10 +229,11 @@ class LedgerQuestionTests(unittest.TestCase):
         # because the newer ledger holds its batch without it.
         self.assertEqual([item['questionId'] for item in category['items']], ['q_left', 'q_later', 'q_extra', 'q_carry'])
         self.assertEqual((rows['q_left']['ledger'], rows['q_left']['ledgers']), (str(c), [str(a), str(b), str(c)]))
-        self.assertEqual(rows['q_left']['next'], f"inspan bulk link {c} b_access --proposal-file '<answered-proposal.json>' "
-                                                 f"--out {work / 'c' / 'ledger-6-r7.json'} --project {self.app}")
+        self.assertEqual(rows['q_left']['next'], shlex.join(['inspan', 'bulk', 'link', str(c), 'b_access', '--proposal-file',
+                                                           '<answered-proposal.json>', '--out',
+                                                           str(work / 'c/ledger-6-r7.json'), '--project', str(self.app)]))
         self.assertEqual((rows['q_extra']['ledger'], rows['q_extra']['ledgers']), (str(c), [str(b), str(c)]))
-        self.assertTrue(rows['q_extra']['next'].startswith(f'inspan bulk map {c} --index {index}'))
+        self.assertTrue(rows['q_extra']['next'].startswith(shlex.join(['inspan', 'bulk', 'map', str(c), '--index', index])))
         self.assertEqual(category['superseded'], [{'questionId': 'q_days', 'batchId': 'b_archive', 'ledger': str(c)}])
         self.assertEqual(category['unread'], [])
         # Named one by one: the same merge; the folded command repeats every --ledger.
@@ -248,7 +251,7 @@ class LedgerQuestionTests(unittest.TestCase):
                                           '--ledger', b)
         self.assertEqual(json.loads(out)['categories']['questions']['folded']['details'],
                          shlex.join(['inspan', 'open-items', '--category', 'questions', '--details', '--ledger', str(a),
-                                     '--ledger', str(b)]) + f' --project {self.app}')
+                                     '--ledger', str(b), '--project', str(self.app)]))
 
     def test_the_index_is_found_beside_the_ledger_folder_and_in_the_design_folder(self):
         work = self.forked()
@@ -307,8 +310,8 @@ class LedgerQuestionTests(unittest.TestCase):
         (self.app / 'design' / 'bulk' / 'ledger-5b.json').write_text(json.dumps(fork), encoding='utf-8')
         found = resolve_ledger(self.app, cwd=self.root / 'nowhere')
         self.assertEqual(found['reason'], 'LEDGER_AMBIGUOUS')
-        self.assertIn(f"--ledger {self.app / 'design' / 'bulk' / 'docs' / 'ledger-5.json'} --ledger "
-                      f"{self.app / 'design' / 'bulk' / 'ledger-5b.json'}", found['message'])
+        self.assertIn(shlex.join(['--ledger', str(self.app / 'design/bulk/docs/ledger-5.json'), '--ledger',
+                                 str(self.app / 'design/bulk/ledger-5b.json')]), found['message'])
         # Bounded: more folders below <app>/design than are read chooses nothing.
         for number in range(FIND_FOLDERS):
             (self.app / 'design' / f'more-{number:02d}').mkdir()
@@ -331,7 +334,7 @@ class LedgerQuestionTests(unittest.TestCase):
         self.assertEqual([row['questionId'] for row in human['rows'] if row['category'] == 'questions'],
                          ['q_days', 'q_later', 'q_carry'])
         self.assertEqual(human['byCategory']['questions'], 3)
-        self.assertTrue(human['rows'][0]['command'].startswith(f'inspan bulk map {l5}'))
+        self.assertTrue(human['rows'][0]['command'].startswith(shlex.join(['inspan', 'bulk', 'map', str(l5)])))
         self.assertEqual([row['questionId'] for row in result['work']['ai']['rows'] if row['category'] == 'questions'],
                          ['q_left'])
         # More than FOLD_AT of one category: one folded entry, its rows left to ?category=.
@@ -439,8 +442,8 @@ class ConflictQuestionTests(ConflictCase):
                          {'digest': None, 'known': 0, 'new': 1})
         questions['items'] = left
         item, = conflicts['items']
-        relink = ("inspan bulk link /w/ledger-3.json b_x --proposal-file '<answered-proposal.json>' "
-                  "--out /w/ledger-3-r4.json")
+        relink = shlex.join(['inspan', 'bulk', 'link', '/w/ledger-3.json', 'b_x', '--proposal-file',
+                             '<answered-proposal.json>', '--out', str(Path('/w/ledger-3-r4.json'))])
         self.assertEqual(item['owner'], 'human')
         self.assertEqual(item['questions'], [
             {'questionId': 'q_cancel', 'batchId': 'b_x', 'state': 'open', 'blocking': False, 'ledger': '/w/ledger-3.json',

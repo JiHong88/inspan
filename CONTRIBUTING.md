@@ -88,6 +88,14 @@ Fresh host behavior is measured with the [host behavior evals](docs/evals.md) (`
 real host only when you start them, and their reference runs and scorer are covered by the unit suite.
 See [what the tests protect](tests/README.md) and the [CI configuration](.github/workflows/core.yml).
 
+Core CI runs for changes to product source, bundled contracts, tests, verification tools, package metadata,
+the license, runtime requirements, or the Core and publishing workflows. README, guide and branding edits run the
+[Pages checks](.github/workflows/pages.yml) without repeating the six-platform Core matrix.
+Both workflows can also be started manually. The Core path lists are checked against
+[the release gate's input list](tools/check_release_ci.py) by `test_release_ci`.
+The fast Core job uses the minimum supported Python version, 3.10, and checks documented commands and the
+release gate before the six-platform matrix starts.
+
 ## Preserve the contracts
 
 - Keep semantic decisions in agent workflows and deterministic checks in the Core. The CLI and the GUI must call the same Core APIs.
@@ -167,8 +175,10 @@ Complete these checks before publication:
    user-facing release notes for the GitHub Release body; the repository does not keep a separate changelog file.
 2. Set the chosen version in `src/inspan/__init__.py` and check `inspan --version`. Reinstall an editable development
    install with `python -m pip install -e .` after a version change so its installed metadata is refreshed too.
-3. Require successful `main` CI results: `harness-quick`, the six macOS/Linux/Windows × Python 3.10/3.14 combinations,
-   and `gui-assets`. Having a workflow file is not evidence that its jobs passed.
+3. Require successful `main` CI results covering the release's Core inputs: `harness-quick`, the six
+   macOS/Linux/Windows × Python 3.10/3.14 combinations, and `gui-assets`. A subsequent documentation-only commit
+   can use that result only while every Core input remains unchanged. Having a workflow file is not evidence
+   that its jobs passed.
 4. Check and build the distributions from the repository root:
 
    ```bash
@@ -212,8 +222,13 @@ The workflow's publishing job uses the GitHub environment `pypi` and requests a 
 No PyPI API token secret is needed. The build job has no publishing permission; the publishing job downloads
 the exact artifact produced by the build job and does not check out or execute project source.
 
-1. Push the release commit to `main` and wait for its **Core contracts** workflow to finish successfully.
-   The publishing workflow checks the exact commit SHA and stops if that CI run is missing, unfinished or unsuccessful.
+1. Push the release commit to `main`. If it changes a Core input, wait for **Core contracts** to finish successfully.
+   The publishing workflow requires the latest `main` Core run, triggered by a push or manually, to be successful.
+   Its tested commit must be an ancestor of the release commit, and all [Core input paths](tools/check_release_ci.py) must have no changes
+   between those commits. Missing, unfinished or unsuccessful runs block publication; an older success cannot
+   replace the latest failed run. README, guide and branding-only changes can reuse the ancestor's result.
+   If no eligible run covers the release, start **Actions → Core contracts → Run workflow** on `main` and wait
+   for success. This also covers a push whose relevant changes were omitted by GitHub's path-filter file limit.
 2. Open **Actions → Publish to PyPI → Run workflow**, select `main`, and enter the package version, such as `1.0.0`.
    The input must match `src/inspan/__init__.py`. The workflow checks the docs and installed distribution, builds
    a source archive and a wheel from that archive, checks their contents, and smoke-tests the release wheel.

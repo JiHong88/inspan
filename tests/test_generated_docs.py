@@ -3,6 +3,7 @@ is never overwritten without an acknowledgement. Every project is a temporary co
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import json
 import os
+from pathlib import Path
 import stat
 import subprocess
 from unittest.mock import patch
@@ -349,13 +350,62 @@ class WriteTests(GeneratedDocCase):
     def test_the_file_keeps_its_permission_bits_and_a_new_one_gets_the_umask(self):
         self.mark()
         os.chmod(self.doc, 0o640)
+        existing_mode = stat.S_IMODE(os.stat(self.doc).st_mode)
+        if os.name != 'nt':
+            self.assertEqual(existing_mode, 0o640)
         write_generated_docs(self.project, ['docs/overview.md'])
-        self.assertEqual(stat.S_IMODE(os.stat(self.doc).st_mode), 0o640)
+        self.assertEqual(stat.S_IMODE(os.stat(self.doc).st_mode), existing_mode)
         self.mark('docs/new/overview.md', temp='new')
         mask = os.umask(0o022)
         os.umask(mask)
+        control = self.app / 'docs/mode-control'
+        control.write_bytes(b'normal file creation')
+        new_mode = stat.S_IMODE(os.stat(control).st_mode)
+        if os.name != 'nt':
+            self.assertEqual(new_mode, 0o666 & ~mask)
         write_generated_docs(self.project, ['docs/new/overview.md'])
-        self.assertEqual(stat.S_IMODE(os.stat(self.app / 'docs/new/overview.md').st_mode), 0o666 & ~mask)
+        self.assertEqual(stat.S_IMODE(os.stat(self.app / 'docs/new/overview.md').st_mode), new_mode)
+
+    def test_a_platform_without_fchmod_writes_and_records_the_document(self):
+        aid = self.mark()
+        expected_mode = stat.S_IMODE(self.doc.stat().st_mode)
+        with patch.object(generated_docs.os, 'fchmod', None, create=True), \
+                patch.object(generated_docs.os, 'chmod', wraps=os.chmod) as chmod:
+            [item] = write_generated_docs(self.project, ['docs/overview.md'])['results']
+        self.assertEqual(item['action'], 'written')
+        self.assertEqual(self.state(aid), 'current')
+        self.assertEqual(len(observation_records(self.project, aid)), 1)
+        chmod.assert_called_once()
+        temporary, mode = chmod.call_args.args
+        self.assertEqual((Path(temporary).parent, mode), (self.doc.parent.resolve(), expected_mode))
+        self.assertFalse(Path(temporary).exists())
+
+    def test_a_permission_failure_closes_the_temporary_file_and_preserves_the_document(self):
+        before = self.doc.read_bytes()
+        mkstemp = generated_docs.tempfile.mkstemp
+
+        def refuse(*args):
+            raise PermissionError('mode refused')
+
+        for fallback in (False, True):
+            with self.subTest(path_chmod=fallback):
+                opened = []
+
+                def capture(*args, **kwargs):
+                    result = mkstemp(*args, **kwargs)
+                    opened.append(result)
+                    return result
+
+                with patch.object(generated_docs.tempfile, 'mkstemp', capture), \
+                        patch.object(generated_docs.os, 'fchmod', None if fallback else refuse, create=True), \
+                        patch.object(generated_docs.os, 'chmod', side_effect=PermissionError('mode refused')):
+                    with self.assertRaisesRegex(PermissionError, 'mode refused'):
+                        generated_docs._replace_file(self.app, 'docs/overview.md', b'replacement')
+                [(fd, temporary)] = opened
+                with self.assertRaises(OSError):
+                    os.fstat(fd)
+                self.assertFalse(Path(temporary).exists())
+                self.assertEqual(self.doc.read_bytes(), before)
 
     def test_refusals_of_the_whole_call(self):
         self.mark()

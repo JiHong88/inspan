@@ -234,7 +234,7 @@ with project_access(sys.argv[1]):
     print('locked', flush=True)
     sys.stdin.read(1)
 '''
-        env = dict(os.environ, PYTHONPATH=str(Path(api.__file__).parents[1]))
+        env = dict(os.environ, PYTHONPATH=_paths.SRC)
         process = subprocess.Popen([sys.executable, '-c', script, str(self.project)], env=env,
                                    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         try:
@@ -269,7 +269,7 @@ def crash(path, data):
 api.atomic_write = crash
 api.record_git_link(Path(sys.argv[1]), sys.argv[2], actor='test-human')
 '''
-        env = dict(os.environ, PYTHONPATH=str(Path(api.__file__).parents[1]))
+        env = dict(os.environ, PYTHONPATH=_paths.SRC)
         result = subprocess.run([sys.executable, '-c', script, str(self.project), change],
                                 env=env, capture_output=True, timeout=30)
         self.assertEqual(result.returncode, 73, result.stderr)

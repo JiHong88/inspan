@@ -129,7 +129,7 @@ class GuiRepairCommandTests(DisplayCase):
         [record] = check_repairs(self.project)['records']
         with naming_repairs(self.project):
             printed = self.out(DOM_PATH)[1]
-        self.assertIn(f'inspan repair {DOM_PATH} --out {printed}', record['commands'])
+        self.assertIn(f'inspan repair {DOM_PATH} --out {shlex.quote(printed)}', record['commands'])
         detail = self.detail(DOM_PATH)
         self.assertEqual(list(detail['cli']), ['repair', 'check', 'validate', 'history'])  # one record: no `all`
         self.assertEqual(detail['repair'], {'state': 'edited', 'reason': None, 'targets': 1})

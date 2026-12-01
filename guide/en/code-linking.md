@@ -73,6 +73,9 @@ flowchart TD
 The Core does not execute tests. [Getting started](getting-started.md) includes a shell example;
 [implementation workflow](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md) covers evidence and error handling.
 
+Put Inspan options such as `--ran` and `--output` before `--`, and the actual test command and its options after it.
+For `finish`, Inspan options can appear before or after the ChangeSet ID on every supported Python version.
+
 Use `inspan fix --why "<bug and cause>"` for code fixes when the design is already correct, then record tests through the printed second `fix` call.
 
 ### One run for related changes

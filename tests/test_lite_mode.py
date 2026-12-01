@@ -12,6 +12,7 @@ import io
 import json
 import os
 from pathlib import Path
+import re
 import shlex
 import shutil
 import tempfile
@@ -347,9 +348,9 @@ class ChangeCommandTests(PresetJourney):
         text = self.execute('change', 'design/list.proposal.json').stdout
         lines = text.splitlines()
         self.assertTrue(lines[0].startswith('validate-proposal: passed (0 errors, '), lines)
-        self.assertRegex(text, r'\ncompile: chg_\w+, 1 operation -> design/list\.plan\.json\n')
+        self.assertRegex(text, r'\ncompile: chg_\w+, 1 operation -> ' + re.escape(str(Path('design/list.plan.json'))) + r'\n')
         self.assertRegex(text, r'\nprepare: requestHash [0-9a-f]{8}, 0 impact candidates, approval not required '
-                               r'\(mode balanced\) -> design/list\.prepared\.json\n')
+                               r'\(mode balanced\) -> ' + re.escape(str(Path('design/list.prepared.json'))) + r'\n')
         self.assertRegex(lines[-3], r'^apply: applied chg_\w+ \(tx_[0-9a-f]{32}\)$')
         # A managed project: what follows an applied change to an implementation-layer Node.
         change_id = lines[-3].split()[2]
@@ -360,8 +361,9 @@ class ChangeCommandTests(PresetJourney):
         # The first finish call, the tests and the --ran call come as one shell line; a stop (exit 1 or 4) leaves
         # the tests unrun.
         self.assertTrue(lines[-2].endswith('in one shell line (a stop, exit 1 or 4, leaves the tests unrun):'), lines[-2])
-        self.assertEqual(lines[-1], f'  inspan finish {change_id} && {{ <your test command> > design/test.out 2>&1; '
-                                    f'inspan finish {change_id} --ran $? --output design/test.out -- '
+        output = shlex.quote(str(Path('design/test.out')))
+        self.assertEqual(lines[-1], f'  inspan finish {change_id} && {{ <your test command> > {output} 2>&1; '
+                                    f'inspan finish {change_id} --ran $? --output {output} -- '
                                     '<your test command>; }')
 
     def test_nodes_name_the_key_and_title_core_issued_for_each_node_operation(self):
@@ -469,11 +471,12 @@ class ChangeCommandTests(PresetJourney):
         self.assertEqual((result['status'], result['apply']), ('approval_required', None))
         self.assertEqual((result['approvalRequirement']['required'], result['approvalRequirement']['effectiveMode']),
                          (True, 'strict'))
+        prepared, approval = (str(Path('design') / f'principle.{suffix}.json') for suffix in ('prepared', 'approval'))
         self.assertEqual(result['next'], [
-            'inspan apply design/principle.prepared.json --approve --approval design/principle.approval.json'])
+            shlex.join(['inspan', 'apply', prepared, '--approve', '--approval', approval])])
         self.assertEqual(result['nextSteps'], [
-            'inspan approve design/principle.prepared.json --out design/principle.approval.json --by <name>',
-            'inspan apply design/principle.prepared.json --approval design/principle.approval.json'])
+            shlex.join(['inspan', 'approve', prepared, '--out', approval]) + ' --by <name>',
+            shlex.join(['inspan', 'apply', prepared, '--approval', approval])])
         self.assertEqual(model_bytes(self.store), before, 'nothing was applied')
         self.assertEqual(json.loads((self.design / 'principle.prepared.json').read_bytes())['requestHash'],
                          result['requestHash'])
@@ -495,11 +498,12 @@ class ChangeCommandTests(PresetJourney):
         lines = result.stdout.splitlines()
         self.assertIn('Stopped before apply (exit 4)', result.stdout)
         self.assertIn('approval required (mode strict)', result.stdout)
+        prepared, approval = (str(Path('design') / f'value.{suffix}.json') for suffix in ('prepared', 'approval'))
         self.assertEqual(lines[-4:], [
-            '  inspan apply design/value.prepared.json --approve --approval design/value.approval.json',
+            '  ' + shlex.join(['inspan', 'apply', prepared, '--approve', '--approval', approval]),
             "Or step by step (with their own name for <name>; a host AI applies with that file):",
-            '  inspan approve design/value.prepared.json --out design/value.approval.json --by <name>',
-            '  inspan apply design/value.prepared.json --approval design/value.approval.json'])
+            '  ' + shlex.join(['inspan', 'approve', prepared, '--out', approval]) + ' --by <name>',
+            '  ' + shlex.join(['inspan', 'apply', prepared, '--approval', approval])])
 
     def test_project_and_observe_are_carried_into_the_printed_apply_command(self):
         self.write_proposal('design/rule.proposal.json', self.node('rule', 'L0', 'principle', 'Rule'))
@@ -521,7 +525,7 @@ class ChangeCommandTests(PresetJourney):
         (self.design / 'old.approval.json').write_bytes(b'{}\n')
         result = self.change('design/old.proposal.json', code=4)
         self.assertEqual(len(result['notes']), 1)
-        self.assertIn('design/old.approval.json already exists', result['notes'][0])
+        self.assertIn(str(Path('design/old.approval.json')) + ' already exists', result['notes'][0])
 
     def test_a_rejection_left_where_the_approval_goes_is_named_in_the_note(self):
         # The GUI's [Reject] records the rejection where the approval goes; preparing again under the same name
@@ -738,7 +742,8 @@ class ChangeFailureTests(PresetJourney):
         self.assertEqual(result['files'], {'plan': str(folder / 'step.plan.json'), 'prepared': str(folder / 'step.prepared.json')})
         self.assertEqual(len(result['notes']), 1)
         self.assertIn('nothing was applied: apply refused (PRECONDITION_CONFLICT); the plan and prepared files stay', result['notes'][0])
-        self.assertIn(f'inspan apply {folder / "step.prepared.json"} --project {self.directory}', result['notes'][0])
+        self.assertIn(shlex.join(['inspan', 'apply', str(folder / 'step.prepared.json'), '--project', str(self.directory)]),
+                      result['notes'][0])
         self.assertIn('or inspan change again (it writes its own plan and prepared files again)', result['notes'][0])
         self.assertEqual((result['observations']['status'], result['observations']['reason']),
                          ('not_run', 'nothing was applied (apply refused: PRECONDITION_CONFLICT)'))

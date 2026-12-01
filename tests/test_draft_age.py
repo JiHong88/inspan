@@ -1,11 +1,14 @@
 """Draft deadlines use committed history, including reopened and restored spans."""
 import _paths  # noqa: F401
 from copy import deepcopy
+import json
+import os
 from pathlib import Path
 import tempfile
 import time
 from types import SimpleNamespace
 import unittest
+from unittest.mock import patch
 
 from inspan.core.draft_age import draft_rows, draft_spans, ever_confirmed, unsettled_slots
 
@@ -135,6 +138,46 @@ class DraftAgeTests(unittest.TestCase):
         (self.root / 'cache/drafts.json').symlink_to(target)
         self.row(history)
         self.assertEqual(target.read_text(), 'unchanged')
+
+    def test_cache_write_works_without_posix_nofollow_flag(self):
+        (self.root / 'cache').mkdir()
+        history = History(event(0, 'create'))
+        with patch.dict(os.__dict__):
+            os.__dict__.pop('O_NOFOLLOW', None)
+            self.assertEqual(self.row(history)['ageChangeSets'], 0)
+            history.events.append(event(1))
+            self.assertEqual(self.row(history)['ageChangeSets'], 1)
+        cache = json.loads((self.root / 'cache/drafts.json').read_text())
+        self.assertEqual(cache['key']['count'], 2)
+
+    def test_failed_cache_replace_keeps_previous_bytes_and_removes_temporary(self):
+        folder = self.root / 'cache'
+        folder.mkdir()
+        history = History(event(0, 'create'))
+        self.row(history)
+        before = (folder / 'drafts.json').read_bytes()
+        history.events.append(event(1))
+        with patch('inspan.core.model_store.os.replace', side_effect=OSError('replace failed')):
+            self.assertEqual(self.row(history)['ageChangeSets'], 1)
+        self.assertEqual((folder / 'drafts.json').read_bytes(), before)
+        self.assertEqual([p.name for p in folder.iterdir()], ['drafts.json'])
+
+    def test_late_cache_symlink_never_redirects_the_write(self):
+        folder = self.root / 'cache'
+        folder.mkdir()
+        target = self.root / 'unrelated.json'
+        target.write_text('unchanged')
+        replace = os.replace
+
+        def replace_after_link(temporary, destination):
+            Path(destination).symlink_to(target)
+            replace(temporary, destination)
+
+        with patch('inspan.core.model_store.os.replace', side_effect=replace_after_link):
+            self.assertEqual(self.row(History(event(0, 'create')))['ageChangeSets'], 0)
+        self.assertEqual(target.read_text(), 'unchanged')
+        self.assertFalse((folder / 'drafts.json').is_symlink())
+        self.assertEqual(json.loads((folder / 'drafts.json').read_text())['key']['count'], 1)
 
     def test_budget_timeout_returns_none_and_unsettled_slots_omit_holds(self):
         query = self.query([node(content={'x-slot': 'sl_example'})])

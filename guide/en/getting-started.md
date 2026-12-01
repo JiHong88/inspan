@@ -1,30 +1,30 @@
 # From installation to a first change
 
 This walkthrough creates an empty app directory, applies one design change, and records its implementation and test results.
-You need Python 3.10 or later, a local Inspan checkout, and an AI session that can read and edit your app's files.
+You need Python 3.10 or later and an AI session that can read and edit your app's files. Install Inspan from [PyPI](https://pypi.org/project/inspan/).
 For an app that already has code, use [Starting from existing code](existing-code.md).
 
 [Overview](README.md) · [한국어](../ko/getting-started.md) · [Understand the Core](core.md)
 
 ## Installation and application directory
 
-The Inspan checkout contains the tool's source. Your application's directory receives its own `.inspan/` design store.
-Start these commands in a downloaded Inspan checkout.
+Install Inspan in a Python environment. Your application's directory receives its own `.inspan/` design store.
+Run this macOS/Linux example from the directory where you want to create `my-app`.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-inspan --help
+python -m pip install inspan
+inspan --version
 
-mkdir ../my-app
-inspan init ../my-app --name "My App" --preset lite
-cd ../my-app
+mkdir my-app
+inspan init my-app --name "My App" --preset lite
+cd my-app
 inspan validate
 inspan context --summary
 ```
 
-On Windows PowerShell, activate with `.venv\Scripts\Activate.ps1`.
+On Windows PowerShell, replace the first two lines with `py -m venv .venv` and `.venv\Scripts\Activate.ps1`.
 For other installation methods and package maintenance, see [Install, update, and uninstall](#install-update-and-uninstall).
 
 `init` chooses neither an application language nor a framework, and does not initialize Git.
@@ -143,7 +143,7 @@ Interpret `done`, `scopeGate`, `projectGate`, and unexecuted tests together. For
 
 | Problem | First check |
 | --- | --- |
-| `inspan` is not found | Activate the environment where it was installed |
+| `inspan` is not found | Activate its environment; for pipx, run `pipx ensurepath` and open a new terminal |
 | The wrong app's design appears | Check the current directory and `--project` |
 | `STORE_BUSY` | Wait for the other write operation, then retry |
 | An unfinished transaction | Follow recovery instructions; retain the journal |
@@ -154,22 +154,35 @@ The [CLI contract](https://github.com/JiHong88/inspan/blob/main/docs/cli.md) lis
 
 ## Install, update, and uninstall
 
-Install from a local checkout or a built wheel. Python 3.10 or later is required; the installer adds
-`jsonschema` and `rfc3339-validator`. For an installation separate from your application and the editable checkout:
+Install from PyPI with Python 3.10 or later; the installer adds `jsonschema` and `rfc3339-validator`.
+For a reusable environment separate from your application's dependencies, use the following macOS/Linux commands:
 
 ```bash
 python3 -m venv ~/.venvs/inspan
-~/.venvs/inspan/bin/python -m pip install /path/to/inspan
-~/.venvs/inspan/bin/inspan --version
+source ~/.venvs/inspan/bin/activate
+python -m pip install inspan
+inspan --version
 ```
 
-On Windows, use `%USERPROFILE%\.venvs\inspan\Scripts\python.exe` and `inspan.exe` in the same directory.
-Alternatively, `pipx install /path/to/inspan` creates an isolated environment and adds `inspan` to PATH.
-To install a wheel, activate the intended environment, then run:
+Windows PowerShell:
+
+```powershell
+py -m venv "$env:USERPROFILE\.venvs\inspan"
+& "$env:USERPROFILE\.venvs\inspan\Scripts\Activate.ps1"
+python -m pip install inspan
+inspan --version
+```
+
+Activate that environment in each new terminal before using `inspan`.
+Alternatively, after [installing pipx](https://pipx.pypa.io/stable/), use `pipx install inspan`.
+pipx creates an isolated environment and exposes the command on PATH. If it is not found, run `pipx ensurepath`
+and open a new terminal.
+
+For local development, activate the intended virtual environment and use `python -m pip install -e /path/to/inspan`.
+To install a downloaded wheel instead, use its actual file path, for example:
 
 ```bash
-python -m pip wheel /path/to/inspan --no-deps --wheel-dir dist
-python -m pip install dist/inspan-*.whl
+python -m pip install /path/to/inspan-1.0.0-py3-none-any.whl
 inspan --version
 inspan agent show modeling --brief
 ```
@@ -181,12 +194,13 @@ Before updating, finish an interrupted apply or recover it with `inspan recover`
 Inspan is installed, use the command that matches your installation:
 
 ```bash
-python -m pip install /path/to/newer/inspan
-# A rebuilt wheel with the same package version:
-python -m pip install --force-reinstall --no-deps dist/inspan-*.whl
+python -m pip install --upgrade inspan
 # For a pipx installation:
 pipx upgrade inspan
 ```
+
+Use the pip command in Inspan's activated virtual environment. For a source installation, update the checkout
+and repeat `python -m pip install -e /path/to/inspan` there; for a wheel installation, install the newer wheel's actual path.
 
 An update keeps each application's `.inspan/` config, model, history and recovery journals. Validate each project afterwards:
 

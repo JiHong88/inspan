@@ -113,8 +113,11 @@ View 레코드가 깨졌으면 `BROKEN_RECORD`다. 모델에 다른 오류(잘�
 
 **쓰기**(`inspan render --doc PATH`(반복), `--docs`: `current`가 아닌 생성 문서 전부, `write_generated_docs`).
 쓰기 gate 하나 안에서 판정하고, 쓰기 직전에 파일 SHA를 다시 읽어 바뀌었으면 `GENERATED_DOC_CHANGED`로 거부한다.
-없는 폴더를 만들고 링크·일반 파일이 아닌 대상은 거부한 뒤 sibling 임시 파일을 바꿔 넣는다. 파일의 권한 비트는 그대로이고 새 파일은 umask를
-따른다. 이어서 관찰을 남긴다(`artifact_observation.observe_generated`). 관찰은 렌더 바이트만 남긴다: 쓴 뒤 기록 전에 파일이 바뀌었으면
+없는 폴더를 만들고 링크·일반 파일이 아닌 대상은 거부한 뒤 같은 폴더의 임시 파일을 fsync하고 `os.replace`로 바꿔 넣는다.
+운영체제가 지원하는 권한 비트를 유지하며 새 파일은 umask를 따른다. 임시 파일의 권한은 `os.fchmod`로 설정하고,
+이 함수가 없는 환경에서는 임시 파일 경로에 `os.chmod`를 쓴다. 권한 설정이나 교체가 실패하면 임시 파일을 닫고 정리하며 원래 문서는 보존한다.
+
+이어서 관찰을 남긴다(`artifact_observation.observe_generated`). 관찰은 렌더 바이트만 남긴다: 쓴 뒤 기록 전에 파일이 바뀌었으면
 (`unrecorded` 기록 포함) `GENERATED_DOC_CHANGED`로 거부하고 아무것도 기록하지 않아, 그 편집은 다음 판정에서 `edited`가 된다. 이 관찰이 다음 판정의 기준선이고, 생성 문서의 관찰은 이 경로만 쓴다
 ([관찰 제외](artifacts.md#생성-문서-표지)). `unrecorded`는 기록만, `current`는 그대로 둔다.
 

@@ -323,7 +323,8 @@ class PrintedPathTests(DiscardCase):
         self.in_folder(sub)
         line = self.discard_line()
         out = shlex.split(line)[-1]
-        self.assertTrue(out.startswith('../design/repair-') and out.endswith('.prepared.json'), line)
+        self.assertEqual(Path(out).parent, Path('../design'), line)
+        self.assertRegex(Path(out).name, r'^repair-[0-9a-f]{12}\.prepared\.json$', line)
         self.assertIn(f'discard it by name ({line};', self.refused_hint())  # the same name as --check
         self.assertFalse((app / 'design').exists())
         code, _, err = self.cli_here(*shlex.split(line)[1:])  # as printed, from the subfolder

@@ -6,6 +6,7 @@ import time
 
 from .draft_hold import hold_changed, open_question_ids, read_hold
 from .inferred_record import open_inferred, standing
+from .model_store import atomic_write
 
 DRAFT_GRACE = 20
 DRAFT_MAX_HOLD = 100
@@ -142,11 +143,9 @@ def _write_cache(root, cache):
             serialized = json.dumps(cache, separators=(',', ':'))
             if path.exists() and path.read_text() == serialized:
                 return
-            # O_NOFOLLOW prevents a concurrent symlink replacement from redirecting a derived write.
-            import os
-            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_TRUNC | os.O_NOFOLLOW, 0o600)
-            with os.fdopen(fd, 'w') as handle:
-                handle.write(serialized)
+            # Replacing an exclusive temporary file never follows a late target symlink,
+            # including on Windows where O_NOFOLLOW is unavailable.
+            atomic_write(path, serialized.encode('utf-8'))
     except (OSError, ValueError):
         pass
 

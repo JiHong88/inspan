@@ -165,8 +165,12 @@ def _replace_file(app_root, relative, data):
         mode = stat.S_IMODE(info.st_mode)
     fd, temporary = tempfile.mkstemp(prefix=f'.{target.name}.', suffix='.tmp', dir=current)
     try:
-        os.fchmod(fd, mode)  # mkstemp makes it 0600
         with os.fdopen(fd, 'wb') as stream:
+            fchmod = getattr(os, 'fchmod', None)
+            if fchmod is not None:
+                fchmod(stream.fileno(), mode)  # mkstemp makes it 0600
+            else:
+                os.chmod(temporary, mode)  # Some platforms expose only path-based chmod.
             stream.write(data)
             stream.flush()
             os.fsync(stream.fileno())

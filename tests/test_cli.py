@@ -10,6 +10,7 @@ import io
 import json
 import os
 from pathlib import Path
+import shlex
 import subprocess
 import sys
 import tempfile
@@ -1464,7 +1465,7 @@ class CLIContractTests(TemporaryProject):
         message = json.loads(result.stderr)["error"]["message"]
         self.assertNotIn("--non-interactive", message)
         self.assertIn("in their own terminal", message)
-        self.assertIn(f"inspan approve {prepared}", message)
+        self.assertIn(shlex.join(['inspan', 'approve', str(prepared)]), message)
         self.assertFalse(approval.exists())
         self.execute("approve", prepared, "--by", "   ", "--non-interactive", "--out", approval, code=2)
         self.assertFalse(approval.exists())

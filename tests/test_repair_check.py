@@ -10,6 +10,7 @@ from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
 from pathlib import Path
+import shlex
 import shutil
 import tempfile
 import unittest
@@ -226,12 +227,12 @@ class CheckTests(RepairCase):
         self.assertEqual(model_repair.prepared_file([model_repair.record_key(item)]), 'design/' + name)
         # Printed under this app's design/, from the working directory (validate.printed_design_path).
         out_file = printed_design_path(self.project, name)
-        self.assertIn(f'restore the journaled version with inspan repair {DOM_PATH} --out {out_file} or rewrite '
+        self.assertIn(f'restore the journaled version with inspan repair {DOM_PATH} --out {shlex.quote(out_file)} or rewrite '
                       f'it with a Proposal ({draft})', item['hint'])
         self.assertEqual(item['commands'], [f'inspan log --entity node --target {DOM}',
-                                            f'inspan repair {DOM_PATH} --out {out_file}', draft])
+                                            f'inspan repair {DOM_PATH} --out {shlex.quote(out_file)}', draft])
         self.assertEqual(json.loads(out)['commands'],
-                         [f'inspan repair --all --out {out_file}', 'inspan repair --draft-out repair.proposal.json --all'])
+                         [f'inspan repair --all --out {shlex.quote(out_file)}', 'inspan repair --draft-out repair.proposal.json --all'])
 
     def test_commands_use_the_file_stem_and_are_shell_quoted(self):
         # The id comes from the broken file, so an outside edit can put shell syntax in it. The
@@ -243,16 +244,16 @@ class CheckTests(RepairCase):
         with naming_repairs(self.project):
             out_file = model_repair.prepared_file([model_repair.record_key(item)])
         self.assertEqual(item['commands'], [f'inspan log --entity node --target {DOM}',
-                                            f'inspan repair {DOM_PATH} --out {out_file}', draft])
-        self.assertIn(f'inspan repair {DOM_PATH} --out {out_file} or rewrite it with a Proposal ({draft})', item['hint'])
+                                            f'inspan repair {DOM_PATH} --out {shlex.quote(out_file)}', draft])
+        self.assertIn(f'inspan repair {DOM_PATH} --out {shlex.quote(out_file)} or rewrite it with a Proposal ({draft})', item['hint'])
         entry = {'id': 'n_x', 'idSource': 'document', 'cause': 'schema', 'errors': []}
         item = _record('node', "model/nodes/n_y $(touch pwned).json", entry, 'edited', 'head', [('tx_a', None, 'a')])
         out_file = model_repair.prepared_file(["model/nodes/n_y $(touch pwned).json edited tx_a"])
         # A file name that is no valid id cannot be rewritten (a rewrite writes the id its name gives).
         self.assertEqual(item['commands'], ["inspan log --entity node --target 'n_y $(touch pwned)'",
-                                            f"inspan repair 'model/nodes/n_y $(touch pwned).json' --out {out_file}"])
+                                            f"inspan repair 'model/nodes/n_y $(touch pwned).json' --out {shlex.quote(out_file)}"])
         self.assertEqual(item['routes']['proposal'], {'available': False, 'reason': 'the file name is not a valid id'})
-        self.assertIn(f"inspan repair 'model/nodes/n_y $(touch pwned).json' --out {out_file} (the file name",
+        self.assertIn(f"inspan repair 'model/nodes/n_y $(touch pwned).json' --out {shlex.quote(out_file)} (the file name",
                       item['hint'])
 
     def test_only_the_first_errors_are_listed_with_the_full_count(self):
@@ -294,10 +295,10 @@ class CheckTests(RepairCase):
         self.assertTrue(item['routes']['proposal']['available'])  # n_dom_002_copy is a valid Node id
         with naming_repairs(self.project):
             out_file = model_repair.prepared_file([model_repair.record_key(item)])
-        self.assertIn(f'inspan repair --discard {copy} --out {out_file}', item['commands'])
+        self.assertIn(f'inspan repair --discard {copy} --out {shlex.quote(out_file)}', item['commands'])
         self.assertIn('discard this copy with', item['hint'])
         result = check_repairs(self.project)
-        self.assertEqual(result['commands'], [f'inspan repair --discard {copy} --out {out_file}'])
+        self.assertEqual(result['commands'], [f'inspan repair --discard {copy} --out {shlex.quote(out_file)}'])
 
     def test_a_file_equal_to_its_journal_is_explained_by_its_cause(self):
         # A newer schema can reject a file Core wrote: the record itself is the cause, not a duplicate.

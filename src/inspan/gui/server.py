@@ -739,6 +739,9 @@ def pair_stats(bulk):
 
 class Server(ThreadingHTTPServer):
     daemon_threads = True
+    # A page opens several API and module connections before the accept loop can
+    # service them. Keep the listening queue large enough for that startup burst.
+    request_queue_size = 128
     # POSIX: rebind right after a restart (TIME_WAIT). Windows SO_REUSEADDR would let
     # another process bind the same port, so it stays off there.
     allow_reuse_address = os.name != 'nt'

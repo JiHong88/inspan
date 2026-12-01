@@ -216,7 +216,7 @@ class MergeRecoveryTests(MergeCase):
         self.assertTrue(out_file.startswith('design/repair-') and out_file.endswith('.prepared.json'), out_file)
         with naming_repairs(self.project):  # printed under this app's design/ (validate.printed_design_path)
             out_file = model_repair.prepared_file([model_repair.record_key(later)])
-        self.assertIn(f'inspan repair {self.path(beta)} --out {out_file}', later['commands'])
+        self.assertIn(f'inspan repair {self.path(beta)} --out {shlex.quote(out_file)}', later['commands'])
         self.assertIn(f'inspan repair --draft-out repair.proposal.json {self.path(beta)}', later['commands'])
         self.assertIn('reads by DOM-002 find the kept Node and search lists both', later['hint'])
         self.assertTrue(model_repair.first_holder(kept))
@@ -229,7 +229,7 @@ class MergeRecoveryTests(MergeCase):
         self.assertFalse(model_repair.needs_repair(kept))
         code, out, _ = self.store_cli('repair', '--check')
         self.assertEqual(code, 1)
-        self.assertEqual(json.loads(out)['commands'], [f'inspan repair --all --out {out_file}',
+        self.assertEqual(json.loads(out)['commands'], [f'inspan repair --all --out {shlex.quote(out_file)}',
                                                        'inspan repair --draft-out repair.proposal.json --all'])
         self.assertEqual(self.snapshot(), before)
 
@@ -831,6 +831,7 @@ class MergeGuardTests(MergeCase):
         self.assertIn('.inspan/cache/', (app / '.gitignore').read_text(encoding='utf-8').splitlines())
         self.assertEqual(result['warnings'], [])
 
+    @unittest.skipIf(os.name == 'nt', 'Windows directory names cannot contain a colon')
     def test_an_app_folder_starting_with_a_colon_is_judged_by_its_ignore_rule(self):
         temp = tempfile.TemporaryDirectory(prefix='inspan-colonguard-')
         self.addCleanup(temp.cleanup)
@@ -918,10 +919,11 @@ class MergeGuardTests(MergeCase):
         self.assertIn(f'  DOM-002: {self.path(beta)} (gets a new key), {self.path(alpha)} (keeps it: created first)',
                       lines)
         prepared, approval = repair_files([model_repair.record_key(self.records()[self.path(beta)])])
-        self.assertIn(f'  inspan repair --all --out {prepared}', lines)
-        self.assertIn(f'  inspan apply {prepared} --approve --approval {approval}', lines)
+        prepared, approval = str(Path(prepared)), str(Path(approval))
+        self.assertIn('  ' + shlex.join(['inspan', 'repair', '--all', '--out', prepared]), lines)
+        self.assertIn('  ' + shlex.join(['inspan', 'apply', prepared, '--approve', '--approval', approval]), lines)
         self.assertFalse(any('inspan approve' in line for line in lines), 'one line asks the approver at the terminal')
-        self.assertEqual(lines[-1], f'Run these commands in {self.app} (or add --project {self.app}).')
+        self.assertEqual(lines[-1], f'Run these commands in {self.app} (or add --project {shlex.quote(str(self.app))}).')
 
     def run_in_app(self, line, stdin=''):
         """One printed command line, run in the application folder as the hook says (a human at a terminal)."""
@@ -953,7 +955,8 @@ class MergeGuardTests(MergeCase):
         self.merged()
         self.assertFalse((self.app / 'design').exists())
         first = self.repair_as_printed()
-        self.assertTrue(first.startswith('design/repair-'), first)
+        self.assertEqual(Path(first).parent, Path('design'), first)
+        self.assertRegex(Path(first).name, r'^repair-[0-9a-f]{12}\.prepared\.json$')
         self.commit('rekey')
         self.branch('c', GAMMA, 'Rule C', LATER)
         self.branch('d', 'prop_rule_delta', 'Rule D', LATER)  # both take DOM-004

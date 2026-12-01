@@ -9,6 +9,7 @@ observation.
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import json
 import os
+import shlex
 import subprocess
 import unittest
 
@@ -194,9 +195,9 @@ class SkippedObservationTests(ObservedFileCase):
         self.assertIn('\nobserve: partial (1 recorded, 0 already current, 1 skipped, 0 errors)\n', text)
         self.assertIn('\n  skipped: src/gone.py (the file cannot be read)\n', text)
         note = next(note for note in result['notes'] if note.startswith('1 file(s) were skipped'))
-        command = f'inspan artifact-observation show {self.gone} --project {self.app}'
+        command = shlex.join(['inspan', 'artifact-observation', 'show', self.gone, '--project', str(self.app)])
         self.assertIn(command, note)
-        code, out, _ = self.run_cli(*command.split()[1:])
+        code, out, _ = self.run_cli(*shlex.split(command)[1:])
         self.assertEqual((code, json.loads(out)['state']), (0, 'missing'), 'the printed command runs')
 
     def test_an_unreadable_history_is_skipped_and_not_complete(self):

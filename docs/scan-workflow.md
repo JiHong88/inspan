@@ -157,6 +157,8 @@ cutover에는 `--owner`, `--baseline`, `--no-ledger`를 함께 쓰지 않는다.
 저장 데이터의 `schemaVersion`은 `0.0.1`이며 패키지 버전과 별개다. 구조화 질문, 골격, 보류, 이관 설정, 감사 필드를 지원하는 설치본이 필요하다.
 과거 기록에서 선택 필드가 없으면 기본값을 사용하며, 모호한 출처를 확정된 근거로 승격하지 않는다.
 `cache/drafts.json`은 재생을 빠르게 하는 파생 캐시이며 JSON 모델의 의미를 바꾸지 않는다.
+기존 `cache/` 폴더가 있을 때만 `model_store.atomic_write`로 임시 파일을 교체하며, 캐시 폴더나 대상이 symlink이면 쓰지 않는다.
+교체 직전에 대상이 symlink로 바뀌어도 링크가 가리키는 파일에는 쓰지 않는다. 캐시 저장 실패는 나이 계산을 실패시키지 않으며, 교체 전 실패하면 이전 캐시를 보존한다.
 
 `inferred_record`는 추정과 질문, `answers`는 답 조립, `skeleton`·`scan_refs`는 골격과 출처 검사,
 `draft_hold`·`draft_age`·`draft_settle`은 보류·나이·정리 Proposal, `migration`·`migration_audit`는 이관·감사를 담당한다.

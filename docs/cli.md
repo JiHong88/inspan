@@ -1224,6 +1224,8 @@ node --test tests/ > design/test.out 2>&1; inspan finish chg_REPLACE_WITH_ACTUAL
 
 `finish`는 managed 프로젝트의 구현 뒤 단계(연결 초안·제출, 관찰, 테스트 기록, 영향 검토, 게이트)를 두 번의 호출로 묶는다.
 각 단계는 따로 실행할 때와 같은 Core 함수이고 승인·검사는 그대로다. Core는 테스트를 실행하지 않는다.
+`finish`·`fix`의 `--` 뒤에는 실행한 테스트 명령과 그 옵션을 적는다. `--ran`·`--output` 등 Inspan 옵션은 `--` 앞에 둔다.
+`finish`의 Inspan 옵션은 ChangeSet ID 앞뒤에 둘 수 있으며, Python 3.10 이상에서 같은 형식으로 해석한다.
 검토가 끝난 설계의 상태 정리와 알려진 binding 변경을 첫 호출 전에 마친다. 설계 승격은 명시적 판단이며 아직 실행하지 않은 테스트의 통과를 뜻하지 않는다.
 
 같은 구현 작업의 여러 ChangeSet을 실제 테스트 한 번으로 확인하려면 첫 호출에 `--include-change RELATED_CHG`를 반복한다.

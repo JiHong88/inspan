@@ -3,6 +3,8 @@ unit and binding warnings, and the error for a ChangeSet that waits for approval
 
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import json
+from pathlib import Path
+import shlex
 import shutil
 
 from test_cli import BOOTSTRAP, TemporaryProject
@@ -223,7 +225,7 @@ class PendingApprovalTests(TemporaryProject):
         for command in ("implementation-check", "finish"):
             error = json.loads(self.execute(command, change_set_id, code=2).stderr)["error"]
             self.assertEqual((error["code"], error["owner"]), ("CHANGESET_NOT_APPLIED", "ai"), command)
-            self.assertEqual(error["next"], ["inspan apply design/note.prepared.json"])
+            self.assertEqual(error["next"], [shlex.join(['inspan', 'apply', str(Path('design/note.prepared.json'))])])
             self.assertNotIn("--approve", error["message"])
             self.assertEqual(error["then"], f"inspan {command} {change_set_id}")
 

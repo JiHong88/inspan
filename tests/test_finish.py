@@ -111,8 +111,9 @@ class FinishTests(FinishFixture):
         # The text form of a first call that stopped carries the tests and the --ran call after it.
         text = self.execute('finish', self.change_id, '--bind', f'test_app.py={self.key}', '--file', 'test_app.py',
                             code=1).stdout
+        output = shlex.quote(str(Path('design/test.out')))
         self.assertIn(f"--evidence '<what you checked>' '<what it showed>' && {{ <your test command> > "
-                      f"design/test.out 2>&1; inspan finish {self.change_id} --ran $? --output design/test.out -- "
+                      f"{output} 2>&1; inspan finish {self.change_id} --ran $? --output {output} -- "
                       "<your test command>; }", text)
         self.assertNotIn('&&', json.dumps(result['next']))  # JSON keeps the plain call
         # The placeholder filled with a file another --bind names runs as it is: both values are joined.
@@ -136,7 +137,8 @@ class FinishTests(FinishFixture):
         self.assertEqual(first['bind']['status'], 'applied')
         token = self.directory / 'design' / f'finish-{self.change_id[4:12]}.json'
         self.assertTrue(token.exists())
-        self.assertIn(f'--ran $? --output design/test.out -- <your test command>', first['next'][0])
+        output = shlex.quote(str(Path('design/test.out')))
+        self.assertIn(f'--ran $? --output {output} -- <your test command>', first['next'][0])
         second = self.record()
         self.assertEqual(second['status'], 'done')
         self.assertEqual((second['blockedOn'], second['humanItems'], second['exitCode']), ([], 0, 0))
@@ -356,13 +358,15 @@ class AiDecideStepsTests(unittest.TestCase):
     approve --ai and apply lines; otherwise the person's note and `next` alone."""
 
     def test_the_ai_lines_come_only_with_ai_decidable(self):
-        change = {'aiDecidable': True, 'files': {'prepared': '/app/design/finish-1-bind-1.prepared.json'}}
+        prepared = str(Path('/app/design/finish-1-bind-1.prepared.json').resolve())
+        approval = str(Path('/app/design/finish-1-bind-1.approval.json').resolve())
+        change = {'aiDecidable': True, 'files': {'prepared': prepared}}
         steps = ai_decide_steps(change, '/app/.inspan')
-        self.assertEqual(steps['decideArgv'][:5], ['inspan', 'approve', '/app/design/finish-1-bind-1.prepared.json',
+        self.assertEqual(steps['decideArgv'][:5], ['inspan', 'approve', prepared,
                                                    '--ai', 'ai:<name>'])
-        self.assertEqual(steps['decideArgv'][-2:], ['--out', '/app/design/finish-1-bind-1.approval.json'])
-        self.assertEqual(steps['applyArgv'], ['inspan', 'apply', '/app/design/finish-1-bind-1.prepared.json',
-                                              '--approval', '/app/design/finish-1-bind-1.approval.json',
+        self.assertEqual(steps['decideArgv'][-2:], ['--out', approval])
+        self.assertEqual(steps['applyArgv'], ['inspan', 'apply', prepared,
+                                              '--approval', approval,
                                               '--project', '/app/.inspan'])
         self.assertEqual(ai_decide_steps({**change, 'aiDecidable': False}), {})
         self.assertEqual(ai_decide_steps({'files': change['files']}), {})

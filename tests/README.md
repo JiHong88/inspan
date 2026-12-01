@@ -37,6 +37,7 @@ section 순서·공유 참조·관련 없는 데이터 보존, 언어(en·ko 키
 표지 전 관찰은 기준선이 아니라 `unwritten`).
 `WriteTests`: `unwritten` 교체 뒤 관찰 1건, `unrecorded`는 기록만, 폴더 생성, `edited` 거부와 `--reason` 저장(필요 없을 때는 저장 안 함), loop 모드 거부,
 AI decider의 `aiDecision`이 `inspan decisions`에 보임, 판정 뒤 바뀐 파일 거부, 쓴 뒤·`unrecorded` 기록 전에 바뀐 파일은 관찰 없이 거부, 권한 비트 유지와 새 파일의 umask, 호출 전체 거부(`INVALID_MODEL` 등), `--docs`는 `current`를 건너뜀, `orphan` 거부.
+권한 검사는 운영체제가 실제 지원하는 비트를 비교하며, `fchmod`가 없는 환경의 경로 기반 권한 설정과 권한 설정 실패 시 descriptor 닫기·임시 파일 정리·기존 문서 보존도 확인한다.
 `ObservationPathTests`: 단일 기록 `GENERATED_DOC`, 묶음 `skipped`, `change_set_targets`·`observe_change_set` 제외. `ApprovalTests`: 표지 부여·변경·해제는
 balanced에서 `artifact_change`(why에 경로와 View), 표지 없는 무결합 등록은 자동, AI decider에서 decidable. `CompileTests`: `GENERATED_DOC_INVALID` 네 경우.
 `RenderCLITests`: `render --doc` 실행과 옵션 조합 거부.
@@ -44,7 +45,8 @@ balanced에서 `artifact_change`(why에 경로와 View), 표지 없는 무결합
 `test_gui_api.py`·`test_gui_server.py`·`test_gui_overview.py`·`test_gui_export.py`는 GUI 조회가 직접 Core 호출과
 같은 결과를 내는지, 스냅샷 캐시·잠금 미보유·상태(ok/busy/recovery_required), Host·Origin·토큰 검사와 보안 헤더,
 CLI와 같은 오류 코드(없는 ID만 404), 저장이 `inspan render/report --out`과 같은 바이트이며 기존 파일·관리 경로를 거부하는지
-확인한다. `test_report_renderer.py`는 두 형식의 섹션·숫자 일치, 어떤 변경에도 바뀌는 `sourceHash`, escape, 잠금·복구 gate,
+확인한다. `StartupBurstTests`는 연결 수락 루프가 시작되기 전에 들어온 GET 요청 12개가 모두 정상 응답과 시작 토큰을 받는지 확인한다.
+`test_report_renderer.py`는 두 형식의 섹션·숫자 일치, 어떤 변경에도 바뀌는 `sourceHash`, escape, 잠금·복구 gate,
 다이어그램(Node마다 링크, 색 리터럴 없음), 줄인 그림의 설명이 GUI 첫 탭의 이름(연결)을 말하는지를 고정한다. `test_graph_layout.py`·`test_gui_tokens.py`는 결정적 열 배치와
 색 원본·대비·생성 파일 일치를 고정한다. `src/inspan/gui/static/tests/*.test.mjs`(`node --test "src/inspan/gui/static/tests/*.test.mjs"`)는
 조회 재시도 정책(`api`), Node 내용 표시(`content`), 문서 미리보기와 저장 명령의 일치(`docs`), 기능별 추적의 강조·행렬 개수와 레이어 구조 막대(`overview`), 하네스 수치, 첫 탭에 지도의 요소가 남지 않았는지와 `index.html`에 없는 요소를 모듈과 CSS가 찾지 않는지(`flow`), 업무 단계의 레인 순서·정거장 글·재생 순서·기대는 Node 묶음·경로·옆 패널 범위(`steps`), 깨진 레코드의 이름·목록 묶음과 유효 모델이 필요한 조회의 빈 사유(`broken`), 패널 크기와 저장 상태 복원(`panels`), 두 언어 문자열 집합과
@@ -156,6 +158,8 @@ key 가점, deprecated 제외, 확인된 이웃(related_to 제외)과 내용 예
 Proposal 검증(중첩 반복 거부, 범위 없는 check, 원문 복사 경고 면제), 줄 단위 hit·`unless`·주석 무시, known·contradicts·cleared 분류와 `--suggest-out` 초안,
 check 해시 캐시(바뀐 check만 다시 검사), 기준 커밋과 비교한 `introduced`와 implementation-check `rule_violation`, CLI·drift·open-items `rules`·편집 hook,
 그리고 check가 없는 프로젝트의 출력이 그대로인지.
+`NativePathTests`와 `test_lag_surfaces.NativeCommandPathTests`는 Windows 경로를 구성해 Git 밖 파일 탐색과 Bash glob 비교가 `/` 경로를 사용하는지 검사한다.
+`test_design_lag.EditTests`는 절대 경로로 편집한 파일에서도 설계 지연을 찾는지 확인한다.
 
 `test_check_distribution.py`는 `tools/check_distribution.py`가 wheel에서 찾을 GUI 데이터 파일 목록(`gui_data_files`)을 고정한다:
 `__pycache__`·`*.pyc`(import나 다른 Python 버전의 `compileall`이 남긴 것), Python 모듈, `static/tests/`는 목록에 없다.
@@ -163,6 +167,12 @@ check 해시 캐시(바뀐 check만 다시 검사), 기준 커밋과 비교한 `
 배포 검사는 wheel 메타데이터와 `__version__`의 일치, 콘솔 스크립트와 `python -m inspan`의 정확한 버전 출력도 확인한다.
 `--upgrade-from GIT_REF`를 주면 해당 Git ref의 wheel로 프로젝트와 변경 이력을 만든 뒤 현재 wheel로 업데이트해 조회·복구 진단·추가 변경을 확인한다.
 `tools/check_tracked.py`는 `src`·`schemas`·`agents`·`adapters`·`docs`의 미추적 파일을 경고만 하고, Git 밖에서는 건너뛴다.
+
+`test_release_ci.py`는 임시 Git 저장소와 가짜 GitHub 응답으로 PyPI 배포의 Core CI 근거를 확인한다.
+최근 main push·수동 실행이 성공하고 테스트한 커밋이 조상이며 Core 입력이 같을 때만 통과한다.
+README·가이드·로고만 바뀐 후속 커밋은 통과하지만, Core 경로의 수정·삭제·경로 밖 이동, 비조상 커밋,
+누락·실패·실행 중 결과는 거부한다. 최신 실패를 과거 성공으로 대신하지 않으며,
+Core 워크플로의 push·pull_request 경로 목록과 배포 검사 목록이 같은지도 확인한다.
 
 `test_broken_records.py`는 `project_support.broken_project`(todolist 복사본에 깨진 레코드)로 조회가 깨진 레코드를 따로 보이고
 (`brokenRecords`, `BROKEN_RECORD`, `incomplete`, 보고서·렌더 자리표시, 모든 GUI GET 200) 쓰기는 거부하며, 진짜 `KeyError`는 `INTERNAL_ERROR`인지 확인한다.
@@ -192,6 +202,8 @@ validate와 이력이 읽는지, 인덱스가 repair 쓰기를 싣고 두 번 �
 revision(`"x"`, 큰 외부 값, 2^53 초과 무시)과 경로별 lifecycle, opaque before 저널과 log·trace·diff, 스키마만 깨진 before,
 before와 상관없이 마지막 쓰기가 헤드인지, autonomous에서도 명시 승인·Balanced `repair` 사유·`approve --non-interactive` 거부·프롬프트 줄, repair
 rollback 거부·repair 이전 `ROLLBACK_CONFLICT`·이후 ChangeSet 보정·`ambiguous` 레코드의 repair가 헤드 하나가 되는지, 중단된 repair의 recover를 본다.
+복구 명령 검사는 운영체제의 경로 표기와 shell 인용을 반영하되 인자 값과 파일 이름 규칙을 그대로 비교한다.
+`plain_names` 보조 함수는 POSIX·Windows 경로의 생성된 repair 파일 이름만 정규화하고 다른 인자는 보존한다.
 
 `test_repair_restore.py`는 경로 1 저널 복원(`inspan repair <target>`·`--all`)을 실제 approve/apply로 고정한다. title 삭제·
 revision `"x"`·큰 외부 revision·JSON 잘림(opaque 저널·log)·id 삭제·잘린 View·잘린 Edge 각각이 저널 값 + 1 revision으로 돌아오고
@@ -994,7 +1006,7 @@ LLM의 의미 판단이나 앱 구현 검증은 이 구조·트랜잭션 테스�
 | --- | --- |
 | 구조화 추정과 답 조립 | [test_open_items_estimates.py](test_open_items_estimates.py): 모델 질문 분리, owner human 보존, 장부 오류와 모델 질문 동시 표시, 범주별 처리 경로 고정 |
 | 보류 스탬프와 승인 | [test_draft_hold.py](test_draft_hold.py), [test_drafts_approval.py](test_drafts_approval.py): 입력 거부, 스탬프 덮어쓰기·위조 거부, strict/balanced/autonomous 정책, 기한 완화의 터미널 조건 |
-| ChangeSet 기반 나이 | [test_draft_age.py](test_draft_age.py): grace 경계, 재개·rollback·restore, heldSince 소진, journal 재사용, 캐시 symlink, 예산, 500 draft/2000 ChangeSet 성능 |
+| ChangeSet 기반 나이 | [test_draft_age.py](test_draft_age.py): grace 경계, 재개·rollback·restore, heldSince 소진, journal 재사용, 캐시 symlink와 교체 직전 링크 변경, `O_NOFOLLOW` 없는 환경, 교체 실패 시 이전 캐시 보존·임시 파일 정리, 예산, 500 draft/2000 ChangeSet 성능 |
 | 초안 정리 파트 | [test_answers_settle.py](test_answers_settle.py): 승격·hold·trash 참조 이동, never-confirmed 폐기 거부, stale 원자성·drop, 참조 이동 포함 연산 한도, 사람 전용 분리, 합친 승인 요구 변화와 공유 View 충돌의 파트 축소, AI 모드 |
 | 골격과 게이트 | [test_skeleton.py](test_skeleton.py), [test_open_items_scan.py](test_open_items_scan.py): plan·소유권·채움, scan 범주와 별칭, held slot 제외 |
 | 기준선과 이관 | [test_open_items_drafts.py](test_open_items_drafts.py), [test_migration_gate.py](test_migration_gate.py): 같은 나이는 같은 identity, 기한 초과는 새 일, cutover 임계값 예외와 직접 estimates 검사, coverage partial |

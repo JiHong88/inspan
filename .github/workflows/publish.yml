@@ -29,18 +29,14 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
-      - name: Require successful Core CI for this commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          gh api "repos/$GITHUB_REPOSITORY/actions/workflows/core.yml/runs?head_sha=$GITHUB_SHA&event=push&branch=main&per_page=1" \
-            --jq '.workflow_runs[0] | {head_sha, status, conclusion, html_url}' > core-ci.json
-          cat core-ci.json
-          jq --exit-status --arg sha "$GITHUB_SHA" \
-            '.head_sha == $sha and .status == "completed" and .conclusion == "success"' core-ci.json
+          fetch-depth: 0
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.14'
+      - name: Require successful Core CI for the release inputs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python tools/check_release_ci.py
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
@@ -61,9 +57,9 @@ jobs:
           PY
       - name: Install build and verification dependencies
         run: python -m pip install -r requirements.txt build twine
-      - name: Check documentation contracts
+      - name: Check documentation and release-gate contracts
         working-directory: tests
-        run: python -m unittest test_agent_docs
+        run: python -m unittest test_agent_docs test_release_ci
       - name: Verify the installed distribution
         run: python tools/check_distribution.py
       - name: Build the source archive and its wheel

@@ -11,6 +11,7 @@ from copy import deepcopy
 import io
 import json
 from pathlib import Path
+import shlex
 import shutil
 import tempfile
 import unittest
@@ -361,8 +362,10 @@ class DraftTests(ReplaceCase):
         with naming_repairs(self.project):
             next_prepared, _ = repair_files([str(draft), document_hash(json.loads(draft.read_bytes()))])
         next_plan = next_prepared[:-len('.prepared.json')] + '.plan.json'
-        self.assertEqual(report['next'], [f'inspan validate-proposal {draft}', f'inspan compile {draft} --out {next_plan}',
-                                          f'inspan prepare {next_plan} --out {next_prepared}'])
+        self.assertEqual([shlex.split(line) for line in report['next']],
+                         [['inspan', 'validate-proposal', str(draft)],
+                          ['inspan', 'compile', str(draft), '--out', next_plan],
+                          ['inspan', 'prepare', next_plan, '--out', next_prepared]])
         self.assertEqual({t['path']: t['filledFrom'] for t in report['targets']},
                          {DOM_PATH: 'journal', self.edge_path: 'journal'})
         self.assertEqual(next(t for t in report['targets'] if t['path'] == DOM_PATH)['droppedEdits'],

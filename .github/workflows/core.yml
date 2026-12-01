@@ -5,7 +5,36 @@ name: Core contracts
 on:
   push:
     branches: [main]
+    # Keep both event lists aligned with tools/check_release_ci.py (covered by test_release_ci).
+    paths:
+      - 'src/**'
+      - 'schemas/**'
+      - 'agents/**'
+      - 'adapters/**'
+      - 'docs/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'requirements.txt'
+      - 'pyproject.toml'
+      - 'MANIFEST.in'
+      - 'LICENSE'
+      - '.github/workflows/core.yml'
+      - '.github/workflows/publish.yml'
   pull_request:
+    paths:
+      - 'src/**'
+      - 'schemas/**'
+      - 'agents/**'
+      - 'adapters/**'
+      - 'docs/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'requirements.txt'
+      - 'pyproject.toml'
+      - 'MANIFEST.in'
+      - 'LICENSE'
+      - '.github/workflows/core.yml'
+      - '.github/workflows/publish.yml'
   workflow_dispatch:
 
 # A newer push to the same ref cancels the still-running jobs of the older one.
@@ -29,12 +58,15 @@ jobs:
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
-          python-version: '3.14'
+          python-version: '3.10'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1
         with:
           node-version: '22'
           package-manager-cache: false
       - run: python -m pip install -r requirements.txt
+      - name: Documentation and release gate on the minimum Python version
+        working-directory: tests
+        run: python -m unittest test_agent_docs test_release_ci
       - name: Context, approvals, recovery, implementation and scan contracts
         run: python tools/check_harness.py
 

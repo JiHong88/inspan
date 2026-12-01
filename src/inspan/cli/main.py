@@ -7,6 +7,7 @@ Git worktree it runs in (`outside_worktree`). What the command modules share liv
 """
 
 import argparse
+from copy import copy
 import difflib
 import json
 import os
@@ -91,6 +92,38 @@ class Parser(argparse.ArgumentParser):
         if extras:
             command_parser(self, parsed).error('unrecognized arguments: ' + ' '.join(extras))
         return parsed
+
+    def parse_known_args(self, args=None, namespace=None):
+        previous_separator = getattr(self, '_argv_separator_consumed', False)
+        self._argv_separator_consumed = False
+        try:
+            parsed, extras = super().parse_known_args(args, namespace)
+            # Older argparse leaves a trailing '*' positional unconsumed when options follow an earlier
+            # positional. The explicit separator still assigns its tail to finish/fix's recorded command.
+            if '--' in extras and any(action.dest == 'argv' and not action.option_strings and action.nargs == '*'
+                                     for action in self._actions):
+                separator = extras.index('--')
+                parsed.argv.extend(extras[separator + 1:])
+                extras = extras[:separator]
+            return parsed, extras
+        finally:
+            self._argv_separator_consumed = previous_separator
+
+    def _get_values(self, action, arg_strings):
+        # Older argparse strips '--' in each positional's conversion. Track its first consumption so
+        # a literal separator in the recorded command survives, but a first separator inside argv does not.
+        if (not action.option_strings and action.dest != 'argv'
+                and action.nargs not in (argparse.PARSER, argparse.REMAINDER) and '--' in arg_strings):
+            self._argv_separator_consumed = True
+        if (action.dest == 'argv' and not action.option_strings and action.nargs == '*'
+                and self._argv_separator_consumed and '--' in arg_strings and arg_strings[0] != '--'):
+            remainder = copy(action)
+            remainder.nargs = argparse.REMAINDER
+            values = super()._get_values(remainder, arg_strings)
+            for value in values:
+                self._check_value(action, value)
+            return values
+        return super()._get_values(action, arg_strings)
 
     def error(self, message):
         self.print_usage(sys.stderr)

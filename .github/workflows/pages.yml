@@ -3,7 +3,51 @@ name: Documentation site
 on:
   push:
     branches: [main]
+    paths:
+      - 'guide/**'
+      - 'docs_theme/**'
+      - 'assets/**'
+      - 'README*.md'
+      - 'CONTRIBUTING.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.agents/skills/**'
+      - '.claude/skills/**'
+      - 'src/**'
+      - 'schemas/**'
+      - 'agents/**'
+      - 'adapters/**'
+      - 'docs/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'mkdocs.yml'
+      - 'requirements.txt'
+      - 'requirements-docs.txt'
+      - 'pyproject.toml'
+      - '.github/workflows/pages.yml'
   pull_request:
+    paths:
+      - 'guide/**'
+      - 'docs_theme/**'
+      - 'assets/**'
+      - 'README*.md'
+      - 'CONTRIBUTING.md'
+      - 'AGENTS.md'
+      - 'CLAUDE.md'
+      - '.agents/skills/**'
+      - '.claude/skills/**'
+      - 'src/**'
+      - 'schemas/**'
+      - 'agents/**'
+      - 'adapters/**'
+      - 'docs/**'
+      - 'tests/**'
+      - 'tools/**'
+      - 'mkdocs.yml'
+      - 'requirements.txt'
+      - 'requirements-docs.txt'
+      - 'pyproject.toml'
+      - '.github/workflows/pages.yml'
   workflow_dispatch:
 
 permissions:

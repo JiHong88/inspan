@@ -1295,8 +1295,9 @@ class ImplementationCheckTests(DriftCase):
             f'inspan implementation-check {arc} --suggest-out {draft}', f'inspan change {draft} --observe --wait 30',
             f'inspan implementation-check {arc}'], 'the submit command waits for a store another session holds')
         self.assertEqual(binding_loop(self.project, arc, 'p'), [
-            f'inspan implementation-check {arc} --suggest-out p/{draft} --project p',
-            f'inspan change p/{draft} --observe --wait 30 --project p', f'inspan implementation-check {arc} --project p'])
+            shlex.join(['inspan', 'implementation-check', arc, '--suggest-out', str(Path('p') / draft), '--project', 'p']),
+            shlex.join(['inspan', 'change', str(Path('p') / draft), '--observe', '--wait', '30', '--project', 'p']),
+            f'inspan implementation-check {arc} --project p'])
         self.assertEqual(binding_loop(self.project, arc, shown=lambda found: f'<{found.name}>')[0],
                          f"inspan implementation-check {arc} --suggest-out '<{path.name}>'", 'the CLI shows it from its folder')
         self.commit_ops([self.update_op(self.tests, [{'op': 'replace', 'path': '/bindings/0/status', 'value': 'suggested'}])],
@@ -2212,7 +2213,7 @@ class TransitiveImpactTests(DriftCase):
             def follow(report):
                 for item in [i for i in report['items'] if i['kind'] == 'unaddressed_impact']:
                     prepare, record = item['next']
-                    self.assertTrue(prepare.endswith(f' --project {self.project}'), prepare)
+                    self.assertEqual(shlex.split(prepare)[-2:], ['--project', str(self.project)], prepare)
                     done = run(*shlex.split(prepare)[1:])
                     self.assertEqual(done.returncode, 0, done.stderr)
                     review = Path(folder) / shlex.split(prepare)[shlex.split(prepare).index('--out') + 1]

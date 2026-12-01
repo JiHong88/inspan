@@ -10,6 +10,7 @@ from copy import deepcopy
 import io
 import json
 import os
+from pathlib import Path
 import shlex
 import unittest
 from unittest.mock import patch
@@ -188,10 +189,14 @@ class PathMergeTests(PathMergeCase):
                           'inspan apply <that file> --approve; afterwards observe the file again with inspan '
                           'artifact-observation record)', item['hint'])
         (command,) = report['commands']
-        self.assertRegex(command, rf'^inspan repair --all --discard {self.file(second)} --out \S*design/repair-\w+\.prepared\.json$')
+        arguments = shlex.split(command)
+        self.assertEqual(arguments[:-1], ['inspan', 'repair', '--all', '--discard', self.file(second), '--out'])
+        prepared_path = Path(arguments[-1])
+        self.assertEqual(prepared_path.parent.resolve(), (self.app / 'design').resolve())
+        self.assertRegex(prepared_path.name, r'^repair-[0-9a-f]{12}\.prepared\.json$')
         self.assertEqual(kept['commands'][-1], later['commands'][-1], 'each holder names the one merge command')
-        self.assertRegex(kept['commands'][-1], rf'^inspan repair {self.file(first)} --discard {self.file(second)} --out '
-                                               r'\S*design/repair-\w+\.prepared\.json$')
+        self.assertEqual(shlex.split(kept['commands'][-1]),
+                         ['inspan', 'repair', self.file(first), '--discard', self.file(second), '--out', arguments[-1]])
         code, out, _ = self.store_cli('repair', '--check')
         self.assertEqual((code, json.loads(out)['commands']), (1, [command]))
 

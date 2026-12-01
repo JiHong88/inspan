@@ -824,7 +824,7 @@ def _command_words(command):
 def _named(words, here, path):
     """Whether one of `words` (`_command_words`) names `path`: its name, a path ending in it, a folder that holds it
     below the session folder `here` (`rm -rf src`), or a glob that matches it (`rm src/*.py`)."""
-    inside = os.path.relpath(path, here)
+    inside = Path(os.path.relpath(path, here)).as_posix()
     for word in words:
         if word == path.name or word.endswith('/' + path.name):
             return True

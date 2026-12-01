@@ -36,7 +36,7 @@ from ..core.inferred_record import standing
 
 import hashlib
 import os
-from pathlib import PurePosixPath
+from pathlib import Path, PurePosixPath
 import re
 import shlex
 import stat as stat_module
@@ -321,7 +321,7 @@ def _all_files(root, query):
     else:
         listed, app = {}, root.parent
         for folder, dirs, files in os.walk(app):
-            relative = PurePosixPath(os.path.relpath(folder, app)).as_posix()
+            relative = Path(folder).relative_to(app).as_posix()
             relative = '' if relative == '.' else relative + '/'
             dirs[:] = sorted(d for d in dirs if not _skippable(relative + d + '/x', opened))
             for name in sorted(files):

@@ -7,7 +7,7 @@ import subprocess
 import sys
 
 EXAMPLE = Path(__file__).resolve().parent
-ROOT = EXAMPLE.parents[1]
+ROOT = EXAMPLE.parents[2]
 sys.path.insert(0, str(ROOT / "src"))
 from inspan.core.query import ModelQuery
 from inspan.core.validate import validate_project

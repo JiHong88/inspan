@@ -39,7 +39,8 @@ BASELINE = 'n_prd_003'                   # approved, never journaled
 BASELINE_PATH = f'model/nodes/{BASELINE}.json'
 # A suggested repair file (validate.repair_files): <app>/design/repair-<hash>.<kind>.json, the hash of its targets,
 # printed relative to the working directory or absolute (validate.printed_design_path).
-REPAIR_FILE = re.compile(r'(?:[^\s\'"();,]*/)?design/repair-[0-9a-f]{12}\.(prepared|approval|plan)\.json')
+REPAIR_FILE = re.compile(r'(?:.*[\\/])?design[\\/]repair-[0-9a-f]{12}\.(prepared|approval|plan)\.json')
+SHELL_WORD = re.compile(r'''"[^"]*"|'[^']*'|[^\s'"();,]+''')
 
 
 def plain_names(value):
@@ -47,7 +48,25 @@ def plain_names(value):
     that check what a command does, not its hashed file name (test_repair_check and test_rekey_merge check that)."""
     if isinstance(value, list):
         return [plain_names(item) for item in value]
-    return REPAIR_FILE.sub(r'repair.\1.json', value)
+    def plain_word(match):
+        word = match.group()
+        path = word[1:-1] if word[0] in "'\"" else word
+        repair = REPAIR_FILE.fullmatch(path)
+        return f'repair.{repair.group(1)}.json' if repair else word
+    return SHELL_WORD.sub(plain_word, value)
+
+
+class RepairNameTests(unittest.TestCase):
+    def test_only_suggested_repair_files_are_normalized_in_commands_and_messages(self):
+        for path in ('design/repair-0123456789ab.prepared.json',
+                     "'/a folder/design/repair-0123456789ab.prepared.json'",
+                     r"'C:\a folder\design\repair-0123456789ab.prepared.json'",
+                     r"'..\design\repair-0123456789ab.prepared.json'"):
+            with self.subTest(path=path):
+                self.assertEqual(plain_names(f'discard (inspan repair --out {path}; continue)'),
+                                 'discard (inspan repair --out repair.prepared.json; continue)')
+        unchanged = "inspan repair --discard 'model/nodes/a file.json' --out 'design/user.prepared.json'"
+        self.assertEqual(plain_names(unchanged), unchanged)
 
 
 def fork(project, path, first, second):

@@ -479,8 +479,8 @@ def edit_vanished(root, query, path, new_text=None, *, history=None, budget_ms=N
             scope.corpus(query, _history(root, history))
         if scope.off:
             return {**result, 'status': 'off', 'reason': scope.off}
-        relative = PurePosixPath(os.path.relpath(os.path.realpath(path), os.path.realpath(scope.root.parent))
-                                 if os.path.isabs(path) else path).as_posix()
+        relative = Path(os.path.relpath(os.path.realpath(path), os.path.realpath(scope.root.parent))
+                        if os.path.isabs(path) else path).as_posix()
         if relative.startswith('../') or not scope.contains(relative):
             return result
         blob = _blobs(scope, 'HEAD', [relative], deadline, check=False).get(relative)

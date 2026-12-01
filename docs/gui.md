@@ -1197,6 +1197,7 @@ CLI의 물음에 답한다(기본값은 그 터미널의 `git config user.name`)
   `Sec-Fetch-Site`가 있고 `same-origin`(GUI의 iframe)이나 `none`(주소창)이 아니면 렌더하기 전에 403 `FORBIDDEN_ORIGIN`이다(다른 사이트가 렌더를 되풀이시켜 GUI를 붙잡지 못하게).
 - 정적 파일은 허용 목록에 있는 것만 제공한다. Node 본문·title은 항상 텍스트 노드로 넣는다(`innerHTML` 없음).
 - `ThreadingHTTPServer`는 프로덕션 서버가 아니다. 원격 포트 포워딩처럼 단일 로컬 사용자 전제가 깨지는 환경에서 쓰지 않는다.
+  `Server.request_queue_size = 128`로 연결 수락 전 대기열을 설정해 시작 시 함께 들어오는 요청을 받는다. 이는 대기 연결의 backlog이며 실행 중인 핸들러 수의 제한은 아니다.
 - 호스트 AI는 GUI API를 자동화 대상으로 삼지 않는다. 조회는 CLI 조회와 같은 수준이다. 쓰기 엔드포인트는 `POST /api/export`와,
   `--read-only`로 띄우지 않았을 때만 라우트 표에 드는 일곱(검토 쓰기 셋, `POST /api/pending/apply`·`/api/pending/reject`, `POST /api/deferred/accept`·`/api/deferred/rollback`)뿐이고 테스트가 이 허용 목록을 고정한다.
   검토 쓰기 셋은 작업 폴더 아래에 새 파일만 만든다(위 「검토 배치 준비」의 안전 항목). 승인 대기 둘은 `design/`의 준비 요청 하나에 승인 파일을

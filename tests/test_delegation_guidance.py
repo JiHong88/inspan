@@ -9,6 +9,7 @@ shared file: the check, the gate and `inspan change` fail, reads still work.
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import json
 from pathlib import Path
+import shlex
 import unittest
 
 from test_artifact_path_merge import ERROR, PathMergeCase, binding
@@ -203,7 +204,7 @@ class DelegationFactTests(PresetJourney):
         view = drafted['suggestedProposal']
         self.assertEqual((view['createArtifact'], view['bindings'], view['candidates'], 'warning' in view),
                          (2, 2, [], False))
-        self.assertEqual(view['next'][0], f'inspan change {draft} --observe --wait 30')
+        self.assertEqual(view['next'][0], shlex.join(['inspan', 'change', str(Path(draft)), '--observe', '--wait', '30']))
         self.execute('change', draft, '--observe', '--wait', '30')
 
     def gate(self, code):

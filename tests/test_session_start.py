@@ -8,6 +8,7 @@ import _paths  # noqa: F401  (puts src/ first on sys.path)
 from contextlib import redirect_stderr, redirect_stdout
 import io
 import json
+import shlex
 import unittest
 
 from types import SimpleNamespace
@@ -31,6 +32,7 @@ class BundleCase(unittest.TestCase):
     def setUp(self):
         self.store = rules_fixture(self)
         self.app = self.store.parent
+        self.project_arg = shlex.quote(str(self.app))
 
     def inspan(self, *args, code=0, raw=False):
         status, out, err = run('--project', self.app, *args)
@@ -62,7 +64,7 @@ class SessionStartTests(BundleCase):
         self.assertEqual(bundle['model']['files'], 11)
         self.assertEqual(bundle['pending'], [])
         self.assertNotIn('scope', bundle)
-        self.assertEqual(bundle['details']['contentSchema'], f'inspan content-schemas --node KEY --project {self.app}')
+        self.assertEqual(bundle['details']['contentSchema'], f'inspan content-schemas --node KEY --project {self.project_arg}')
         self.assertEqual(read_snapshot(self.store), before, 'read-only')
 
     def test_the_text_bundle_is_small_and_names_where_the_details_are(self):
@@ -79,9 +81,9 @@ class SessionStartTests(BundleCase):
         # Loop-12 round 6: sessions looked for the Proposal format in sections, `schema --def`, the whole
         # `types --content` and old Proposals. The details line names the example and one type's shape first.
         self.assertTrue(lines[-1].startswith('Details when needed: Proposal format: inspan schema proposal --example; '
-                                             f"a new Node's fields: inspan types --content TYPE --project {self.app}; "),
+                                             f"a new Node's fields: inspan types --content TYPE --project {self.project_arg}; "),
                         lines[-1])
-        self.assertTrue(lines[-1].endswith(f'inspan content-schemas --node KEY --project {self.app}'), lines[-1])
+        self.assertTrue(lines[-1].endswith(f'inspan content-schemas --node KEY --project {self.project_arg}'), lines[-1])
         self.assertNotIn('important keep', text)  # no Node of this model marks a value important
 
     def test_the_summary_keeps_the_index_and_counts_and_drops_the_lists(self):
@@ -109,7 +111,7 @@ class SessionStartTests(BundleCase):
         self.assertIn('  RULE-001 L5 note Rule RULE-001 (draft; important /content/statement="Use braces")\n', text)
         self.assertIn("  important values change only on the person's yes; a request against one: keep it, do the "
                       'rest, record it before any Proposal: inspan important keep KEY --path PATH --asked '
-                      f"'<request>' --reason '<why>' --project {self.app}\n", text)
+                      f"'<request>' --reason '<why>' --project {self.project_arg}\n", text)
 
     def test_a_scope_adds_the_rules_and_bindings_of_each_file_and_the_schema_of_each_node(self):
         bundle = self.inspan('context', '--format', 'json', '--path', 'frontend/src/cart/hooks/useCart.ts',
@@ -167,9 +169,9 @@ class NodeIndexTests(BundleCase):
                                                                     'depends_on'))
         text = self.inspan('context', raw=True)
         self.assertIn(f"Nodes (key layer type title; confirmed unless (draft) or (estimate qi_…) is shown; Nodes: "
-                      f"inspan get KEY --project {self.app} (several keys in one call, run alone, never beside cat; --brief: key, id, revision, layer, type, title, lifecycle; "
-                      f"--path /content/FIELD: those values only) or inspan context KEY --project {self.app}):", text)
-        self.assertEqual(bundle['details']['values'], f'inspan get KEY --path /content/FIELD --project {self.app}')
+                      f"inspan get KEY --project {self.project_arg} (several keys in one call, run alone, never beside cat; --brief: key, id, revision, layer, type, title, lifecycle; "
+                      f"--path /content/FIELD: those values only) or inspan context KEY --project {self.project_arg}):", text)
+        self.assertEqual(bundle['details']['values'], f'inspan get KEY --path /content/FIELD --project {self.project_arg}')
         self.assertNotIn('RULE-002 L5', text)
         self.assertIn(f"  e_suggested depends_on RULE-001 -> {edge['to']}: n_rule_braces to n_prd_003\n", text)
         self.assertLess(len(text.encode('utf-8')), 8192)
@@ -216,10 +218,10 @@ class NodeIndexTests(BundleCase):
         self.assertLessEqual(lines, 400)
         more = ', '.join(f'{layer} {count}' for layer, count in bundle['nodesMore'].items())
         self.assertIn(f"  … {sum(bundle['nodesMore'].values())} more ({more}): inspan list --layer LAYER "
-                      f"--project {self.app}\n", text)
+                      f"--project {self.project_arg}\n", text)
         self.assertGreater(bundle['suggestedEdgesMore'], 0)
         self.assertEqual(len(bundle['suggestedEdges']) + bundle['suggestedEdgesMore'], 30)
-        self.assertIn(f"  … {bundle['suggestedEdgesMore']} more: inspan edges --status suggested --project {self.app}",
+        self.assertIn(f"  … {bundle['suggestedEdgesMore']} more: inspan edges --status suggested --project {self.project_arg}",
                       text)
 
 

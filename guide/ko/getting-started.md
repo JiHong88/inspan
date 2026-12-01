@@ -1,30 +1,30 @@
 # 설치부터 첫 변경까지
 
 빈 앱 폴더를 만들고, 설계 변경 하나를 적용한 뒤 구현과 테스트 결과를 기록하는 예제입니다.
-Python 3.10 이상, 로컬 Inspan 소스, 앱 파일을 읽고 수정할 수 있는 AI 세션이 필요합니다.
+Python 3.10 이상과 앱 파일을 읽고 수정할 수 있는 AI 세션이 필요합니다. Inspan은 [PyPI](https://pypi.org/project/inspan/)에서 설치합니다.
 이미 코드가 있는 앱은 [기존 코드에서 시작하기](existing-code.md)를 따릅니다.
 
 [목차](README.md) · [English](../en/getting-started.md) · [Core 이해하기](core.md)
 
 ## 설치와 앱 폴더
 
-Inspan 저장소는 도구의 소스입니다. 사용하는 앱 폴더에는 그 앱의 `.inspan/` 설계 저장소가 생깁니다.
-아래 예시는 다운로드한 Inspan 저장소에서 시작합니다.
+Inspan은 Python 환경에 설치합니다. 사용하는 앱 폴더에는 그 앱의 `.inspan/` 설계 저장소가 생깁니다.
+아래 macOS/Linux 예제는 `my-app`을 만들 상위 폴더에서 시작합니다.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-inspan --help
+python -m pip install inspan
+inspan --version
 
-mkdir ../my-app
-inspan init ../my-app --name "My App" --preset lite
-cd ../my-app
+mkdir my-app
+inspan init my-app --name "My App" --preset lite
+cd my-app
 inspan validate
 inspan context --summary
 ```
 
-Windows PowerShell의 가상환경 활성화는 `.venv\Scripts\Activate.ps1`입니다.
+Windows PowerShell에서는 처음 두 줄을 `py -m venv .venv`와 `.venv\Scripts\Activate.ps1`로 바꿉니다.
 다른 설치 방식과 패키지 관리는 [설치·업데이트·제거](#설치업데이트제거)에서 확인합니다.
 
 `init`은 앱 언어나 프레임워크를 고르지 않고, Git 저장소도 만들지 않습니다.
@@ -141,7 +141,7 @@ inspan log
 
 | 문제 | 먼저 확인할 것 |
 | --- | --- |
-| `inspan` 명령을 찾지 못함 | 설치한 가상환경을 활성화했는지 |
+| `inspan` 명령을 찾지 못함 | 설치한 가상환경 활성화; pipx라면 `pipx ensurepath` 실행 후 새 터미널 열기 |
 | 다른 앱의 설계가 보임 | 현재 디렉터리와 `--project` |
 | `STORE_BUSY` | 다른 쓰기 작업 종료 후 재시도 |
 | 미완료 transaction | 오류가 안내하는 recover 절차; 저널을 지우지 않음 |
@@ -152,22 +152,34 @@ inspan log
 
 ## 설치·업데이트·제거
 
-로컬 소스나 빌드한 wheel로 설치합니다. Python 3.10 이상이 필요하며 설치할 때 `jsonschema`와
-`rfc3339-validator`도 함께 설치됩니다. 앱이나 수정 중인 소스와 분리해서 설치하려면 다음과 같이 실행합니다.
+Python 3.10 이상으로 PyPI에서 설치하면 `jsonschema`와 `rfc3339-validator`도 함께 설치됩니다.
+앱의 의존성과 분리해 여러 프로젝트에서 쓸 환경을 만들려면 macOS/Linux에서 다음과 같이 실행합니다.
 
 ```bash
 python3 -m venv ~/.venvs/inspan
-~/.venvs/inspan/bin/python -m pip install /path/to/inspan
-~/.venvs/inspan/bin/inspan --version
+source ~/.venvs/inspan/bin/activate
+python -m pip install inspan
+inspan --version
 ```
 
-Windows에서는 `%USERPROFILE%\.venvs\inspan\Scripts\python.exe`와 같은 폴더의 `inspan.exe`를 사용합니다.
-`pipx install /path/to/inspan`으로 설치하면 pipx가 별도 환경을 만들고 PATH에 `inspan`을 추가합니다.
-wheel로 설치하려면 사용할 가상환경을 활성화한 뒤 실행합니다.
+Windows PowerShell에서는 다음과 같이 실행합니다.
+
+```powershell
+py -m venv "$env:USERPROFILE\.venvs\inspan"
+& "$env:USERPROFILE\.venvs\inspan\Scripts\Activate.ps1"
+python -m pip install inspan
+inspan --version
+```
+
+새 터미널을 열 때마다 해당 가상환경을 활성화한 뒤 `inspan`을 사용합니다.
+다른 방법으로 [pipx를 설치](https://pipx.pypa.io/stable/)한 뒤 `pipx install inspan`을 사용할 수 있습니다.
+pipx는 별도 환경을 만들고 PATH에서 명령을 실행할 수 있게 합니다. 명령을 찾지 못하면 `pipx ensurepath`를 실행하고 새 터미널을 엽니다.
+
+Inspan 자체를 개발하려면 사용할 가상환경을 활성화하고 `python -m pip install -e /path/to/inspan`으로 소스를 설치합니다.
+내려받은 wheel을 설치할 때는 실제 파일 경로를 지정합니다. 예를 들면 다음과 같습니다.
 
 ```bash
-python -m pip wheel /path/to/inspan --no-deps --wheel-dir dist
-python -m pip install dist/inspan-*.whl
+python -m pip install /path/to/inspan-1.0.0-py3-none-any.whl
 inspan --version
 inspan agent show modeling --brief
 ```
@@ -179,12 +191,13 @@ wheel에는 스키마·AI 지침·어댑터 규칙·계약 문서가 포함되�
 Inspan을 설치한 환경에서 설치 방식에 맞는 명령을 실행합니다.
 
 ```bash
-python -m pip install /path/to/newer/inspan
-# 같은 패키지 버전으로 다시 빌드한 wheel:
-python -m pip install --force-reinstall --no-deps dist/inspan-*.whl
+python -m pip install --upgrade inspan
 # pipx로 설치한 경우:
 pipx upgrade inspan
 ```
+
+pip 명령은 Inspan의 가상환경을 활성화한 상태에서 실행합니다. 소스로 설치했다면 체크아웃을 갱신한 뒤
+그 환경에서 `python -m pip install -e /path/to/inspan`을 다시 실행합니다. wheel 설치라면 새 wheel의 실제 경로를 지정해 설치합니다.
 
 업데이트는 각 앱의 `.inspan/`에 있는 설정·모델·이력·복구 저널을 보존합니다. 업데이트 후 각 프로젝트를 확인합니다.
 

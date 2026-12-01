@@ -73,6 +73,10 @@ flowchart TD
 
 **Core가 테스트를 실행하는 것은 아닙니다.** 실제 종료 코드와 출력이 필요합니다.
 정확한 호출 예시는 [구현 작업 흐름](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md)에 있습니다.
+
+`--ran`·`--output` 같은 Inspan 옵션은 `--` 앞에, 실제 테스트 명령과 그 옵션은 `--` 뒤에 적습니다.
+`finish`의 Inspan 옵션은 지원하는 모든 Python 버전에서 ChangeSet ID 앞뒤에 둘 수 있습니다.
+
 설계는 맞고 코드만 고칠 때는 같은 문서의 `inspan fix` 흐름을 사용합니다.
 `inspan fix --why "<버그와 원인>"`으로 첫 단계를 실행하고, 출력된 두 번째 `fix` 호출로 테스트 결과를 기록합니다.
 

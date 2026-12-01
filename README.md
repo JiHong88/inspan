@@ -1,4 +1,4 @@
-<img alt="Inspan" src="https://raw.githubusercontent.com/JiHong88/inspan/main/assets/brand/symbol.svg" width="64" height="64">
+<img alt="Inspan" src="https://raw.githubusercontent.com/JiHong88/inspan/main/assets/brand/wordmark.svg" width="320">
 
 # Inspan
 
@@ -13,7 +13,7 @@ It organizes design decisions into seven layers of JSON data, tracks dependencie
 and connects change review, approval, application, and validation.
 You choose the project's language, framework, and AI coding tool.
 
-Install from a source checkout or a built wheel.
+Install from [PyPI](https://pypi.org/project/inspan/) with pip or pipx.
 Check the installed package version with `inspan --version`. Stored data uses schema version `0.0.1`, independently of package releases.
 Licensed under the [MIT License](https://github.com/JiHong88/inspan/blob/main/LICENSE).
 
@@ -76,21 +76,22 @@ See the [data model and relationship rules](https://github.com/JiHong88/inspan/b
 
 ## Quick start
 
-Requires **Python 3.10+**. Run these commands from the downloaded repository root.
+Requires **Python 3.10+**. This macOS/Linux example installs Inspan from PyPI.
+Run it from the directory where you want to create `my-project`.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-inspan --help
+python -m pip install inspan
+inspan --version
 
-mkdir ../my-project
-inspan init ../my-project --name "My Project"
-inspan validate --project ../my-project
-inspan list --project ../my-project
+mkdir my-project
+inspan init my-project --name "My Project"
+inspan validate --project my-project
+inspan list --project my-project
 ```
 
-The command is `inspan`. For Windows commands and regular wheel installation,
+The command is `inspan`. For Windows commands, pipx, and source or wheel installation,
 see [Install and update](https://github.com/JiHong88/inspan/blob/main/guide/en/getting-started.md#install-update-and-uninstall). CI checks macOS, Linux, and Windows with Python 3.10 and 3.14.
 
 `init` creates an empty design store in an existing application directory. It does not impose
@@ -130,10 +131,10 @@ inspan agent show modeling --brief    # what a host AI reads every turn (common 
 inspan agent show modeling --toc      # sections to read only when stuck: --section <id>
 
 # Optional connection for Codex projects.
-inspan adapter install codex --project ../my-project
-inspan adapter status codex --project ../my-project
-inspan adapter upgrade codex --project ../my-project   # rewrite an unedited block for this version
-inspan adapter remove codex --project ../my-project    # take the block out; your own text stays
+inspan adapter install codex --project my-project
+inspan adapter status codex --project my-project
+inspan adapter upgrade codex --project my-project   # rewrite an unedited block for this version
+inspan adapter remove codex --project my-project    # take the block out; your own text stays
 ```
 
 `agent show` returns common rules and role instructions; `--brief` is the default load the

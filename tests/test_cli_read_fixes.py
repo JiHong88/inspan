@@ -213,6 +213,58 @@ class GuessedCommandTests(unittest.TestCase):
         self.assertNotIn('several options were passed', err)
 
 
+class ExternalCommandParsingTests(unittest.TestCase):
+    def test_finish_accepts_options_before_or_after_the_change_id(self):
+        external = ['python', '-m', 'unittest', '--format', 'json', '--project', 'outside', '--ran', '9']
+        for prefix in (['finish', 'chg_0042', '--ran', '0'], ['finish', '--ran', '0', 'chg_0042']):
+            with self.subTest(prefix=prefix):
+                args = cli.parser().parse_args(['--project', 'app', *prefix, '--', *external])
+                self.assertEqual(args.change_set_id, 'chg_0042')
+                self.assertEqual(args.argv, external)
+                self.assertEqual((args.ran, args.format, args.project), (0, 'text', Path('app')))
+
+    def test_fix_keeps_external_options_in_the_recorded_command(self):
+        external = ['node', '--test', '--test-name-pattern', 'two words']
+        args = cli.parser().parse_args(['fix', '--ran', '0', '--output', 'design/test.out', '--', *external])
+        self.assertEqual(args.argv, external)
+        self.assertEqual((args.ran, args.output), (0, Path('design/test.out')))
+
+    def test_finish_keeps_a_literal_separator_inside_the_recorded_command(self):
+        external = ['npm', 'test', '--', '--runInBand']
+        for prefix in (['finish', 'chg_0042', '--ran', '0'], ['finish', '--ran', '0', 'chg_0042'],
+                       ['fix', '--ran', '0']):
+            with self.subTest(prefix=prefix):
+                args = cli.parser().parse_args([*prefix, '--', *external])
+                self.assertEqual(args.argv, external)
+
+    def test_unknown_inspan_options_before_the_separator_are_still_rejected(self):
+        for prefix in (['finish', 'chg_0042'], ['fix'], ['validate']):
+            with self.subTest(prefix=prefix), redirect_stderr(io.StringIO()) as error:
+                with self.assertRaises(SystemExit) as raised:
+                    cli.parser().parse_args([*prefix, '--unknown', 'value', '--', 'python', '-m', 'unittest'])
+                self.assertEqual(raised.exception.code, 2)
+                self.assertIn('unrecognized arguments: --unknown', error.getvalue())
+
+    def test_a_first_separator_after_command_words_is_still_consumed(self):
+        for prefix in (['finish', 'chg_0042'], ['fix']):
+            with self.subTest(prefix=prefix):
+                args = cli.parser().parse_args([*prefix, 'npm', 'test', '--', '--runInBand'])
+                self.assertEqual(args.argv, ['npm', 'test', '--runInBand'])
+
+    def test_reusing_the_parser_does_not_reuse_separator_state(self):
+        parser = cli.parser()
+        explicit = ['finish', '--ran', '0', 'chg_0042', '--', 'npm', 'test', '--', '--runInBand']
+        for _ in range(2):
+            self.assertEqual(parser.parse_args(explicit).argv, ['npm', 'test', '--', '--runInBand'])
+            implicit = ['finish', 'chg_0042', 'npm', 'test', '--', '--runInBand']
+            self.assertEqual(parser.parse_args(implicit).argv, ['npm', 'test', '--runInBand'])
+
+    def test_optional_command_and_separator_before_change_id_keep_their_meaning(self):
+        self.assertEqual(cli.parser().parse_args(['finish', 'chg_0042']).argv, [])
+        args = cli.parser().parse_args(['finish', '--', 'chg_0042', 'python', '-m', 'unittest'])
+        self.assertEqual((args.change_set_id, args.argv), ('chg_0042', ['python', '-m', 'unittest']))
+
+
 class BrokenPipeTests(unittest.TestCase):
     @unittest.skipIf(os.name == 'nt', 'a closed pipe raises EINVAL, not EPIPE, on Windows')
     def test_closed_stdout_exits_141_without_an_error_envelope(self):

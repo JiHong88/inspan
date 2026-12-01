@@ -562,7 +562,7 @@ class AiNameTests(AiDecidesJourney):
                                           'docs/limits.md', 'states 500', code=2).stderr)['error']
         self.assertEqual(missing['code'], 'INVALID_INPUT')
         self.assertIn('--reason', missing['message'])
-        self.assertIn(f"inspan change {path} --replace --ai-decide ai:claude --reason '<why>' --evidence",
+        self.assertIn(f"inspan change {shlex.quote(str(path))} --replace --ai-decide ai:claude --reason '<why>' --evidence",
                       missing['message'])
         result = self.change_args(path, '--replace', '--ai-decide', 'claude', *WHY)
         self.assertEqual((result['status'], result['approval']['approvedBy']), ('applied', 'ai:claude'))
@@ -581,7 +581,7 @@ class AiNameTests(AiDecidesJourney):
         self.assertIn('AI decision mode', error['message'])
         missing = json.loads(self.execute(*decide[1:4], 'claude', '--evidence', 'a', 'b', code=2).stderr)['error']
         self.assertEqual(missing['code'], 'INVALID_INPUT')
-        self.assertIn(f"inspan approve {decide[2]} --ai ai:claude --reason '<why>'", missing['message'])
+        self.assertIn(f"inspan approve {shlex.quote(decide[2])} --ai ai:claude --reason '<why>'", missing['message'])
         self.assertEqual(self.error(*decide[1:4], 'Claude (AI decision mode)', *WHY), 'INVALID_INPUT')
         argv = list(decide[1:])
         argv[argv.index('ai:<name>')] = 'claude'

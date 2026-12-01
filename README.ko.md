@@ -1,4 +1,4 @@
-<img alt="Inspan" src="https://raw.githubusercontent.com/JiHong88/inspan/main/assets/brand/symbol.svg" width="64" height="64">
+<img alt="Inspan" src="https://raw.githubusercontent.com/JiHong88/inspan/main/assets/brand/wordmark.svg" width="320">
 
 # Inspan
 
@@ -12,7 +12,7 @@ Inspan은 AI가 프로젝트의 설계 의도를 유지하며 개발하도록 �
 설계를 7개 레이어의 JSON 모델로 관리하고, 항목 사이의 의존성을 추적하며, 변경을 검토·승인·적용·검증하는 과정을 연결합니다.
 프로젝트의 언어·프레임워크·AI 코딩 도구는 사용자가 선택합니다.
 
-소스 체크아웃이나 빌드한 wheel로 설치합니다.
+[PyPI](https://pypi.org/project/inspan/)에서 pip 또는 pipx로 설치합니다.
 설치한 패키지 버전은 `inspan --version`으로 확인합니다. 저장 데이터의 스키마 버전은 패키지 릴리스와 별개인 `0.0.1`입니다. [MIT 라이선스](https://github.com/JiHong88/inspan/blob/main/LICENSE)를 적용합니다.
 
 ## 작은 예로 이해하기
@@ -74,21 +74,22 @@ Inspan 자체는 LLM을 호출하거나 앱 코드를 고치거나 앱 테스트
 
 ## 빠른 시작
 
-Python **3.10 이상**이 필요합니다. 아래 명령은 내려받은 저장소의 루트에서 실행합니다.
+Python **3.10 이상**이 필요합니다. 아래 macOS/Linux 예제는 PyPI에서 Inspan을 설치합니다.
+`my-project`를 만들 상위 폴더에서 실행합니다.
 
 ```bash
 python3 -m venv .venv
 source .venv/bin/activate
-python -m pip install -e .
-inspan --help
+python -m pip install inspan
+inspan --version
 
-mkdir ../my-project
-inspan init ../my-project --name "My Project"
-inspan validate --project ../my-project
-inspan list --project ../my-project
+mkdir my-project
+inspan init my-project --name "My Project"
+inspan validate --project my-project
+inspan list --project my-project
 ```
 
-명령은 `inspan`입니다. Windows 명령과 일반 wheel 설치는 [시작 가이드](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거)에 있습니다.
+명령은 `inspan`입니다. Windows 명령, pipx, 소스·wheel 설치는 [시작 가이드](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거)에 있습니다.
 CI에서 macOS·Linux·Windows와 Python 3.10·3.14 조합의 실행을 검증합니다.
 
 `init`은 기존 앱 폴더에 빈 설계 저장소를 만듭니다. 앱 소스 구조를 강제하지 않으며, 기존 `.inspan`이 있으면 덮어쓰지 않습니다.
@@ -124,10 +125,10 @@ inspan agent show modeling --brief    # host AI가 매 턴 읽는 요약(공통 
 inspan agent show modeling --toc      # 막혔을 때만 읽을 구역 목록: --section <id>
 
 # Codex에서 사용할 때 선택적으로 설치합니다.
-inspan adapter install codex --project ../my-project
-inspan adapter status codex --project ../my-project
-inspan adapter upgrade codex --project ../my-project   # 고치지 않은 블록을 이 버전으로 교체
-inspan adapter remove codex --project ../my-project    # 블록만 제거, 사용자 내용 보존
+inspan adapter install codex --project my-project
+inspan adapter status codex --project my-project
+inspan adapter upgrade codex --project my-project   # 고치지 않은 블록을 이 버전으로 교체
+inspan adapter remove codex --project my-project    # 블록만 제거, 사용자 내용 보존
 ```
 
 `agent show`는 공통 규칙과 역할 지침을 반환합니다. `--brief`는 연결 블록이 가리키는 기본 적재량입니다. 실제 자료 읽기·질문·의미 판단은 현재 사용 중인 AI 도구가 수행합니다.

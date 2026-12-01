@@ -5,7 +5,9 @@ the drop of a term is a working-tree edit, so HEAD is the anchor that had it."""
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import hashlib
 import json
+import ntpath
 import os
+from pathlib import PureWindowsPath
 import subprocess
 from types import SimpleNamespace
 import unittest
@@ -296,6 +298,18 @@ class SessionStartTests(LagSurfaceCase):
                                    'code] [bound code changed since last check]')
         self.assertEqual(task_text(task, 'inspan get KEY')[2],
                          '  DOM-1 States (L1 domain_rule, revision 2; seed)')
+
+
+class NativeCommandPathTests(unittest.TestCase):
+    def test_windows_deleted_file_is_named_by_the_shell_glob_or_folder(self):
+        here = PureWindowsPath(r'C:\project')
+        path = here / 'src/app.py'
+        with patch.object(claude_hook, 'Path', PureWindowsPath), \
+                patch.object(claude_hook.os.path, 'relpath', ntpath.relpath):
+            for command, expected in [('rm -f src/*.py', True), ('rm -rf src/', True),
+                                      ('rm -f other/*.py', False), ('git status', False)]:
+                with self.subTest(command=command):
+                    self.assertEqual(claude_hook._named(claude_hook._command_words(command), here, path), expected)
 
 
 class HookTests(LagSurfaceCase):
