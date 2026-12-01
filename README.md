@@ -48,6 +48,16 @@ Follow [getting started](https://github.com/JiHong88/inspan/blob/main/guide/en/g
 For an app that already has code, follow [starting from existing code](https://github.com/JiHong88/inspan/blob/main/guide/en/existing-code.md).
 The [documentation index](https://github.com/JiHong88/inspan/blob/main/docs/README.md) holds detailed contracts, mostly in Korean.
 
+## Large and long-running projects
+
+In large projects, recording the relationships between requirements, modules, code, and tests
+helps identify what to review when one rule changes.
+
+In long-running projects, design intent, change history, review reasons, and test evidence stay
+with the project. A new AI session or a different contributor can read that context and continue the work.
+
+Keep the relevant design items, links, and review records up to date alongside code changes.
+
 ## Seven layers classify design decisions
 
 | Layer | Name | Responsibility |
