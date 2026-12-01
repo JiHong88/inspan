@@ -1,0 +1,2 @@
+# Recorded evidence hashes exact bytes; checkout must not rewrite text on Windows.
+* text=auto eol=lf

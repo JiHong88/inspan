@@ -1,0 +1,413 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Stored append-only at .inspan/audits/<id>.json; outside the snapshot every requestHash covers. Erasure alone rewrites a start record (an erased Node's entry).",
+  "title": "Inspan audit record",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/start"
+    },
+    {
+      "$ref": "#/$defs/verdict"
+    }
+  ],
+  "$defs": {
+    "person": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?!ai:).*\\S.*"
+    },
+    "nodeId": {
+      "type": "string",
+      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "start": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "seed",
+        "auditSize",
+        "population",
+        "headChangeSetId",
+        "weights",
+        "sample",
+        "startedBy",
+        "startedAt",
+        "startedVia"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "audit_start"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^aud_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "seed": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200,
+          "pattern": "\\S"
+        },
+        "auditSize": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 500
+        },
+        "population": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "headChangeSetId": {
+          "oneOf": [
+            {
+              "type": "null"
+            },
+            {
+              "type": "string",
+              "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          ]
+        },
+        "weights": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "explicitUnsupported"
+          ],
+          "properties": {
+            "explicitUnsupported": {
+              "enum": [
+                "checked",
+                "not_checked"
+              ]
+            }
+          }
+        },
+        "sample": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodeId",
+                  "layer",
+                  "basis",
+                  "stratum",
+                  "flags",
+                  "designHash"
+                ],
+                "properties": {
+                  "nodeId": {
+                    "$ref": "#/$defs/nodeId"
+                  },
+                  "layer": {
+                    "enum": [
+                      "L0",
+                      "L1",
+                      "L2",
+                      "L3",
+                      "L4",
+                      "L5",
+                      "L6"
+                    ]
+                  },
+                  "basis": {
+                    "enum": [
+                      "user_explicit",
+                      "source_explicit",
+                      "inferred",
+                      "unknown"
+                    ]
+                  },
+                  "stratum": {
+                    "type": "string",
+                    "pattern": "^L[0-6]/[a-z_]+(?![\\s\\S])"
+                  },
+                  "flags": {
+                    "type": "array",
+                    "uniqueItems": true,
+                    "items": {
+                      "enum": [
+                        "estimate",
+                        "outside",
+                        "explicit_unsupported",
+                        "ai_resolved"
+                      ]
+                    }
+                  },
+                  "designHash": {
+                    "type": "string",
+                    "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "erased",
+                  "stratum"
+                ],
+                "properties": {
+                  "erased": {
+                    "const": true
+                  },
+                  "stratum": {
+                    "type": "string"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "startedBy": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/person"
+            },
+            {
+              "$ref": "#/$defs/actor"
+            }
+          ]
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "startedVia": {
+          "enum": [
+            "interactive_tty",
+            "ai_decision"
+          ]
+        },
+        "scope": {
+          "const": "all"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "startedVia": {
+                "const": "ai_decision"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scope",
+              "reason",
+              "evidence"
+            ],
+            "properties": {
+              "startedBy": {
+                "$ref": "#/$defs/actor"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "startedBy": {
+                "$ref": "#/$defs/person"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "scope"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                },
+                {
+                  "required": [
+                    "evidence"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "verdict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "auditId",
+        "nodeId",
+        "verdict",
+        "recordedBy",
+        "recordedAt",
+        "recordedVia"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "audit_verdict"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^av_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "auditId": {
+          "type": "string",
+          "pattern": "^aud_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "nodeId": {
+          "$ref": "#/$defs/nodeId"
+        },
+        "verdict": {
+          "enum": [
+            "pass",
+            "fail"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "recordedBy": {
+          "oneOf": [
+            {
+              "$ref": "#/$defs/person"
+            },
+            {
+              "$ref": "#/$defs/actor"
+            }
+          ]
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "recordedVia": {
+          "enum": [
+            "interactive_tty",
+            "ai_decision"
+          ]
+        },
+        "scope": {
+          "const": "all"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "$ref": "#/$defs/evidence"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "recordedVia": {
+                "const": "ai_decision"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scope",
+              "reason",
+              "evidence"
+            ],
+            "properties": {
+              "recordedBy": {
+                "$ref": "#/$defs/actor"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "recordedBy": {
+                "$ref": "#/$defs/person"
+              }
+            },
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "scope"
+                  ]
+                },
+                {
+                  "required": [
+                    "reason"
+                  ]
+                },
+                {
+                  "required": [
+                    "evidence"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "actor": {
+      "type": "string",
+      "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+    },
+    "evidence": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "description"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "\\S"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": "\\S"
+          }
+        }
+      }
+    }
+  }
+}

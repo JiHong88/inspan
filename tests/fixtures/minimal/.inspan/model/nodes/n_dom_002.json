@@ -1,0 +1,33 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "n_dom_002",
+  "key": "DOM-002",
+  "layer": "L1",
+  "type": "domain_rule",
+  "title": "사건 상태 전이",
+  "revision": 3,
+  "lifecycle": "approved",
+  "content": {
+    "description": "사건 상태와 허용된 전이",
+    "states": [
+      "received",
+      "in_progress",
+      "completed"
+    ],
+    "transitions": [
+      {
+        "from": "received",
+        "to": "in_progress",
+        "condition": "담당자 배정 완료"
+      },
+      {
+        "from": "in_progress",
+        "to": "completed",
+        "condition": "업무 종료 승인"
+      }
+    ],
+    "rules": [
+      "완료된 사건은 일반 사용자가 수정할 수 없다."
+    ]
+  }
+}

@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show scanner"
+    },
+    {
+      "run": "scan inventory . --out design/inventory.json"
+    },
+    {
+      "run": "list"
+    },
+    {
+      "proposal": "proposals/adopt.proposal.json",
+      "name": "adopt-discount"
+    }
+  ],
+  "message": "I modeled the member discount rule (DOM-001) from src/discount.py and registered src/discount.py (follows) and tests/test_discount.py (verifies). The confirmed bindings need your approval."
+}

@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan Git link",
+  "$ref": "#/$defs/record",
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+    "oid": {"type": "string", "pattern": "^([a-f0-9]{40}|[a-f0-9]{64})(?![\\s\\S])"},
+    "nullableOid": {"anyOf": [{"$ref": "#/$defs/oid"}, {"type": "null"}]},
+    "recordId": {"type": "string", "pattern": "^gl_[a-f0-9]{32}(?![\\s\\S])"},
+    "path": {"type": "string", "minLength": 1},
+    "basis": {
+      "type": "object", "additionalProperties": false,
+      "required": ["transactionId"],
+      "properties": {
+        "transactionId": {"type": "string", "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"}
+      }
+    },
+    "repository": {
+      "type": "object", "additionalProperties": false,
+      "required": ["projectPath", "objectFormat"],
+      "properties": {
+        "projectPath": {"$ref": "#/$defs/path"},
+        "objectFormat": {"enum": ["sha1", "sha256"]}
+      }
+    },
+    "history": {
+      "type": "object", "additionalProperties": false,
+      "required": ["scope", "path", "status", "reason", "expectedBlobOid", "actualBlobOid"],
+      "properties": {
+        "scope": {"const": "changeset_history_bytes"},
+        "path": {"$ref": "#/$defs/path"},
+        "status": {"enum": ["matched", "mismatch", "not_available"]},
+        "reason": {"enum": [null, "history_erased", "tree_unavailable", "history_path_missing", "history_not_regular_file"]},
+        "expectedBlobOid": {"$ref": "#/$defs/nullableOid"},
+        "actualBlobOid": {"$ref": "#/$defs/nullableOid"}
+      }
+    },
+    "request": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "changeSetId", "basis", "repository", "commitOid", "actor", "history", "expectedPreviousRecordId"],
+      "properties": {
+        "schemaVersion": {"const": "0.0.1"},
+        "changeSetId": {"type": "string", "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"},
+        "basis": {"$ref": "#/$defs/basis"},
+        "repository": {"$ref": "#/$defs/repository"},
+        "commitOid": {"$ref": "#/$defs/oid"},
+        "actor": {"type": "string", "minLength": 1, "maxLength": 200, "pattern": "\\S"},
+        "history": {"$ref": "#/$defs/history"},
+        "expectedPreviousRecordId": {"anyOf": [{"$ref": "#/$defs/recordId"}, {"type": "null"}]}
+      }
+    },
+    "record": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "id", "recordedAt", "request", "requestHash"],
+      "properties": {
+        "schemaVersion": {"const": "0.0.1"},
+        "id": {"$ref": "#/$defs/recordId"},
+        "recordedAt": {"type": "string", "format": "date-time"},
+        "request": {"$ref": "#/$defs/request"},
+        "requestHash": {"$ref": "#/$defs/hash"}
+      }
+    }
+  }
+}

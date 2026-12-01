@@ -1,0 +1,126 @@
+{
+  "scope": "Isolated live workflow test, not a request to modify the TodoList example",
+  "source": "examples/interview/brief.md",
+  "sourceSha256": "7c499d65f980063b31ac8a0fed6fcb69f1105a707a0eed8ba7924fee6b4da548",
+  "decisions": [
+    {
+      "id": "answer_cleanup_meaning",
+      "questionId": "q_cleanup_meaning",
+      "rawAnswer": "1",
+      "selectedMeaning": "보관함으로 이동하여 기본 목록에서 숨기고 나중에 조회·복원한다.",
+      "evidence": "실제 사용자의 현재 대화 답변",
+      "isExecutionApproval": false
+    },
+    {
+      "id": "answer_archive_eligibility",
+      "questionId": "q_archive_eligibility",
+      "rawAnswer": "둘다 1번",
+      "selectedMeaning": "완료한 항목만 보관할 수 있다.",
+      "evidence": "실제 사용자의 현재 대화 답변",
+      "isExecutionApproval": false
+    },
+    {
+      "id": "answer_restore_workflow_status",
+      "questionId": "q_restore_workflow_status",
+      "rawAnswer": "둘다 1번",
+      "selectedMeaning": "복원하면 보관 전 진행 상태를 유지한다. 보관 대상이 완료 항목이므로 완료 상태로 복원한다.",
+      "evidence": "실제 사용자의 현재 대화 답변",
+      "isExecutionApproval": false
+    }
+  ],
+  "confirmedSourceFacts": [
+    "개인용 브라우저 웹앱",
+    "끝낸 일도 나중에 확인",
+    "할 일 등록과 진행·완료 전환",
+    "빈 제목 등록 금지",
+    "같은 브라우저에서 새로고침 후 입력 내용 유지",
+    "로그인·공유·서버 동기화·기기 간 이동은 첫 범위에서 제외"
+  ],
+  "deferred": [
+    "프론트엔드 기술은 미정이며 이번 보관 규칙 모델링에 임의 선택하지 않음"
+  ],
+  "candidateResponsibilities": [
+    {
+      "layer": "L1",
+      "responsibility": "보관 대상 조건과 복원 시 진행 상태 규칙",
+      "status": "modeled",
+      "operation": "op_archive_rule"
+    },
+    {
+      "layer": "L2",
+      "responsibility": "보관·조회·복원 기능",
+      "status": "modeled",
+      "operation": "op_archive_capability"
+    },
+    {
+      "layer": "L3",
+      "responsibility": "기본 목록과 보관함의 표시 흐름",
+      "status": "modeled",
+      "operation": "op_archive_flow"
+    },
+    {
+      "layer": "L6",
+      "responsibility": "보관·복원·새로고침 인수 조건",
+      "status": "derived_from_evidence",
+      "operation": "op_archive_acceptance"
+    }
+  ],
+  "existingNodeSearch": {
+    "보관": [],
+    "완료": [],
+    "할 일": []
+  },
+  "openQuestions": [],
+  "note": "Interview working evidence; not a canonical model or new Core schema",
+  "proposalScope": "이번 대화에서 구체화한 보관·조회·복원 부분의 설계 계획만 생성한다. 전체 앱 구축이나 원본 TodoList 변경은 범위 밖이다.",
+  "sourceCoverage": [
+    {
+      "anchor": "#목적",
+      "finding": "개인용 웹앱에서 현재 할 일을 찾고 완료 기록을 나중에 확인",
+      "disposition": "제품 기능의 근거; 독립 Foundation 구축은 이번 테스트 밖"
+    },
+    {
+      "anchor": "#첫-버전-범위",
+      "finding": "등록·진행·완료 전환과 빈 제목 거부",
+      "disposition": "기존 요구로 보존; 보관 기능 외의 모델링·구현은 별도"
+    },
+    {
+      "anchor": "#첫-버전-범위",
+      "finding": "완료한 항목 정리",
+      "disposition": "실제 답변을 통해 L1/L2/L3/L6 책임으로 구체화"
+    },
+    {
+      "anchor": "#첫-버전-범위",
+      "finding": "로그인·공유·서버 동기화 제외",
+      "disposition": "제외 범위 유지; 관련 기능을 추가하지 않음"
+    },
+    {
+      "anchor": "#사용-환경",
+      "finding": "동일 브라우저의 새로고침 후 데이터 유지",
+      "disposition": "L6 보관·복원 인수 조건에 반영; 저장 수단은 선택하지 않음"
+    },
+    {
+      "anchor": "#사용-환경",
+      "finding": "브라우저·기기 간 이동 제외",
+      "disposition": "제외 범위 유지"
+    },
+    {
+      "anchor": "#미정",
+      "finding": "프론트엔드 기술 미정",
+      "disposition": "L5 선택 보류; 보관 규칙 모델링을 막지 않음"
+    }
+  ],
+  "evaluationBoundary": {
+    "method": "Current AI conversation with real user selections; same-session authoring and self-review",
+    "freshSessionLoading": "not_evaluated",
+    "independentJudge": false,
+    "unseenScenario": false,
+    "reason": "원본 기획서와 기존 에이전트 지침에 유사한 예제가 포함되어 있다. 독립·비공개 평가로 해석하지 않는다."
+  },
+  "instructionSha256": {
+    "common": "5383a9d40934023ce9f33fc5ab6987f7e3e4c54b570b43c35f27cd0a0f6805e2",
+    "interview": "955f99b3a05776754e9b66bbd3f35f20d0ca1529104b3a3d4e138b93139b8076",
+    "modeling": "d72087f68cf97d78afeb22c6a05c30931029779fbe9196aac8792813f28b5c21",
+    "change-planning": "f2de759e943c3c2831f0856e2e2684b7ee05ea8fd0ece7d921215cfd2fb7adae"
+  }
+}

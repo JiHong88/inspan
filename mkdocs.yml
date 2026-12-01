@@ -1,0 +1,75 @@
+site_name: Inspan
+site_description: Inspan installation, usage, and reference guides in English and Korean.
+site_url: https://JiHong88.github.io/inspan/
+repo_url: https://github.com/JiHong88/inspan
+repo_name: GitHub
+edit_uri: edit/main/guide/
+docs_dir: guide
+site_dir: site
+strict: true
+use_directory_urls: true
+
+theme:
+  name: mkdocs
+  custom_dir: docs_theme
+  locale: en
+  color_mode: auto
+  user_color_mode_toggle: true
+  nav_style: dark
+  highlightjs: false
+  navigation_depth: 3
+
+plugins:
+  - search:
+      lang: [en, ko]
+      min_search_length: 2
+
+markdown_extensions:
+  - admonition
+  - toc:
+      permalink: "#"
+      slugify: !!python/name:markdown.extensions.toc.slugify_unicode
+
+validation:
+  nav:
+    omitted_files: warn
+    not_found: warn
+    absolute_links: warn
+  links:
+    not_found: warn
+    anchors: warn
+    unrecognized_links: warn
+
+extra_css:
+  - assets/guide.css
+extra_javascript:
+  - https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js
+  - assets/guide.js
+
+nav:
+  - Guides: README.md
+  - English:
+      - User guide: en/README.md
+      - Getting started: en/getting-started.md
+      - Workflows: en/workflows.md
+      - Register existing code: en/existing-code.md
+      - Scan review and drafts: en/scan-workflow.md
+      - Code linking and completion: en/code-linking.md
+      - Generated documents: en/generated-docs.md
+      - Local GUI: en/gui.md
+      - Delegating work: en/delegation.md
+      - Core and data model: en/core.md
+      - Development and publishing: en/development.md
+  - 한국어:
+      - 사용 안내: ko/README.md
+      - 시작하기: ko/getting-started.md
+      - 작업 절차: ko/workflows.md
+      - 기존 코드 등록: ko/existing-code.md
+      - 스캔 결과 검토와 초안 정리: ko/scan-workflow.md
+      - 코드 연결과 완료: ko/code-linking.md
+      - 생성 문서: ko/generated-docs.md
+      - 로컬 GUI: ko/gui.md
+      - 작업 위임: ko/delegation.md
+      - Core와 데이터 구조: ko/core.md
+      - 개발과 문서 배포: ko/development.md
+  - 가이드 안내: README.ko.md

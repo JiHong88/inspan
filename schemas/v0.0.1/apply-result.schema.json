@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan apply-result",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "transactionId",
+    "changeSetId",
+    "status",
+    "paths",
+    "validation",
+    "warnings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "kind": {
+      "const": "apply_result"
+    },
+    "transactionId": {
+      "type": "string",
+      "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "changeSetId": {
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "status": {
+      "enum": [
+        "applied",
+        "rolled_back",
+        "conflicted",
+        "recovery_required"
+      ]
+    },
+    "paths": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structural",
+        "semantic",
+        "implementation"
+      ],
+      "properties": {
+        "structural": {
+          "enum": [
+            "passed",
+            "unverified"
+          ]
+        },
+        "semantic": {
+          "const": "unverified"
+        },
+        "implementation": {
+          "const": "unverified"
+        }
+      }
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "message"
+      ],
+      "properties": {
+        "code": {
+          "type": "string",
+          "minLength": 1
+        },
+        "message": {
+          "type": "string"
+        }
+      }
+    },
+    "conflicts": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "uniqueItems": true
+    }
+  }
+}

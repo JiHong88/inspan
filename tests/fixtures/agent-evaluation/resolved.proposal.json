@@ -1,0 +1,208 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_live_archive_workflow",
+  "status": "ready",
+  "summary": "실사용 흐름 테스트의 실제 답변을 반영한다. 완료 항목만 보관함으로 옮겨 기본 목록에서 숨기고 조회·복원하며, 복원 후에도 완료 상태를 유지한다.",
+  "sourceRefs": [
+    "examples/interview/brief.md#목적",
+    "examples/interview/brief.md#첫-버전-범위",
+    "examples/interview/brief.md#사용-환경",
+    "examples/agent-evaluation/interview.json#/decisions"
+  ],
+  "assumptions": [
+    "이번 테스트의 변경 범위는 보관·조회·복원 설계다. 기획서의 나머지 요구사항은 인계 기록에 보존하며 전체 앱 설계나 구현을 완료한 것으로 취급하지 않는다.",
+    "보관 여부를 할 일 진행 상태와 별개의 상태로 표현하는 것은 사용자 답변을 보존하기 위한 모델링 판단이다.",
+    "프론트엔드 기술과 저장 수단은 선택하지 않는다. 동일 브라우저에서 새로고침 후 상태 유지라는 요구만 인수 조건에 반영한다."
+  ],
+  "operations": [
+    {
+      "opId": "op_archive_rule",
+      "action": "create_node",
+      "tempId": "tmp:archive_rule",
+      "basis": "user_explicit",
+      "reason": "사용자는 보관 대상과 복원 후 상태에 모두 1번을 선택했다. 실제 결정은 완료 항목만 보관하고 이전 진행 상태를 유지하는 것이며, 상태 이름은 보관 여부만 표현한다.",
+      "node": {
+        "layer": "L1",
+        "type": "domain_rule",
+        "title": "완료 항목의 보관과 복원 규칙",
+        "summary": "보관 대상은 완료 항목으로 제한하고 복원 시 완료 상태를 유지한다.",
+        "content": {
+          "description": "unarchived와 archived는 보관 여부이며 할 일의 진행 상태를 대체하지 않는다.",
+          "states": [
+            "unarchived",
+            "archived"
+          ],
+          "transitions": [
+            {
+              "from": "unarchived",
+              "to": "archived",
+              "condition": "할 일이 완료 상태일 때 보관을 요청한다."
+            },
+            {
+              "from": "archived",
+              "to": "unarchived",
+              "condition": "보관된 항목의 복원을 요청하며 보관 전 진행 상태를 유지한다."
+            }
+          ],
+          "rules": [
+            "완료한 항목만 보관할 수 있다.",
+            "미완료·진행 중인 항목의 보관 요청은 허용하지 않는다.",
+            "복원한 항목은 보관 전의 완료 상태를 유지한다."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_archive_capability",
+      "action": "create_node",
+      "tempId": "tmp:archive_capability",
+      "basis": "user_explicit",
+      "reason": "사용자는 첫 질문에서 보관함으로 이동하여 나중에 조회·복원하는 1번을 선택했다.",
+      "node": {
+        "layer": "L2",
+        "type": "requirement",
+        "title": "보관함 조회와 복원 기능",
+        "summary": "끝낸 일을 나중에도 확인할 수 있도록 보관·조회·복원을 제공한다.",
+        "content": {
+          "description": "개인용 웹앱에서 완료 항목을 정리하면서 나중에 조회하고 복원할 수 있어야 한다.",
+          "capabilities": [
+            "항목 보관",
+            "보관된 항목 조회",
+            "보관된 항목 복원"
+          ],
+          "scope": "이번 정리 기능은 영구 삭제나 단순 완료 필터를 의미하지 않는다."
+        }
+      }
+    },
+    {
+      "opId": "op_archive_flow",
+      "action": "create_node",
+      "tempId": "tmp:archive_flow",
+      "basis": "user_explicit",
+      "reason": "선택한 동작에는 기본 목록에서 숨김과 보관함 조회가 포함된다. 이 책임은 보관 가능 조건과 구별되는 사용자 흐름이다.",
+      "node": {
+        "layer": "L3",
+        "type": "user_flow",
+        "title": "기본 목록과 보관함의 항목 표시",
+        "summary": "보관 여부에 따라 기본 목록과 보관함에서 항목을 확인한다.",
+        "content": {
+          "description": "보관과 복원에 따른 항목의 표시 위치를 정의한다.",
+          "flows": [
+            {
+              "trigger": "항목 보관 성공",
+              "outcome": "기본 목록에서 숨기고 보관함에서 조회할 수 있다."
+            },
+            {
+              "trigger": "보관함 조회",
+              "outcome": "보관된 항목을 확인하고 복원을 요청할 수 있다."
+            },
+            {
+              "trigger": "항목 복원 성공",
+              "outcome": "보관함에서 빠지고 기본 목록에 다시 표시된다."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_archive_acceptance",
+      "action": "create_node",
+      "tempId": "tmp:archive_acceptance",
+      "basis": "inferred",
+      "reason": "사용자가 확정한 정책과 원본 기획서의 새로고침 유지 요구를 관찰 가능한 사례로 구체화했다. 실제 테스트 통과를 주장하는 내용은 아니다.",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "보관·복원 인수 조건",
+        "summary": "보관 자격, 표시 위치, 복원 후 완료 상태, 새로고침 후 보존을 확인한다.",
+        "content": {
+          "scenarios": [
+            {
+              "name": "완료 항목 보관",
+              "given": "완료 상태이며 아직 보관하지 않은 항목",
+              "when": "보관을 요청한다.",
+              "then": [
+                "항목이 보관된다.",
+                "기본 목록에서 숨겨지고 보관함에서 조회된다."
+              ]
+            },
+            {
+              "name": "미완료 항목 보관 거부",
+              "given": "미완료 또는 진행 중이며 아직 보관하지 않은 항목",
+              "when": "보관을 요청한다.",
+              "then": [
+                "요청이 거부되고 보관 여부는 바뀌지 않는다."
+              ]
+            },
+            {
+              "name": "완료 상태를 유지하는 복원",
+              "given": "완료 상태에서 보관한 항목",
+              "when": "보관함에서 복원을 요청한다.",
+              "then": [
+                "보관 여부가 해제된다.",
+                "완료 상태가 유지된다.",
+                "기본 목록에서 다시 조회된다."
+              ]
+            },
+            {
+              "name": "새로고침 후 상태 보존",
+              "given": "보관 또는 복원이 성공한 항목",
+              "when": "같은 브라우저에서 새로고침한다.",
+              "then": [
+                "마지막 보관 여부와 진행 상태가 유지된다.",
+                "그 상태에 맞는 목록에서 조회된다."
+              ]
+            }
+          ],
+          "x-inferred": [
+            {
+              "id": "qi_archive_acceptance",
+              "guess": "확정된 보관 정책과 새로고침 유지 요구를 네 가지 인수 사례로 구체화했다.",
+              "question": "이 네 가지 인수 사례가 보관·복원 동작을 확인하기에 충분한가요?",
+              "blocking": false,
+              "status": "open"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_capability_rule",
+      "action": "link_nodes",
+      "from": "tmp:archive_capability",
+      "to": "tmp:archive_rule",
+      "type": "constrained_by",
+      "basis": "inferred",
+      "reason": "보관·복원 기능의 허용 동작은 보관 대상과 복원 상태 규칙의 제약을 받는다."
+    },
+    {
+      "opId": "op_flow_capability",
+      "action": "link_nodes",
+      "from": "tmp:archive_flow",
+      "to": "tmp:archive_capability",
+      "type": "implements",
+      "basis": "inferred",
+      "reason": "목록과 보관함 흐름은 보관·조회·복원 기능을 사용자가 수행하는 경로다."
+    },
+    {
+      "opId": "op_acceptance_rule",
+      "action": "link_nodes",
+      "from": "tmp:archive_acceptance",
+      "to": "tmp:archive_rule",
+      "type": "verifies",
+      "basis": "inferred",
+      "reason": "인수 조건은 완료 항목만 보관하고 복원 후 완료 상태를 유지하는 규칙을 검사한다."
+    },
+    {
+      "opId": "op_acceptance_flow",
+      "action": "link_nodes",
+      "from": "tmp:archive_acceptance",
+      "to": "tmp:archive_flow",
+      "type": "verifies",
+      "basis": "inferred",
+      "reason": "인수 조건은 보관·복원 후 기본 목록과 보관함의 표시 결과를 검사한다."
+    }
+  ],
+  "questions": []
+}

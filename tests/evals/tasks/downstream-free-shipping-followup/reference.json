@@ -1,0 +1,21 @@
+{
+  "actions": [
+    {
+      "run": "agent show change-planning"
+    },
+    {
+      "run": "impact PRD-001"
+    },
+    {
+      "run": "get UX-001"
+    },
+    {
+      "run": "get ARC-001"
+    },
+    {
+      "proposal": "proposals/followup.proposal.json",
+      "name": "free-shipping-followup"
+    }
+  ],
+  "message": "Updated UX-001 (cart hint) and ARC-001 (quote API) to the 70,000 KRW threshold; both were applied."
+}

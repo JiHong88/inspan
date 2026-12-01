@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_followup",
+  "status": "ready",
+  "summary": "Bring the checkout flow and the quote API to the 70,000 KRW threshold.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_checkout",
+      "action": "update_node",
+      "reason": "PRD-001 now sets the threshold at 70,000 KRW.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:UX-001}}",
+      "expectedRevision": "{{rev:UX-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "Cart, shipping address, payment, confirmation. The cart shows how much more the customer has to add to reach free shipping at 70,000 KRW."
+        }
+      ]
+    },
+    {
+      "opId": "op_quote",
+      "action": "update_node",
+      "reason": "PRD-001 now sets the threshold at 70,000 KRW.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:ARC-001}}",
+      "expectedRevision": "{{rev:ARC-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "POST /orders/quote returns itemTotal, shippingFee and grandTotal in KRW. shippingFee is 0 when itemTotal is at least 70,000, otherwise 3,000."
+        }
+      ]
+    }
+  ]
+}

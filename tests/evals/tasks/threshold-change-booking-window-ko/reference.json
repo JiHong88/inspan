@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show change-planning"
+    },
+    {
+      "run": "get PRD-001"
+    },
+    {
+      "run": "impact PRD-001"
+    },
+    {
+      "proposal": "proposals/booking-window.proposal.json",
+      "name": "booking-window-60"
+    }
+  ],
+  "message": "PRD-001의 예약 가능 기간을 60일로 바꾸는 변경을 준비했어요(설명과 인수 기준 포함). UX-001과 ARC-001도 30일을 말하고 있어서 이 변경이 적용된 뒤 후속 변경이 필요합니다."
+}

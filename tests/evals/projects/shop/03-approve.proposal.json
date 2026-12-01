@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_shop_approved",
+  "status": "ready",
+  "summary": "Move the foundation, domain and product Nodes to approved.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_approved_fnd_001",
+      "action": "transition_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:FND-001}}",
+      "expectedRevision": "{{rev:FND-001}}",
+      "fromLifecycle": "review",
+      "toLifecycle": "approved"
+    },
+    {
+      "opId": "op_approved_dom_001",
+      "action": "transition_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "fromLifecycle": "review",
+      "toLifecycle": "approved"
+    },
+    {
+      "opId": "op_approved_prd_001",
+      "action": "transition_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "fromLifecycle": "review",
+      "toLifecycle": "approved"
+    }
+  ]
+}

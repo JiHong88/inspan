@@ -1,0 +1,86 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan Edge",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "revision",
+    "from",
+    "to",
+    "type",
+    "status",
+    "origin",
+    "reason"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "0.0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "from": {
+      "type": "string",
+      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "to": {
+      "type": "string",
+      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "type": {
+      "enum": [
+        "depends_on",
+        "implements",
+        "verifies",
+        "constrained_by",
+        "related_to"
+      ]
+    },
+    "status": {
+      "enum": [
+        "suggested",
+        "confirmed",
+        "rejected"
+      ]
+    },
+    "origin": {
+      "enum": [
+        "human",
+        "ai",
+        "import",
+        "scanner"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "minLength": 1
+    },
+    "watchPaths": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^(?:/(?:[^~]|~[01])*)?(?![\\s\\S])",
+        "$comment": "Match JSON Pointer through the absolute end, including when input contains a newline."
+      },
+      "minItems": 1
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updatedAt": {
+      "type": "string",
+      "format": "date-time"
+    }
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_refunded",
+  "status": "ready",
+  "summary": "주문 상태에 refunded를 추가한다.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_refunded",
+      "action": "update_node",
+      "reason": "사용자가 refunded 상태와 조건을 명시했다.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/states/-",
+          "value": "refunded"
+        },
+        {
+          "op": "add",
+          "path": "/content/transitions/-",
+          "value": {
+            "from": "delivered",
+            "to": "refunded",
+            "condition": "a return is approved within 14 days of delivery"
+          }
+        }
+      ]
+    }
+  ]
+}

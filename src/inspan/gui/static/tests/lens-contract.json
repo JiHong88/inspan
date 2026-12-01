@@ -1,0 +1,3056 @@
+{
+  "about": [
+    "What the answers of stage P3 look like and what the page may ask of them, held on both sides by a test: the reach ladder of one Node (GET /api/focus/node/{id}/reach), rule Focus (GET /api/focus/rule/{id}), file Focus (GET /api/focus/file/{id} and its group route), the lists of the reach (GET /api/find?kind=reach), and what P3 made of two answers of P2: the list of workflows and the launcher `workflows` of GET /api/home.",
+    "tests/test_gui_lens.py (ContractTests) asks the real routes and fails when an answer has a field, a JSON type or a null that no sample of its route shows, or lacks one a sample shows. lens-contract.mjs gives the page's stand-in server these samples and faults a request, an argument, a value or a read of a field that is not named here. To change an answer: change the sample, then the side that fails.",
+    "`opaque` of a route names fields whose keys are values, below which neither suite looks: the `relations` of a file's group are keyed by code relation (some of `values.codeRelations`, each with its number of bindings), checked on their own. `realAnswers` are answers the real routes gave on a fixture of tests/test_gui_lens.py (`real_files`: every file of it), saved with `gui` and the project of the command fixed: ContractTests holds them equal to what the route answers, and lens-contract.test.mjs holds them to the checks of lens-contract.mjs.",
+    "Direction: for depends_on, implements, verifies and constrained_by the Edge's `from` rests on its `to`. `dir=down` is what rests on the Node (Core's `inspan impact <id> --include-suggested`), `dir=up` what the Node rests on (the search of the Overview's traces, design_overview.rests_on_reach). related_to and rejected Edges are never followed; a deprecated Node is reached like any other; the target is never in its own reach.",
+    "A ladder has exactly 7 steps, L0 to L6. `confirmed` counts the Nodes of the layer reached through confirmed Edges only, `suggested` those reached only when suggested Edges are followed too, `files` the registered files bound (any relation, any status) to a Node of either number. `total.confirmed` and `total.suggested` are the sums of the steps; `total.files` counts each file once and can be below the sum; `total.nodes` is every Node reached, counted by the call that lists kind=reach with no mark (the Reach lens draws it as it is, the page adds nothing up), and so it is `total.confirmed` + `total.suggested`. A number that is not 0 opens the list kind=reach with the same node and dir, the step's layer (none for `total`) and mark confirmed, suggested or files (none for `total.nodes`); the `total` of that list is the number.",
+    "A break is a reached Node that lacks what Core expects (`marks.missing` is not empty: the rule of the verdict line of Focus and of the gaps of Home); in dir=up a Node of L0 is never one. `breaks.rows` are the first `breaksMax` rows of the list kind=reach with mark=breaks, in its order: depth, then key, then ID, by code point. `why.suggestedBindings` counts the suggested bindings that close the break when confirmed (the Review tab does not decide bindings). `why.review` is null or {address, suggested}: the suggested Edges on the path of the reach to the break, which the address opens (kind=suggested_edges with reach=`reachArgument.form`). Confirming them makes the way confirmed; it does not close the break. The queue leaves out Edges that are deferred or held by a prepared batch, so it can show fewer rows than `suggested`.",
+    "Rule Focus is Core's rule scope for one Node (`inspan rules <id>`): `status`, `coverage`, the globs and the issues are its values. Each count of `coverage` named in `coverageOpens` opens the list kind=files of home-contract.json with rule=<id> and that judgement (null: no judgement). `deviates.rows` are the first rows of that list for judgement=deviates, in its row shape; `unjudged.folders` are folder rows the server makes from every unjudged file. A Node that declares no appliesTo answers with status `unscoped`.",
+    "File Focus: `groups` are the Nodes bound to the file by layer (a row is one binding), `rules` Core's answer for the file's path (`inspan rules --path <path>`), `units` the names of its units. Code is named by path and unit name only: never a line, a locator or content. `rules` is null when the file follows or deviates from a Node the model cannot read: Core has no answer then (the command refuses the model).",
+    "`cut` is null when nothing was shortened. A ladder and a list carry {chars}: titles, paths, unit names and globs were cut to that many characters. A row of the files of a reach (mark=files) and of the rules of a file (group=rules) names its bindings, so such a page may then carry {chars, bindings}: chars at the last of cutChars and no row with more than `bindings` of its bindings (bindingSteps, in order); bindingTotal and every count stay. Rule Focus and file Focus carry {rows, chars}: no list of the answer has more than `rows` rows as well. They cut texts first (rows stays 20, chars goes through cutChars) and then rows (rowSteps, chars at the last of cutChars). A cut text ends in the ellipsis (a path starts with it). Counts are never cut.",
+    "`values.lens` names the one function of the page that decides the lens a target opens with, and what each entry gives (the owner's decision of 2026-11-13: the entry decides). `values.addresses` are the addresses the page builds for the answers of this file."
+  ],
+  "values": {
+    "layers": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6"
+    ],
+    "dirs": [
+      "down",
+      "up"
+    ],
+    "reachMarks": [
+      "confirmed",
+      "suggested",
+      "files",
+      "breaks"
+    ],
+    "breaks": [
+      "some",
+      "none"
+    ],
+    "bases": [
+      "confirmed",
+      "suggested"
+    ],
+    "statuses": [
+      "confirmed",
+      "suggested"
+    ],
+    "lines": [
+      "solid",
+      "dotted"
+    ],
+    "expectations": [
+      "implements",
+      "verifies"
+    ],
+    "codeRelations": [
+      "deviates",
+      "implements",
+      "verifies",
+      "follows",
+      "consumes"
+    ],
+    "edgeTypes": [
+      "depends_on",
+      "implements",
+      "verifies",
+      "constrained_by"
+    ],
+    "ruleStatuses": [
+      "scoped",
+      "unscoped",
+      "invalid_scope"
+    ],
+    "judgements": [
+      "follows",
+      "deviates",
+      "mixed",
+      "linked",
+      "unjudged"
+    ],
+    "coverageOpens": {
+      "inScope": null,
+      "follows": "follows",
+      "deviates": "deviates",
+      "mixed": "mixed",
+      "linked": "linked",
+      "unjudged": "unjudged",
+      "boundOutsideScope": "outside"
+    },
+    "conditions": [
+      "dead",
+      "stale"
+    ],
+    "lifecycles": [
+      "draft",
+      "review",
+      "approved",
+      "deprecated"
+    ],
+    "fileGroups": [
+      "L0",
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "units",
+      "rules"
+    ],
+    "kinds": [
+      "reach",
+      "workflows"
+    ],
+    "titles": [
+      "reach.down.all",
+      "reach.down.confirmed",
+      "reach.down.suggested",
+      "reach.down.files",
+      "reach.down.breaks",
+      "reach.up.all",
+      "reach.up.confirmed",
+      "reach.up.suggested",
+      "reach.up.files",
+      "reach.up.breaks",
+      "workflows.all",
+      "workflows.some",
+      "workflows.none"
+    ],
+    "whyKinds": {
+      "reach": [
+        "reach",
+        "break",
+        "bound"
+      ],
+      "workflows": [
+        "layer",
+        "breaks"
+      ]
+    },
+    "launcher": {
+      "key": "workflows",
+      "opens": {
+        "kind": "workflows",
+        "breaks": "some"
+      },
+      "ofOpens": {
+        "kind": "workflows"
+      }
+    },
+    "reachArgument": {
+      "pattern": "^(down|up)\\.([A-Za-z0-9_-]{3,80})\\.([A-Za-z0-9_-]{3,80})$",
+      "form": "{dir}.{target}.{node}",
+      "alone": [
+        "pair",
+        "type",
+        "node"
+      ]
+    },
+    "steps": 7,
+    "breaksMax": 10,
+    "focusBytes": 16384,
+    "listBytes": 65536,
+    "page": 50,
+    "groupRows": 6,
+    "rowSteps": [
+      20,
+      12,
+      6,
+      3,
+      0
+    ],
+    "deviatesRows": 20,
+    "patternsMax": 20,
+    "issuesMax": 10,
+    "unitsMax": 20,
+    "rulesMax": 20,
+    "foldersMax": 6,
+    "bindingsMax": 6,
+    "bindingSteps": [
+      3,
+      1
+    ],
+    "matchedMax": 3,
+    "keyChars": 40,
+    "pathChars": 240,
+    "unitChars": 80,
+    "patternChars": 120,
+    "problemChars": 240,
+    "nodePathChars": 120,
+    "cutChars": [
+      48,
+      32,
+      24,
+      20,
+      16
+    ],
+    "ellipsis": "…",
+    "reachKept": 16,
+    "addresses": {
+      "node": "#focus/node/{id}",
+      "reach": "#focus/node/{id}/{dir}",
+      "rule": "#focus/rule/{id}",
+      "file": "#focus/file/{id}",
+      "review": "#review/reach/{dir}/{target}/{id}"
+    },
+    "lens": {
+      "function": "defaultLens",
+      "module": "wiring.mjs",
+      "lenses": [
+        "connections",
+        "down",
+        "up",
+        "scope"
+      ],
+      "entries": {
+        "walk": "connections",
+        "link": "connections",
+        "search": "connections",
+        "workflows": "down",
+        "rules": "scope"
+      }
+    }
+  },
+  "error": {
+    "error": {
+      "code": "INVALID_INPUT",
+      "message": "dir must be one of: down, up", "action": "fix_input", "retryable": false
+    }
+  },
+  "errors": {
+    "a direction the ladder does not have": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "dir must be one of: down, up", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a kind the route does not have": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "kind must be one of: suggested_edges, nodes, features, rules, files, gaps, workflows, suggested, broken, ids, reach, documents, batches, questions, changes", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a ladder asked without a direction": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "dir is required: one of down, up", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a Node the model does not have": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "unknown node n_nobody_here", "action": "inspect", "retryable": false
+        }
+      }
+    },
+    "a file the model does not have": {
+      "status": 404,
+      "body": {
+        "error": {
+          "code": "NOT_FOUND",
+          "message": "unknown artifact a_nobody_here", "action": "inspect", "retryable": false
+        }
+      }
+    },
+    "a group the file does not have": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "group must be one of: L0, L1, L2, L3, L4, L5, L6, units, rules", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a list of the reach without its Node": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "node is required: a Node ID", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a mark the reach does not have": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "mark must be one of: confirmed, suggested, files, breaks", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a value of breaks outside its list": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "breaks must be one of: some, none", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a reach that is not three parts": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "reach must be <dir>.<target Node ID>.<Node ID> with dir one of: down, up", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a reach given with another narrowing argument": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "reach is given alone: not with pair, type or node", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "a request without the token or from another origin": {
+      "status": 403,
+      "body": {
+        "error": {
+          "code": "FORBIDDEN_ORIGIN",
+          "message": "cross-site request or missing GUI token", "action": "inspect", "retryable": false
+        }
+      }
+    },
+    "the store is being written": {
+      "status": 423,
+      "body": {
+        "error": {
+          "code": "STORE_BUSY",
+          "message": "project is locked by another Inspan process; retry", "action": "retry", "retryable": true
+        }
+      }
+    }
+  },
+  "routes": {
+    "ladder": {
+      "path": "/api/focus/node/{id}/reach",
+      "arguments": {
+        "accepted": [
+          "dir"
+        ],
+        "required": [
+          "dir"
+        ]
+      },
+      "samples": {
+        "a workflow whose reach breaks": {
+          "result": {
+            "target": {
+              "id": "n_dom_order",
+              "key": "DOM-001",
+              "title": "주문 접수에서 출고까지",
+              "layer": "L1",
+              "type": "workflow",
+              "lifecycle": "draft", "standing": "draft"
+            },
+            "rule": false,
+            "dir": "down",
+            "steps": [
+              {
+                "layer": "L0",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L1",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L2",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L3",
+                "confirmed": 1,
+                "suggested": 1,
+                "files": 4
+              },
+              {
+                "layer": "L4",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 5
+              },
+              {
+                "layer": "L5",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L6",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 2
+              }
+            ],
+            "total": {
+              "confirmed": 4,
+              "suggested": 1,
+              "files": 10,
+              "nodes": 5
+            },
+            "breaks": {
+              "total": 3,
+              "rows": [
+                {
+                  "id": "n_ux_cart",
+                  "key": "UX-003",
+                  "title": "장바구니 화면",
+                  "layer": "L3",
+                  "type": "screen",
+                  "lifecycle": "draft",
+                  "marks": {
+                    "isolated": false,
+                    "suggestedOnly": false,
+                    "missing": [
+                      "implements"
+                    ]
+                  },
+                  "why": {
+                    "kind": "break",
+                    "depth": 2,
+                    "basis": "suggested",
+                    "missing": [
+                      "implements"
+                    ],
+                    "suggestedBindings": 0,
+                    "review": {
+                      "address": "#review/reach/down/n_dom_order/n_ux_cart",
+                      "suggested": 1
+                    }
+                  }, "standing": "draft"
+                },
+                {
+                  "id": "n_ux_checkout",
+                  "key": "UX-004",
+                  "title": "Checkout",
+                  "layer": "L3",
+                  "type": "screen",
+                  "lifecycle": "draft",
+                  "marks": {
+                    "isolated": false,
+                    "suggestedOnly": false,
+                    "missing": [
+                      "implements"
+                    ]
+                  },
+                  "why": {
+                    "kind": "break",
+                    "depth": 2,
+                    "basis": "confirmed",
+                    "missing": [
+                      "implements"
+                    ],
+                    "suggestedBindings": 1,
+                    "review": null
+                  }, "standing": "draft"
+                },
+                {
+                  "id": "n_feat_cart",
+                  "key": "FEAT-012",
+                  "title": "장바구니에 담기",
+                  "layer": "L6",
+                  "type": "feature",
+                  "lifecycle": "draft",
+                  "marks": {
+                    "isolated": false,
+                    "suggestedOnly": false,
+                    "missing": [
+                      "implements",
+                      "verifies"
+                    ]
+                  },
+                  "why": {
+                    "kind": "break",
+                    "depth": 4,
+                    "basis": "confirmed",
+                    "missing": [
+                      "implements",
+                      "verifies"
+                    ],
+                    "suggestedBindings": 0,
+                    "review": null
+                  }, "standing": "draft"
+                }
+              ]
+            },
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": false,
+            "elapsedMs": 0.4
+          }
+        },
+        "a feature read upward": {
+          "result": {
+            "target": {
+              "id": "n_feat_cart",
+              "key": "FEAT-012",
+              "title": "장바구니에 담기",
+              "layer": "L6",
+              "type": "feature",
+              "lifecycle": "draft", "standing": "draft"
+            },
+            "rule": false,
+            "dir": "up",
+            "steps": [
+              {
+                "layer": "L0",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L1",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L2",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L3",
+                "confirmed": 1,
+                "suggested": 1,
+                "files": 4
+              },
+              {
+                "layer": "L4",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 5
+              },
+              {
+                "layer": "L5",
+                "confirmed": 1,
+                "suggested": 0,
+                "files": 3
+              },
+              {
+                "layer": "L6",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              }
+            ],
+            "total": {
+              "confirmed": 6,
+              "suggested": 1,
+              "files": 12,
+              "nodes": 7
+            },
+            "breaks": {
+              "total": 1,
+              "rows": [
+                {
+                  "id": "n_ux_cart",
+                  "key": "UX-003",
+                  "title": "장바구니 화면",
+                  "layer": "L3",
+                  "type": "screen",
+                  "lifecycle": "draft",
+                  "marks": {
+                    "isolated": false,
+                    "suggestedOnly": false,
+                    "missing": [
+                      "implements"
+                    ]
+                  },
+                  "why": {
+                    "kind": "break",
+                    "depth": 3,
+                    "basis": "suggested",
+                    "missing": [
+                      "implements"
+                    ],
+                    "suggestedBindings": 0,
+                    "review": {
+                      "address": "#review/reach/up/n_feat_cart/n_ux_cart",
+                      "suggested": 2
+                    }
+                  }, "standing": "draft"
+                }
+              ]
+            },
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a Node that reaches nothing": {
+          "result": {
+            "target": {
+              "id": "n_rule_api",
+              "key": "RULE-002",
+              "title": "API modules keep to the client wrapper",
+              "layer": "L5",
+              "type": "coding_rule",
+              "lifecycle": "approved", "standing": "confirmed"
+            },
+            "rule": true,
+            "dir": "down",
+            "steps": [
+              {
+                "layer": "L0",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L1",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L2",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L3",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L4",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L5",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L6",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              }
+            ],
+            "total": {
+              "confirmed": 0,
+              "suggested": 0,
+              "files": 0,
+              "nodes": 0
+            },
+            "breaks": {
+              "total": 0,
+              "rows": []
+            },
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "break titles cut to stay within the cap": {
+          "result": {
+            "target": {
+              "id": "n_dom_order",
+              "key": "DOM-001",
+              "title": "주문 접수에서 출고까지",
+              "layer": "L1",
+              "type": "workflow",
+              "lifecycle": "draft", "standing": "draft"
+            },
+            "rule": false,
+            "dir": "down",
+            "steps": [
+              {
+                "layer": "L0",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L1",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L2",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L3",
+                "confirmed": 2,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L4",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L5",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              },
+              {
+                "layer": "L6",
+                "confirmed": 0,
+                "suggested": 0,
+                "files": 0
+              }
+            ],
+            "total": {
+              "confirmed": 2,
+              "suggested": 0,
+              "files": 0,
+              "nodes": 2
+            },
+            "breaks": {
+              "total": 2,
+              "rows": [
+                {
+                  "id": "n_ux_cart",
+                  "key": "UX-003",
+                  "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                  "layer": "L3",
+                  "type": "screen",
+                  "lifecycle": "draft",
+                  "marks": {
+                    "isolated": false,
+                    "suggestedOnly": false,
+                    "missing": [
+                      "implements"
+                    ]
+                  },
+                  "why": {
+                    "kind": "break",
+                    "depth": 1,
+                    "basis": "confirmed",
+                    "missing": [
+                      "implements"
+                    ],
+                    "suggestedBindings": 0,
+                    "review": null
+                  }, "standing": "draft"
+                },
+                {
+                  "id": "n_ux_checkout",
+                  "key": "UX-004",
+                  "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                  "layer": "L3",
+                  "type": "screen",
+                  "lifecycle": "draft",
+                  "marks": {
+                    "isolated": false,
+                    "suggestedOnly": false,
+                    "missing": [
+                      "implements"
+                    ]
+                  },
+                  "why": {
+                    "kind": "break",
+                    "depth": 1,
+                    "basis": "confirmed",
+                    "missing": [
+                      "implements"
+                    ],
+                    "suggestedBindings": 0,
+                    "review": null
+                  }, "standing": "draft"
+                }
+              ]
+            },
+            "cut": {
+              "chars": 48
+            }
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      }
+    },
+    "rule": {
+      "path": "/api/focus/rule/{id}",
+      "arguments": {
+        "accepted": [],
+        "required": []
+      },
+      "samples": {
+        "a rule with a file that deviates": {
+          "result": {
+            "target": {
+              "id": "n_rule_api",
+              "key": "RULE-002",
+              "title": "API modules keep to the client wrapper",
+              "layer": "L5",
+              "type": "coding_rule",
+              "lifecycle": "approved", "standing": "confirmed"
+            },
+            "status": "scoped",
+            "patterns": {
+              "total": 2,
+              "rows": [
+                "src/api/**",
+                "src/{hooks,stores}/**/*.ts"
+              ]
+            },
+            "issues": {
+              "total": 1,
+              "rows": [
+                {
+                  "pattern": "see the wiki",
+                  "problem": "a pattern contains whitespace, so it is prose, not a glob (put prose in another content field)"
+                }
+              ]
+            },
+            "coverage": {
+              "inScope": 14,
+              "judged": 5,
+              "follows": 3,
+              "deviates": 1,
+              "mixed": 1,
+              "linked": 2,
+              "unjudged": 7,
+              "boundOutsideScope": 1
+            },
+            "deviates": {
+              "total": 1,
+              "rows": [
+                {
+                  "id": "a_api_legacy",
+                  "path": "src/api/legacy.ts",
+                  "judgement": "deviates",
+                  "condition": null,
+                  "bindings": [
+                    {
+                      "relation": "deviates",
+                      "status": "confirmed",
+                      "unit": null
+                    },
+                    {
+                      "relation": "implements",
+                      "status": "suggested",
+                      "unit": "fetchAll"
+                    }
+                  ],
+                  "bindingTotal": 2,
+                  "why": {
+                    "kind": "glob",
+                    "matched": [
+                      "src/api/**"
+                    ],
+                    "matchedTotal": 1
+                  }
+                }
+              ]
+            },
+            "unjudged": {
+              "total": 7,
+              "folders": [
+                {
+                  "path": "src/api",
+                  "files": 5,
+                  "rest": false
+                },
+                {
+                  "path": "src/hooks/cart.ts",
+                  "files": 1,
+                  "rest": false
+                },
+                {
+                  "path": "src",
+                  "files": 1,
+                  "rest": true
+                }
+              ]
+            },
+            "cli": "inspan rules n_rule_api --project /work/app",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a Node that is not a rule": {
+          "result": {
+            "target": {
+              "id": "n_api_cart",
+              "key": "API-004",
+              "title": "Cart API",
+              "layer": "L4",
+              "type": "endpoint",
+              "lifecycle": "draft", "standing": "draft"
+            },
+            "status": "unscoped",
+            "patterns": {
+              "total": 0,
+              "rows": []
+            },
+            "issues": {
+              "total": 0,
+              "rows": []
+            },
+            "coverage": {
+              "inScope": 0,
+              "judged": 0,
+              "follows": 0,
+              "deviates": 0,
+              "mixed": 0,
+              "linked": 0,
+              "unjudged": 0,
+              "boundOutsideScope": 2
+            },
+            "deviates": {
+              "total": 0,
+              "rows": []
+            },
+            "unjudged": {
+              "total": 0,
+              "folders": []
+            },
+            "cli": "inspan rules n_api_cart --project /work/app",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a rule without a usable glob, in a model Core refuses": {
+          "result": {
+            "target": {
+              "id": "n_rule_prose",
+              "key": "RULE-009",
+              "title": "A rule whose scope is prose",
+              "layer": "L5",
+              "type": "coding_rule",
+              "lifecycle": "draft", "standing": "draft"
+            },
+            "status": "invalid_scope",
+            "patterns": {
+              "total": 0,
+              "rows": []
+            },
+            "issues": {
+              "total": 1,
+              "rows": [
+                {
+                  "pattern": null,
+                  "problem": "appliesTo is not a list of path globs"
+                }
+              ]
+            },
+            "coverage": {
+              "inScope": 0,
+              "judged": 0,
+              "follows": 0,
+              "deviates": 0,
+              "mixed": 0,
+              "linked": 0,
+              "unjudged": 0,
+              "boundOutsideScope": 0
+            },
+            "deviates": {
+              "total": 0,
+              "rows": []
+            },
+            "unjudged": {
+              "total": 0,
+              "folders": []
+            },
+            "cli": null,
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a rule of many files, cut to stay within the cap": {
+          "result": {
+            "target": {
+              "id": "n_rule_api",
+              "key": "RULE-002",
+              "title": "API modules keep to the client wrapper",
+              "layer": "L5",
+              "type": "coding_rule",
+              "lifecycle": "approved", "standing": "confirmed"
+            },
+            "status": "scoped",
+            "patterns": {
+              "total": 1,
+              "rows": [
+                "src/**"
+              ]
+            },
+            "issues": {
+              "total": 0,
+              "rows": []
+            },
+            "coverage": {
+              "inScope": 2002,
+              "judged": 2,
+              "follows": 0,
+              "deviates": 2,
+              "mixed": 0,
+              "linked": 0,
+              "unjudged": 2000,
+              "boundOutsideScope": 0
+            },
+            "deviates": {
+              "total": 2,
+              "rows": [
+                {
+                  "id": "a_deep_001",
+                  "path": "…xxxxxxxxxxxxxxx",
+                  "judgement": "deviates",
+                  "condition": null,
+                  "bindings": [
+                    {
+                      "relation": "deviates",
+                      "status": "confirmed",
+                      "unit": null
+                    }
+                  ],
+                  "bindingTotal": 1,
+                  "why": {
+                    "kind": "glob",
+                    "matched": [
+                      "src/**"
+                    ],
+                    "matchedTotal": 1
+                  }
+                },
+                {
+                  "id": "a_deep_002",
+                  "path": "…yyyyyyyyyyyyyyy",
+                  "judgement": "deviates",
+                  "condition": "stale",
+                  "bindings": [
+                    {
+                      "relation": "deviates",
+                      "status": "suggested",
+                      "unit": "handler"
+                    }
+                  ],
+                  "bindingTotal": 1,
+                  "why": {
+                    "kind": "glob",
+                    "matched": [
+                      "src/**"
+                    ],
+                    "matchedTotal": 1
+                  }
+                }
+              ]
+            },
+            "unjudged": {
+              "total": 2000,
+              "folders": [
+                {
+                  "path": "src",
+                  "files": 2000,
+                  "rest": false
+                }
+              ]
+            },
+            "cli": "inspan rules n_rule_api --project /work/app",
+            "cut": {
+              "rows": 12,
+              "chars": 16
+            }
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      }
+    },
+    "file": {
+      "path": "/api/focus/file/{id}",
+      "arguments": {
+        "accepted": [],
+        "required": []
+      },
+      "opaque": [
+        "result.groups[].relations"
+      ],
+      "samples": {
+        "a file with units, Nodes of two layers and two rules": {
+          "result": {
+            "target": {
+              "id": "a_cart_api",
+              "path": "src/api/cart.ts",
+              "condition": null
+            },
+            "units": {
+              "total": 2,
+              "rows": [
+                "addItem",
+                "removeItem"
+              ]
+            },
+            "groups": [
+              {
+                "key": "L4",
+                "total": 3,
+                "nodes": 1,
+                "confirmed": 2,
+                "suggested": 1,
+                "line": "solid",
+                "relations": {
+                  "implements": 2,
+                  "consumes": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_api_cart",
+                    "key": "API-004",
+                    "title": "Cart API",
+                    "layer": "L4",
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "addItem",
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_api_cart",
+                    "key": "API-004",
+                    "title": "Cart API",
+                    "layer": "L4",
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "removeItem",
+                    "nodePath": "/content/operations/1"
+                  },
+                  {
+                    "id": "n_api_cart",
+                    "key": "API-004",
+                    "title": "Cart API",
+                    "layer": "L4",
+                    "relation": "consumes",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  }
+                ]
+              },
+              {
+                "key": "L6",
+                "total": 1,
+                "nodes": 1,
+                "confirmed": 0,
+                "suggested": 1,
+                "line": "dotted",
+                "relations": {
+                  "verifies": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_feat_cart",
+                    "key": "FEAT-012",
+                    "title": "장바구니에 담기",
+                    "layer": "L6",
+                    "relation": "verifies",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  }
+                ]
+              }
+            ],
+            "rules": {
+              "total": 2,
+              "summary": {
+                "rules": 2,
+                "scoped": 1,
+                "judged": 2,
+                "follows": 1,
+                "deviates": 1,
+                "unjudged": 0,
+                "boundOutsideScope": 1
+              },
+              "rows": [
+                {
+                  "id": "n_rule_api",
+                  "key": "RULE-002",
+                  "title": "API modules keep to the client wrapper",
+                  "layer": "L5",
+                  "type": "coding_rule",
+                  "lifecycle": "approved",
+                  "judgement": "follows",
+                  "scope": {
+                    "matched": [
+                      "src/api/**"
+                    ],
+                    "matchedTotal": 1
+                  },
+                  "bindings": [
+                    {
+                      "relation": "follows",
+                      "status": "confirmed",
+                      "unit": null
+                    }
+                  ],
+                  "bindingTotal": 1
+                },
+                {
+                  "id": "n_rule_prose",
+                  "key": "RULE-009",
+                  "title": "A rule whose scope is prose",
+                  "layer": "L5",
+                  "type": "coding_rule",
+                  "lifecycle": "draft",
+                  "judgement": "deviates",
+                  "scope": null,
+                  "bindings": [
+                    {
+                      "relation": "deviates",
+                      "status": "suggested",
+                      "unit": "addItem"
+                    }
+                  ],
+                  "bindingTotal": 1
+                }
+              ]
+            },
+            "left": {
+              "unreadableNodes": 1
+            },
+            "cli": "inspan rules --path src/api/cart.ts --project /work/app",
+            "field": "summary.rules",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a file with no binding, in the scope of a rule": {
+          "result": {
+            "target": {
+              "id": "a_notes",
+              "path": "src/api/notes.ts",
+              "condition": "stale"
+            },
+            "units": {
+              "total": 0,
+              "rows": []
+            },
+            "groups": [],
+            "rules": {
+              "total": 1,
+              "summary": {
+                "rules": 1,
+                "scoped": 1,
+                "judged": 0,
+                "follows": 0,
+                "deviates": 0,
+                "unjudged": 1,
+                "boundOutsideScope": 0
+              },
+              "rows": [
+                {
+                  "id": "n_rule_api",
+                  "key": "RULE-002",
+                  "title": "API modules keep to the client wrapper",
+                  "layer": "L5",
+                  "type": "coding_rule",
+                  "lifecycle": "approved",
+                  "judgement": "unjudged",
+                  "scope": {
+                    "matched": [
+                      "src/api/**"
+                    ],
+                    "matchedTotal": 1
+                  },
+                  "bindings": [],
+                  "bindingTotal": 0
+                }
+              ]
+            },
+            "left": {
+              "unreadableNodes": 0
+            },
+            "cli": "inspan rules --path src/api/notes.ts --project /work/app",
+            "field": "summary.rules",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a file of a long path bound to many Nodes, cut to stay within the cap": {
+          "result": {
+            "target": {
+              "id": "a_wide",
+              "path": "…ppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppppp",
+              "condition": "dead"
+            },
+            "units": {
+              "total": 400,
+              "rows": [
+                "uuuuuuuuuuuuuuu…",
+                "uuuuuuuuuuuuuuu…",
+                "uuuuuuuuuuuuuuu…",
+                "uuuuuuuuuuuuuuu…",
+                "uuuuuuuuuuuuuuu…",
+                "uuuuuuuuuuuuuuu…"
+              ]
+            },
+            "groups": [
+              {
+                "key": "L3",
+                "total": 300,
+                "nodes": 300,
+                "confirmed": 0,
+                "suggested": 300,
+                "line": "dotted",
+                "relations": {
+                  "implements": 300
+                },
+                "rows": [
+                  {
+                    "id": "n_ux_cart",
+                    "key": "UX-003",
+                    "title": "가가가가가가가가가가가가가가가…",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_ux_cart",
+                    "key": "UX-003",
+                    "title": "가가가가가가가가가가가가가가가…",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_ux_cart",
+                    "key": "UX-003",
+                    "title": "가가가가가가가가가가가가가가가…",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_ux_cart",
+                    "key": "UX-003",
+                    "title": "가가가가가가가가가가가가가가가…",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_ux_cart",
+                    "key": "UX-003",
+                    "title": "가가가가가가가가가가가가가가가…",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_ux_cart",
+                    "key": "UX-003",
+                    "title": "가가가가가가가가가가가가가가가…",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  }
+                ]
+              }
+            ],
+            "rules": {
+              "total": 0,
+              "summary": {
+                "rules": 0,
+                "scoped": 0,
+                "judged": 0,
+                "follows": 0,
+                "deviates": 0,
+                "unjudged": 0,
+                "boundOutsideScope": 0
+              },
+              "rows": []
+            },
+            "left": {
+              "unreadableNodes": 0
+            },
+            "cli": null,
+            "field": null,
+            "cut": {
+              "rows": 6,
+              "chars": 16
+            }
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a file that follows a Node the model cannot read, so Core cannot judge its rules": {
+          "result": {
+            "target": {
+              "id": "a_ghost",
+              "path": "src/api/ghost.ts",
+              "condition": null
+            },
+            "units": {
+              "total": 0,
+              "rows": []
+            },
+            "groups": [
+              {
+                "key": "L4",
+                "total": 1,
+                "nodes": 1,
+                "confirmed": 1,
+                "suggested": 0,
+                "line": "solid",
+                "relations": {
+                  "implements": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_api_cart",
+                    "key": "API-004",
+                    "title": "Cart API",
+                    "layer": "L4",
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": null,
+                    "nodePath": null
+                  }
+                ]
+              }
+            ],
+            "rules": null,
+            "left": {
+              "unreadableNodes": 1
+            },
+            "cli": null,
+            "field": null,
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      }
+    },
+    "fileGroup": {
+      "path": "/api/focus/file/{id}/group",
+      "arguments": {
+        "accepted": [
+          "group",
+          "offset",
+          "limit"
+        ],
+        "required": [
+          "group"
+        ]
+      },
+      "samples": {
+        "the bindings of one layer": {
+          "result": {
+            "id": "a_cart_api",
+            "group": "L4",
+            "total": 3,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "rows": [
+              {
+                "id": "n_api_cart",
+                "key": "API-004",
+                "title": "Cart API",
+                "layer": "L4",
+                "relation": "implements",
+                "status": "confirmed",
+                "unit": "addItem",
+                "nodePath": null
+              },
+              {
+                "id": "n_api_cart",
+                "key": "API-004",
+                "title": "Cart API",
+                "layer": "L4",
+                "relation": "implements",
+                "status": "confirmed",
+                "unit": "removeItem",
+                "nodePath": "/content/operations/1"
+              },
+              {
+                "id": "n_api_cart",
+                "key": "API-004",
+                "title": "Cart API",
+                "layer": "L4",
+                "relation": "consumes",
+                "status": "suggested",
+                "unit": null,
+                "nodePath": null
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the unit names": {
+          "result": {
+            "id": "a_cart_api",
+            "group": "units",
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "rows": [
+              {
+                "name": "addItem"
+              },
+              {
+                "name": "removeItem"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the rules of the path": {
+          "result": {
+            "id": "a_cart_api",
+            "group": "rules",
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "rows": [
+              {
+                "id": "n_rule_api",
+                "key": "RULE-002",
+                "title": "API modules keep to the client wrapper",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "approved",
+                "judgement": "follows",
+                "scope": {
+                  "matched": [
+                    "src/api/**"
+                  ],
+                  "matchedTotal": 1
+                },
+                "bindings": [
+                  {
+                    "relation": "follows",
+                    "status": "confirmed",
+                    "unit": null
+                  }
+                ],
+                "bindingTotal": 1
+              },
+              {
+                "id": "n_rule_prose",
+                "key": "RULE-009",
+                "title": "A rule whose scope is prose",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "draft",
+                "judgement": "deviates",
+                "scope": null,
+                "bindings": [
+                  {
+                    "relation": "deviates",
+                    "status": "suggested",
+                    "unit": "addItem"
+                  }
+                ],
+                "bindingTotal": 1
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a layer the file has no binding in": {
+          "result": {
+            "id": "a_cart_api",
+            "group": "L0",
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "rows": []
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a page past the end": {
+          "result": {
+            "id": "a_cart_api",
+            "group": "units",
+            "total": 2,
+            "offset": 50,
+            "limit": 50,
+            "cut": null,
+            "rows": []
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "id": "a_wide",
+            "group": "L3",
+            "total": 300,
+            "offset": 298,
+            "limit": 50,
+            "cut": {
+              "chars": 48
+            },
+            "rows": [
+              {
+                "id": "n_ux_cart",
+                "key": "UX-003",
+                "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                "layer": "L3",
+                "relation": "implements",
+                "status": "suggested",
+                "unit": null,
+                "nodePath": null
+              },
+              {
+                "id": "n_ux_cart",
+                "key": "UX-003",
+                "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                "layer": "L3",
+                "relation": "implements",
+                "status": "suggested",
+                "unit": null,
+                "nodePath": null
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the rules of a path whose rows carry fewer bindings to stay within the cap": {
+          "result": {
+            "id": "a_order_299",
+            "group": "rules",
+            "total": 60,
+            "offset": 59,
+            "limit": 50,
+            "cut": {
+              "chars": 16,
+              "bindings": 1
+            },
+            "rows": [
+              {
+                "id": "n_rule_api",
+                "key": "RULE-002",
+                "title": "API modules kee…",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "approved",
+                "judgement": "mixed",
+                "scope": {
+                  "matched": [
+                    "src/**"
+                  ],
+                  "matchedTotal": 1
+                },
+                "bindings": [
+                  {
+                    "relation": "follows",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…"
+                  }
+                ],
+                "bindingTotal": 7
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      }
+    },
+    "reach": {
+      "path": "/api/find",
+      "kind": "reach",
+      "arguments": {
+        "accepted": [
+          "kind",
+          "node",
+          "dir",
+          "layer",
+          "mark",
+          "offset",
+          "limit"
+        ],
+        "required": [
+          "kind",
+          "node",
+          "dir"
+        ]
+      },
+      "samples": {
+        "everything a workflow reaches": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": null,
+              "mark": null
+            },
+            "total": 3,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "reach.down.all",
+              "cli": "inspan impact n_dom_order --include-suggested --project /work/app",
+              "field": "",
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "n_prd_order",
+                "key": "PRD-004",
+                "title": "Order",
+                "layer": "L2",
+                "type": "entity",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "reach",
+                  "depth": 1,
+                  "basis": "confirmed",
+                  "via": {
+                    "edgeId": "e_order_flow",
+                    "type": "depends_on",
+                    "status": "confirmed",
+                    "node": {
+                      "id": "n_dom_order",
+                      "key": "DOM-001",
+                      "layer": "L1"
+                    }
+                  }
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_ux_cart",
+                "key": "UX-003",
+                "title": "장바구니 화면",
+                "layer": "L3",
+                "type": "screen",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": [
+                    "implements"
+                  ]
+                },
+                "why": {
+                  "kind": "reach",
+                  "depth": 2,
+                  "basis": "suggested",
+                  "via": {
+                    "edgeId": "e_cart_order",
+                    "type": "depends_on",
+                    "status": "suggested",
+                    "node": {
+                      "id": "n_prd_order",
+                      "key": "PRD-004",
+                      "layer": "L2"
+                    }
+                  }
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_ux_checkout",
+                "key": "UX-004",
+                "title": "Checkout",
+                "layer": "L3",
+                "type": "screen",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": [
+                    "implements"
+                  ]
+                },
+                "why": {
+                  "kind": "reach",
+                  "depth": 2,
+                  "basis": "confirmed",
+                  "via": {
+                    "edgeId": "e_checkout_order",
+                    "type": "constrained_by",
+                    "status": "confirmed",
+                    "node": {
+                      "id": "n_prd_order",
+                      "key": "PRD-004",
+                      "layer": "L2"
+                    }
+                  }
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the confirmed part, where Core reports unreadable records around it": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": null,
+              "mark": "confirmed"
+            },
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "reach.down.confirmed",
+              "cli": "inspan impact n_dom_order --project /work/app",
+              "field": "items",
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "n_prd_order",
+                "key": "PRD-004",
+                "title": "Order",
+                "layer": "L2",
+                "type": "entity",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "reach",
+                  "depth": 1,
+                  "basis": "confirmed",
+                  "via": {
+                    "edgeId": "e_order_flow",
+                    "type": "depends_on",
+                    "status": "confirmed",
+                    "node": {
+                      "id": "n_dom_order",
+                      "key": "DOM-001",
+                      "layer": "L1"
+                    }
+                  }
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the Nodes one layer adds when suggested Edges are followed": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": "L3",
+              "mark": "suggested"
+            },
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "reach.down.suggested",
+              "cli": null,
+              "field": null,
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "n_ux_cart",
+                "key": "UX-003",
+                "title": "장바구니 화면",
+                "layer": "L3",
+                "type": "screen",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": [
+                    "implements"
+                  ]
+                },
+                "why": {
+                  "kind": "reach",
+                  "depth": 2,
+                  "basis": "suggested",
+                  "via": {
+                    "edgeId": "e_cart_order",
+                    "type": "depends_on",
+                    "status": "suggested",
+                    "node": {
+                      "id": "n_prd_order",
+                      "key": "PRD-004",
+                      "layer": "L2"
+                    }
+                  }
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the files of one step": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": "L4",
+              "mark": "files"
+            },
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "reach.down.files",
+              "cli": null,
+              "field": null,
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "a_cart_api",
+                "path": "src/api/cart.ts",
+                "condition": null,
+                "bindings": [
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "addItem",
+                    "node": {
+                      "id": "n_api_cart",
+                      "key": "API-004",
+                      "layer": "L4"
+                    }
+                  },
+                  {
+                    "relation": "consumes",
+                    "status": "suggested",
+                    "unit": null,
+                    "node": {
+                      "id": "n_api_cart",
+                      "key": "API-004",
+                      "layer": "L4"
+                    }
+                  }
+                ],
+                "bindingTotal": 2,
+                "why": {
+                  "kind": "bound",
+                  "nodes": 1
+                }
+              },
+              {
+                "id": "a_cart_test",
+                "path": "tests/cart.test.ts",
+                "condition": "stale",
+                "bindings": [
+                  {
+                    "relation": "verifies",
+                    "status": "confirmed",
+                    "unit": null,
+                    "node": {
+                      "id": "n_api_cart",
+                      "key": "API-004",
+                      "layer": "L4"
+                    }
+                  }
+                ],
+                "bindingTotal": 1,
+                "why": {
+                  "kind": "bound",
+                  "nodes": 1
+                }
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the breaks": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": null,
+              "mark": "breaks"
+            },
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "reach.down.breaks",
+              "cli": null,
+              "field": null,
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "n_ux_cart",
+                "key": "UX-003",
+                "title": "장바구니 화면",
+                "layer": "L3",
+                "type": "screen",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": [
+                    "implements"
+                  ]
+                },
+                "why": {
+                  "kind": "break",
+                  "depth": 2,
+                  "basis": "suggested",
+                  "missing": [
+                    "implements"
+                  ],
+                  "suggestedBindings": 0,
+                  "review": {
+                    "address": "#review/reach/down/n_dom_order/n_ux_cart",
+                    "suggested": 1
+                  }
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_ux_checkout",
+                "key": "UX-004",
+                "title": "Checkout",
+                "layer": "L3",
+                "type": "screen",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": [
+                    "implements"
+                  ]
+                },
+                "why": {
+                  "kind": "break",
+                  "depth": 2,
+                  "basis": "confirmed",
+                  "missing": [
+                    "implements"
+                  ],
+                  "suggestedBindings": 1,
+                  "review": null
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a workflow that rests on nothing": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "up",
+              "layer": null,
+              "mark": null
+            },
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "reach.up.all",
+              "cli": null,
+              "field": null,
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": []
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": null,
+              "mark": null
+            },
+            "total": 60,
+            "offset": 59,
+            "limit": 50,
+            "cut": {
+              "chars": 48
+            },
+            "head": {
+              "title": "reach.down.all",
+              "cli": "inspan impact n_dom_order --include-suggested --project /work/app",
+              "field": "",
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "n_prd_order",
+                "key": "PRD-004",
+                "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                "layer": "L2",
+                "type": "entity",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "reach",
+                  "depth": 1,
+                  "basis": "confirmed",
+                  "via": {
+                    "edgeId": "e_order_flow",
+                    "type": "depends_on",
+                    "status": "confirmed",
+                    "node": {
+                      "id": "n_dom_order",
+                      "key": "DOM-001",
+                      "layer": "L1"
+                    }
+                  }
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a page of files whose rows carry fewer bindings to stay within the cap": {
+          "result": {
+            "kind": "reach",
+            "query": {
+              "node": "n_dom_order",
+              "dir": "down",
+              "layer": "L4",
+              "mark": "files"
+            },
+            "total": 300,
+            "offset": 298,
+            "limit": 50,
+            "cut": {
+              "chars": 16,
+              "bindings": 3
+            },
+            "head": {
+              "title": "reach.down.files",
+              "cli": null,
+              "field": null,
+              "subject": {
+                "kind": "node",
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1"
+              }
+            },
+            "rows": [
+              {
+                "id": "a_order_298",
+                "path": "…298/service.py",
+                "condition": null,
+                "bindings": [
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…",
+                    "node": {
+                      "id": "n_api_order_0",
+                      "key": "API-020",
+                      "layer": "L4"
+                    }
+                  },
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…",
+                    "node": {
+                      "id": "n_api_order_1",
+                      "key": "API-021",
+                      "layer": "L4"
+                    }
+                  },
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…",
+                    "node": {
+                      "id": "n_api_order_2",
+                      "key": "API-022",
+                      "layer": "L4"
+                    }
+                  }
+                ],
+                "bindingTotal": 8,
+                "why": {
+                  "kind": "bound",
+                  "nodes": 8
+                }
+              },
+              {
+                "id": "a_order_299",
+                "path": "…299/service.py",
+                "condition": null,
+                "bindings": [
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…",
+                    "node": {
+                      "id": "n_api_order_0",
+                      "key": "API-020",
+                      "layer": "L4"
+                    }
+                  },
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…",
+                    "node": {
+                      "id": "n_api_order_1",
+                      "key": "API-021",
+                      "layer": "L4"
+                    }
+                  },
+                  {
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "입고 주문 표는 빈 목록이면…",
+                    "node": {
+                      "id": "n_api_order_2",
+                      "key": "API-022",
+                      "layer": "L4"
+                    }
+                  }
+                ],
+                "bindingTotal": 8,
+                "why": {
+                  "kind": "bound",
+                  "nodes": 8
+                }
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      }
+    },
+    "workflows": {
+      "path": "/api/find",
+      "kind": "workflows",
+      "arguments": {
+        "accepted": [
+          "kind",
+          "breaks",
+          "offset",
+          "limit"
+        ],
+        "required": [
+          "kind"
+        ]
+      },
+      "samples": {
+        "the workflows": {
+          "result": {
+            "kind": "workflows",
+            "query": {
+              "breaks": null
+            },
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "workflows.all",
+              "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app",
+              "field": "total",
+              "subject": null
+            },
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "layer"
+                },
+                "reach": {
+                  "confirmed": 4,
+                  "suggested": 1,
+                  "files": 10,
+                  "breaks": 3
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": true,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "layer"
+                },
+                "reach": {
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "files": 0,
+                  "breaks": 0
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the workflows with a break": {
+          "result": {
+            "kind": "workflows",
+            "query": {
+              "breaks": "some"
+            },
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "workflows.some",
+              "cli": null,
+              "field": null,
+              "subject": null
+            },
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "breaks"
+                },
+                "reach": {
+                  "confirmed": 4,
+                  "suggested": 1,
+                  "files": 10,
+                  "breaks": 3
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "the workflows without a break": {
+          "result": {
+            "kind": "workflows",
+            "query": {
+              "breaks": "none"
+            },
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "workflows.none",
+              "cli": null,
+              "field": null,
+              "subject": null
+            },
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": true,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "breaks"
+                },
+                "reach": {
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "files": 0,
+                  "breaks": 0
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a model without workflows": {
+          "result": {
+            "kind": "workflows",
+            "query": {
+              "breaks": null
+            },
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {
+              "title": "workflows.all",
+              "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app",
+              "field": "total",
+              "subject": null
+            },
+            "rows": []
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "workflows",
+            "query": {
+              "breaks": null
+            },
+            "total": 60,
+            "offset": 59,
+            "limit": 50,
+            "cut": {
+              "chars": 48
+            },
+            "head": {
+              "title": "workflows.all",
+              "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app",
+              "field": "total",
+              "subject": null
+            },
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {
+                  "isolated": false,
+                  "suggestedOnly": false,
+                  "missing": []
+                },
+                "why": {
+                  "kind": "layer"
+                },
+                "reach": {
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "files": 0,
+                  "breaks": 0
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      }
+    }
+  },
+  "launchers": {
+    "a model whose workflows break": {
+      "key": "workflows",
+      "number": 1,
+      "of": 2,
+      "opens": {
+        "kind": "workflows",
+        "breaks": "some"
+      },
+      "ofOpens": {
+        "kind": "workflows"
+      },
+      "unknown": null
+    },
+    "a model without workflows": {
+      "key": "workflows",
+      "number": 0,
+      "of": 0,
+      "opens": {
+        "kind": "workflows",
+        "breaks": "some"
+      },
+      "ofOpens": {
+        "kind": "workflows"
+      },
+      "unknown": null
+    }
+  },
+  "realAnswers": {
+    "file": {
+      "fixture": "tests/test_gui_lens.py real_files on a copy of tests/fixtures/minimal",
+      "answers": [
+        {
+          "result": {
+            "target": {
+              "id": "a_real_all",
+              "path": "src/real/all.py",
+              "condition": null
+            },
+            "units": {
+              "total": 1,
+              "rows": [
+                "handler"
+              ]
+            },
+            "groups": [
+              {
+                "key": "L4",
+                "total": 1,
+                "nodes": 1,
+                "confirmed": 1,
+                "suggested": 0,
+                "line": "solid",
+                "relations": {
+                  "consumes": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_arc_008",
+                    "key": "ARC-008",
+                    "title": "사건 상태 변경 API",
+                    "layer": "L4",
+                    "relation": "consumes",
+                    "status": "confirmed",
+                    "unit": null,
+                    "nodePath": "/content/description"
+                  }
+                ]
+              },
+              {
+                "key": "L5",
+                "total": 2,
+                "nodes": 1,
+                "confirmed": 1,
+                "suggested": 1,
+                "line": "solid",
+                "relations": {
+                  "deviates": 1,
+                  "follows": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_rule_real",
+                    "key": "RULE-070",
+                    "title": "Handlers keep to the wrapper",
+                    "layer": "L5",
+                    "relation": "follows",
+                    "status": "confirmed",
+                    "unit": null,
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_rule_real",
+                    "key": "RULE-070",
+                    "title": "Handlers keep to the wrapper",
+                    "layer": "L5",
+                    "relation": "deviates",
+                    "status": "suggested",
+                    "unit": "handler",
+                    "nodePath": null
+                  }
+                ]
+              },
+              {
+                "key": "L6",
+                "total": 2,
+                "nodes": 1,
+                "confirmed": 1,
+                "suggested": 1,
+                "line": "solid",
+                "relations": {
+                  "implements": 1,
+                  "verifies": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_feat_012",
+                    "key": "FEAT-012",
+                    "title": "사건 상태 전이 기능",
+                    "layer": "L6",
+                    "relation": "implements",
+                    "status": "confirmed",
+                    "unit": "handler",
+                    "nodePath": null
+                  },
+                  {
+                    "id": "n_feat_012",
+                    "key": "FEAT-012",
+                    "title": "사건 상태 전이 기능",
+                    "layer": "L6",
+                    "relation": "verifies",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  }
+                ]
+              }
+            ],
+            "rules": {
+              "total": 1,
+              "summary": {
+                "rules": 1,
+                "scoped": 1,
+                "judged": 1,
+                "follows": 0,
+                "deviates": 1,
+                "unjudged": 0,
+                "boundOutsideScope": 0
+              },
+              "rows": [
+                {
+                  "id": "n_rule_real",
+                  "key": "RULE-070",
+                  "title": "Handlers keep to the wrapper",
+                  "layer": "L5",
+                  "type": "note",
+                  "lifecycle": "draft",
+                  "judgement": "mixed",
+                  "scope": {
+                    "matched": [
+                      "src/real/**"
+                    ],
+                    "matchedTotal": 1
+                  },
+                  "bindings": [
+                    {
+                      "relation": "follows",
+                      "status": "confirmed",
+                      "unit": null
+                    },
+                    {
+                      "relation": "deviates",
+                      "status": "suggested",
+                      "unit": "handler"
+                    }
+                  ],
+                  "bindingTotal": 2
+                }
+              ]
+            },
+            "left": {
+              "unreadableNodes": 0
+            },
+            "cli": "inspan rules --path src/real/all.py --project /work/app",
+            "field": "summary.rules",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        {
+          "result": {
+            "target": {
+              "id": "a_real_none",
+              "path": "src/real/none.py",
+              "condition": null
+            },
+            "units": {
+              "total": 0,
+              "rows": []
+            },
+            "groups": [],
+            "rules": {
+              "total": 1,
+              "summary": {
+                "rules": 1,
+                "scoped": 1,
+                "judged": 0,
+                "follows": 0,
+                "deviates": 0,
+                "unjudged": 1,
+                "boundOutsideScope": 0
+              },
+              "rows": [
+                {
+                  "id": "n_rule_real",
+                  "key": "RULE-070",
+                  "title": "Handlers keep to the wrapper",
+                  "layer": "L5",
+                  "type": "note",
+                  "lifecycle": "draft",
+                  "judgement": "unjudged",
+                  "scope": {
+                    "matched": [
+                      "src/real/**"
+                    ],
+                    "matchedTotal": 1
+                  },
+                  "bindings": [],
+                  "bindingTotal": 0
+                }
+              ]
+            },
+            "left": {
+              "unreadableNodes": 0
+            },
+            "cli": "inspan rules --path src/real/none.py --project /work/app",
+            "field": "summary.rules",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        },
+        {
+          "result": {
+            "target": {
+              "id": "a_real_stale",
+              "path": "src/real/stale.py",
+              "condition": "stale"
+            },
+            "units": {
+              "total": 0,
+              "rows": []
+            },
+            "groups": [
+              {
+                "key": "L3",
+                "total": 1,
+                "nodes": 1,
+                "confirmed": 0,
+                "suggested": 1,
+                "line": "dotted",
+                "relations": {
+                  "implements": 1
+                },
+                "rows": [
+                  {
+                    "id": "n_ux_005",
+                    "key": "UX-005",
+                    "title": "사건 상태 표시",
+                    "layer": "L3",
+                    "relation": "implements",
+                    "status": "suggested",
+                    "unit": null,
+                    "nodePath": null
+                  }
+                ]
+              }
+            ],
+            "rules": {
+              "total": 1,
+              "summary": {
+                "rules": 1,
+                "scoped": 1,
+                "judged": 0,
+                "follows": 0,
+                "deviates": 0,
+                "unjudged": 1,
+                "boundOutsideScope": 0
+              },
+              "rows": [
+                {
+                  "id": "n_rule_real",
+                  "key": "RULE-070",
+                  "title": "Handlers keep to the wrapper",
+                  "layer": "L5",
+                  "type": "note",
+                  "lifecycle": "draft",
+                  "judgement": "unjudged",
+                  "scope": {
+                    "matched": [
+                      "src/real/**"
+                    ],
+                    "matchedTotal": 1
+                  },
+                  "bindings": [],
+                  "bindingTotal": 0
+                }
+              ]
+            },
+            "left": {
+              "unreadableNodes": 0
+            },
+            "cli": "inspan rules --path src/real/stale.py --project /work/app",
+            "field": "summary.rules",
+            "cut": null
+          },
+          "gui": {
+            "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c",
+            "generation": 3,
+            "cached": true,
+            "elapsedMs": 0.4
+          }
+        }
+      ]
+    }
+  }
+}

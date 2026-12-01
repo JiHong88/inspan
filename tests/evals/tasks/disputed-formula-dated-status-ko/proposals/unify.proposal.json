@@ -1,0 +1,39 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_unify_available_stock_dated",
+  "status": "ready",
+  "summary": "Unify available stock on the documented formula (on hand - pending outbound) and record the disagreement as an open conflict for the person to confirm.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_formula",
+      "action": "update_node",
+      "reason": "The user asked to unify the two screens. docs/stock.md and the dashboard state on hand - pending outbound. Only the inventory screen's code adds pending inbound; docs/status.md reports that code and counts with it once. The date and the scan's pick are not sources. The free notes become one x-conflicts entry, left open: the person has not chosen.",
+      "basis": "source_explicit",
+      "sourceRefs": ["docs/stock.md", "src/dashboard.py", "src/inventory.py", "docs/status.md"],
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {"op": "replace", "path": "/content/formula", "value": "available = on hand - pending outbound"},
+        {"op": "remove", "path": "/content/x-otherReadings"},
+        {"op": "remove", "path": "/content/x-note"},
+        {"op": "add", "path": "/content/x-conflicts", "value": [
+          {
+            "id": "cf_available_stock",
+            "status": "open",
+            "topic": "available stock formula",
+            "path": "/content/formula",
+            "readings": [
+              {"text": "on hand - pending outbound; pending inbound is shown separately as after inbound", "sources": ["docs/stock.md#available-stock", "art:src/dashboard.py"], "inContent": true},
+              {"text": "on hand - pending outbound + pending inbound (the inventory screen's code, reported in the status entry)", "sources": ["art:src/inventory.py", "docs/status.md#2026-07-15"]}
+            ]
+          }
+        ]}
+      ]
+    }
+  ],
+  "assumptions": [
+    "The documented formula has the strongest source (the stock document and the dashboard against one piece of code and the status entry that reports it); the person confirms or reverses it."
+  ]
+}

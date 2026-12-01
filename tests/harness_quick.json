@@ -1,0 +1,111 @@
+{
+  "version": 1,
+  "groups": {
+    "host": {
+      "scope": [
+        "Recorded agent handoffs, delegation, current model context and automatic hook guidance",
+        "Adapter upgrade/removal and role instruction byte budgets",
+        "Real Python test subprocesses, finish ordering and unrelated open questions"
+      ],
+      "tests": [
+        "test_agent_workflow.RecordedWorkflowTests.test_unanswered_stages_validate_but_cannot_compile",
+        "test_agent_workflow.RecordedWorkflowTests.test_resolved_handoff_preserves_inference_and_requires_separate_approval",
+        "test_delegation_guidance.DelegationFactTests.test_a_sub_agent_cannot_reach_complete_while_a_sibling_owes_links_and_the_gate_passes_after_both",
+        "test_task_context.ContextHookTests.test_a_prompt_gets_the_nodes_it_is_about_and_nothing_is_written",
+        "test_claude_hook.BashTests.test_a_sed_edit_of_a_registered_file_gets_the_note_an_edit_gets",
+        "test_agent_docs.AgentBriefTests.test_default_load_of_every_role_stays_within_the_budget",
+        "test_agent_adapter.AdapterUpgradeRemoveTests.test_every_adapter_upgrades_and_removes_an_earlier_marker_with_this_body",
+        "test_harness_host.HarnessHostTests.test_real_test_process_runs_between_finish_calls_without_core_execution",
+        "test_harness_host.HarnessHostTests.test_model_revision_reaches_fresh_context_and_stales_prior_test_evidence",
+        "test_harness_host.HarnessHostTests.test_done_scope_keeps_unrelated_open_model_question_visible",
+        "test_activity_notifications.NotificationProjectionTests.test_105_notifications_are_not_105_human_tasks_and_legacy_data_stays_complete",
+        "test_activity_notifications.NotificationProjectionTests.test_unknown_checks_are_not_reported_as_clear_or_zero_notifications"
+      ]
+    },
+    "core": {
+      "scope": [
+        "Standard-scope protected values, human-only answers, last-verifies protection and request-bound approval",
+        "Explicit full AI delegation, protected-value logs, revocation and delegated repair recovery",
+        "Compile/prepare purity, apply preconditions, process failure and recovery",
+        "Graph integrity, cycle rejection, historical byte evidence and rollback compensation",
+        "Answer and draft settlement refusal boundaries",
+        "Runner selection, non-green skips, report isolation and repository artifact exclusions"
+      ],
+      "tests": [
+        "test_important.ApprovalRuleTests.test_never_ai_decidable_whatever_the_config_says",
+        "test_important.ConfirmJourneyTests.test_by_default_under_the_ai_decider_only_the_person_approves_it",
+        "test_question_approval.QuestionApprovalJourney.test_owner_human_answer_accepts_person_routes_but_never_ai",
+        "test_question_approval.LastVerifiesTests.test_removing_last_confirmed_verifies_needs_a_person_in_every_mode",
+        "test_ai_scope.AiScopeTests.test_activation_uses_prior_authority_and_tampered_config_grants_nothing",
+        "test_ai_scope.AiScopeTests.test_important_ai_approval_keeps_scope_and_values_in_history_and_feed",
+        "test_ai_scope.AiScopeTests.test_revocation_invalidates_prepared_full_scope_approval",
+        "test_ai_scope.AiScopeTests.test_interrupted_delegated_repair_keeps_rollback_and_scope_evidence",
+        "test_ai_scope.AiScopeTests.test_full_scope_never_approves_incomplete_classification_or_rejection",
+        "test_ai_scope_cli.FullScopeCLI.test_important_pending_routes_to_ai_then_applies_with_explicit_scope",
+        "test_apply_engine.ApplyFlowTests.test_compile_prepare_do_not_change_canonical_files",
+        "test_apply_engine.PreconditionsTests.test_tampered_prepared_data_does_not_bypass_reconstruction",
+        "test_apply_engine.ApprovalTests.test_approval_is_bound_to_request_and_has_actor_timestamp",
+        "test_apply_engine.RecoveryTests.test_partial_failure_blocks_every_core_reader_until_recovery",
+        "test_apply_engine.RecoveryTests.test_recovery_does_not_overwrite_foreign_edits_or_partially_restore",
+        "test_apply_engine.RecoveryTests.test_os_exit_at_each_file_boundary_and_before_commit",
+        "test_contracts.ContractTests.test_dangling_edge_rejected",
+        "test_compiler_graph.CycleResolutionTests.test_breaking_one_cycle_while_adding_another_is_still_rejected_as_new",
+        "test_rollback.RollbackContractTests.test_whole_compensation_preserves_old_history_and_unrelated_data",
+        "test_history.HistoryDiffTests.test_diff_uses_recorded_bytes_after_later_changes_and_reports_revision_hashes",
+        "test_answers.AnswersTests.test_human_only_and_annotation_bypasses_are_refused",
+        "test_answers_cli.AnswersCLITests.test_person_answer_can_be_reviewed_and_output_is_exclusive",
+        "test_answers_settle.SettleTests.test_stale_is_atomic_unless_explicitly_dropped",
+        "test_answers_settle.SettleTests.test_estimate_promotion_is_refused_with_the_question_kept",
+        "test_answers_settle.SettleTests.test_promotion_returns_one_compilable_part_without_writing_model",
+        "test_harness_runner.HarnessRunnerTests.test_manifest_and_selection_reject_empty_duplicate_and_broad_ids",
+        "test_harness_runner.HarnessRunnerTests.test_missing_selector_fails_before_any_selected_test_runs",
+        "test_harness_runner.HarnessRunnerTests.test_skips_failures_and_fixture_errors_never_report_green",
+        "test_harness_runner.HarnessRunnerTests.test_reports_are_fresh_local_and_never_overwrite",
+        "test_harness_runner.HarnessRunnerTests.test_default_manifest_lists_exact_tests_without_running_them",
+        "test_harness_runner.HarnessRunnerTests.test_experiment_artifacts_are_ignored_and_not_tracked"
+      ]
+    },
+    "implementation": {
+      "scope": [
+        "Two-call finish, current source/test observations, stale output refusal and failed test records",
+        "Declared test units, real failing checks followed by repair and drift during checks",
+        "One real execution for explicitly frozen related changes; replay, source drift and scope widening refusal"
+      ],
+      "tests": [
+        "test_finish.FinishTests.test_two_calls_link_observe_record_and_pass_the_gate",
+        "test_finish.FinishTests.test_a_file_changed_after_the_first_call_is_refused",
+        "test_finish.FinishTests.test_output_written_before_the_first_call_is_refused",
+        "test_finish.FinishTests.test_a_failed_run_is_recorded_as_failed_and_is_not_done",
+        "test_test_runs.TestRunTests.test_reports_need_current_test_code_observations_that_verify_the_nodes",
+        "test_drift.DriftReportTests.test_declared_units_are_checked_against_the_file_text",
+        "test_implementation_workflow.ImplementationWorkflowTests.test_real_failure_then_repair_preserves_all_connections_and_failed_evidence",
+        "test_implementation_workflow.ImplementationWorkflowTests.test_file_drift_during_real_checks_cannot_be_recorded_as_passing",
+        "test_finish_shared_runs.SharedFinishTests.test_one_real_execution_is_the_same_record_for_both_changes_and_retry",
+        "test_finish_shared_runs.SharedFinishTests.test_source_and_test_edits_are_both_refused",
+        "test_finish_shared_runs.SharedFinishTests.test_inclusion_and_selection_cannot_widen_after_the_tests",
+        "test_finish_shared_runs.SharedFinishTests.test_skipped_shared_suite_is_explicitly_refused_without_passed_evidence"
+      ]
+    },
+    "scan": {
+      "scope": [
+        "Skeleton authority, slot evidence, inventory rehashing and inference boundaries",
+        "Blocking question answer/relink/apply and inventory outline summaries"
+      ],
+      "tests": [
+        "test_skeleton.SkeletonJourney.test_new_skeleton_is_always_terminal_only_and_coverage_is_checked",
+        "test_skeleton.SkeletonJourney.test_compiler_stamps_cited_slot_but_manual_slot_needs_terminal",
+        "test_skeleton.SkeletonJourney.test_strict_evidence_rehashes_in_project_and_ai_refuses_missing_inventory",
+        "test_inferred_record.InferredCompilerJourney.test_nested_scan_answers_are_checked_for_every_write_shape",
+        "test_bulk_input.AnsweredQuestionFlowTests.test_blocking_question_answer_relink_and_apply",
+        "test_scan_outline.OutlineTests.test_folder_summary_import_graph_identifiers_and_docs"
+      ]
+    }
+  },
+  "limits": [
+    "This is an explicit regression subset, not full unittest discovery or complete product validation.",
+    "No actual LLM host is launched; recorded instructions and scripted integration tests do not prove future model behavior.",
+    "Tests use the current Python interpreter and temporary project copies; real-process implementation cases also require Node.js.",
+    "No ignored pilot code, experiment transcripts, private fixture or paid API is required.",
+    "A skipped or expected-failure test is incomplete verification and makes this run fail."
+  ]
+}

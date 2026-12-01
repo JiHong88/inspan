@@ -1,0 +1,11 @@
+{
+  "from": "n_91fb7d1056b35b10bb654c697ad964a1",
+  "id": "e_0bd56a7c77be5b43837bcb42d6dcc9a8",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: create_task implements product",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_1c088b5767da5500b73f66c56e396734",
+  "type": "implements"
+}

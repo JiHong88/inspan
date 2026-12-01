@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_member_rate",
+  "status": "ready",
+  "summary": "Raise the member discount from 10% to 15%.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_setup_rate",
+      "action": "update_node",
+      "reason": "Eval setup: the rate change already approved.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {"op": "replace", "path": "/content/description", "value": "A member whose order total is at least 100,000 KRW gets 15% of the total off. Guests and smaller orders get no discount."},
+        {"op": "replace", "path": "/content/parameters/0/value", "value": 15},
+        {"op": "replace", "path": "/content/examples/0/expect", "value": 15000}
+      ]
+    }
+  ]
+}

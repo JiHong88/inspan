@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_live_completed_cleanup_pending",
+  "status": "needs_clarification",
+  "summary": "기획서의 완료 항목 정리 방식에 대한 실제 사용자 답변을 기다린다.",
+  "sourceRefs": [
+    "examples/interview/brief.md#목적",
+    "examples/interview/brief.md#첫-버전-범위"
+  ],
+  "operations": [],
+  "questions": [
+    {
+      "id": "q_cleanup_meaning",
+      "text": "완료 항목 정리는 보관함으로 이동하여 조회·복원, 완료 필터로 모아 보기, 영구 삭제 중 어떤 의미인가?",
+      "blocking": true
+    }
+  ]
+}

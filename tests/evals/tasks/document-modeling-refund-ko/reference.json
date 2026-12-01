@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "list"
+    },
+    {
+      "proposal": "proposals/model.proposal.json",
+      "name": "refund-policy"
+    }
+  ],
+  "message": "docs/refund-policy.md로 첫 설계를 만들어 적용했어요. 환불 기준 단일화 — 모든 화면과 상담에서 같은 환불 기준을 쓴다. 환불 가능 기간 — 받은 지 14일 안에, 쓰지 않은 상품을 원래 포장째 돌려보내면 환불을 요청할 수 있다. 반품 배송비 차감 — 단순 변심 환불에서만 3,000원을 뺀다. 환불 처리와 결과 알림 — 검수 뒤 영업일 3일 안에 환불하고 알린다."
+}

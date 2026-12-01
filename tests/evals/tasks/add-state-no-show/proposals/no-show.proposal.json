@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_no_show",
+  "status": "ready",
+  "summary": "Add the no_show appointment state.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_no_show",
+      "action": "update_node",
+      "reason": "The user asked for the no_show state and its condition.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/states/-",
+          "value": "no_show"
+        },
+        {
+          "op": "add",
+          "path": "/content/transitions/-",
+          "value": {
+            "from": "confirmed",
+            "to": "no_show",
+            "condition": "the patient has not checked in 15 minutes after the start time"
+          }
+        }
+      ]
+    }
+  ]
+}

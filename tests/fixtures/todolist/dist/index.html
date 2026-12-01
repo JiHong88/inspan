@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light">
+  <meta name="theme-color" content="#183f38">
+  <meta name="description" content="작은 일부터 하나씩. 이 브라우저에 저장하는 나만의 TodoList.">
+  <title>TodoList — 작은 일부터, 하나씩</title>
+  <link rel="icon" type="image/svg+xml" href="./icon.svg">
+  <link rel="stylesheet" href="./styles.css">
+  <script type="module" src="./app.mjs"></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">할 일 목록으로 건너뛰기</a>
+  <div class="app-shell">
+    <aside class="sidebar" aria-label="할 일 탐색">
+      <a class="brand" href="./" aria-label="TodoList 홈">
+        <img src="./icon.svg" alt="" width="36" height="36">
+        <span>TodoList<span class="brand-dot">.</span></span>
+      </a>
+      <p class="brand-caption">작은 일부터, 하나씩.</p>
+      <p class="nav-label">내 목록</p>
+      <nav class="filters" aria-label="상태별 필터">
+        <button class="filter active" type="button" data-filter="all" aria-pressed="true">
+          <span class="filter-icon" aria-hidden="true">☷</span><span>전체 할 일</span><span class="count" data-count="all">0</span>
+        </button>
+        <button class="filter" type="button" data-filter="todo" aria-pressed="false">
+          <span class="filter-icon" aria-hidden="true">○</span><span>대기</span><span class="count" data-count="todo">0</span>
+        </button>
+        <button class="filter" type="button" data-filter="in_progress" aria-pressed="false">
+          <span class="filter-icon" aria-hidden="true">◒</span><span>진행</span><span class="count" data-count="in_progress">0</span>
+        </button>
+        <button class="filter" type="button" data-filter="on_hold" aria-pressed="false">
+          <span class="filter-icon" aria-hidden="true">Ⅱ</span><span>보류</span><span class="count" data-count="on_hold">0</span>
+        </button>
+        <button class="filter" type="button" data-filter="done" aria-pressed="false">
+          <span class="filter-icon" aria-hidden="true">✓</span><span>완료</span><span class="count" data-count="done">0</span>
+        </button>
+      </nav>
+      <div class="sidebar-bottom">
+        <div class="local-label"><span class="status-dot" aria-hidden="true"></span> 나만의 로컬 공간</div>
+        <p>할 일은 이 브라우저에 저장돼요.<br>같은 주소로 다시 찾아오세요.</p>
+        <span class="project-credit">Built with Inspan</span>
+      </div>
+    </aside>
+
+    <main id="main" tabindex="-1">
+      <header class="page-header">
+        <div>
+          <p id="today" class="eyebrow"></p>
+          <h1>나의 할 일</h1>
+          <p class="intro">해야 할 일을 꺼내 놓고, 하나씩 끝내보세요.</p>
+        </div>
+        <span id="storage-status" class="storage-status"><span class="status-dot" aria-hidden="true"></span><span id="storage-label">목록 불러오는 중</span></span>
+      </header>
+
+      <section class="progress-panel" aria-labelledby="progress-heading">
+        <div class="progress-copy">
+          <h2 id="progress-heading">차곡차곡 쌓이는 완료</h2>
+          <p id="progress-copy">첫 번째 할 일을 기록해 보세요.</p>
+        </div>
+        <div class="progress-meter">
+          <div class="progress-text"><span id="progress-fraction">0 / 0 완료</span><strong id="progress-percent">0%</strong></div>
+          <progress id="progress" max="100" value="0" aria-label="전체 할 일 완료율">0%</progress>
+        </div>
+      </section>
+
+      <div id="storage-error" class="error-banner" role="alert" hidden>
+        <p id="storage-error-text"></p>
+        <button id="retry" class="text-button" type="button">목록 다시 읽기</button>
+      </div>
+      <noscript><p class="error-banner">TodoList를 사용하려면 브라우저에서 JavaScript를 켜 주세요.</p></noscript>
+
+      <section class="task-panel" aria-labelledby="list-heading">
+        <form id="add-form" novalidate>
+          <label class="visually-hidden" for="new-task">새 할 일</label>
+          <span class="input-plus" aria-hidden="true">＋</span>
+          <input id="new-task" name="title" type="text" placeholder="어떤 일을 해볼까요?" autocomplete="off" aria-describedby="input-hint input-error">
+          <button id="add-button" type="submit"><span>추가</span><span class="enter-symbol" aria-hidden="true">↵</span></button>
+        </form>
+        <div class="input-help">
+          <span id="input-hint">120자 이내 · Enter로 추가</span>
+          <span class="shortcut-hint"><kbd>N</kbd> 새 할 일</span>
+        </div>
+        <p id="input-error" class="input-error" role="alert" hidden></p>
+
+        <div class="list-header">
+          <h2 id="list-heading">전체 할 일 <span id="visible-count">0</span></h2>
+          <span class="list-note">등록한 순서</span>
+        </div>
+        <ul id="task-list" aria-labelledby="list-heading"></ul>
+        <div id="empty-state" class="empty-state" hidden>
+          <div class="empty-art" aria-hidden="true">
+            <svg width="56" height="56" viewBox="0 0 56 56" fill="none"><rect x="13" y="10" width="30" height="38" rx="5" stroke="currentColor" stroke-width="1.7"/><rect x="21" y="6" width="14" height="8" rx="3" fill="#eef4ed" stroke="currentColor" stroke-width="1.7"/><path d="m20 27 3 3 5-6M32 28h5M20 38h17" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <span class="art-spark">✦</span>
+          </div>
+          <h3 id="empty-heading">가벼운 시작, 첫 번째 할 일</h3>
+          <p id="empty-copy">작은 일 하나도 좋아요.<br>위에 적고 나만의 목록을 시작해 보세요.</p>
+          <button id="empty-action" class="text-button" type="button">첫 할 일 적기 <span aria-hidden="true">↗</span></button>
+        </div>
+      </section>
+      <footer class="page-footer"><span>한 번에 하나씩이면 충분해요.</span><span>잠시 보류해도 괜찮아요.</span></footer>
+    </main>
+  </div>
+  <p id="announcement" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></p>
+  <template id="task-template">
+    <li class="task-row">
+      <input class="task-checkbox" type="checkbox">
+      <div class="task-content"><span class="task-title"></span><span class="task-meta"></span></div>
+      <label class="status-control"><span class="visually-hidden"></span><select class="task-status"></select></label>
+    </li>
+  </template>
+</body>
+</html>

@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_cancellation_fee",
+  "status": "ready",
+  "summary": "Add the late-cancellation fee rule to the appointment lifecycle.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_add_fee_rule",
+      "action": "update_node",
+      "reason": "The user stated the cancellation fee rule.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/rules/-",
+          "value": "A patient may cancel free of charge until 24 hours before the start; a later cancellation costs a 10,000 KRW fee."
+        }
+      ]
+    }
+  ]
+}

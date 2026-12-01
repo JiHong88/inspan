@@ -1,0 +1,11 @@
+{
+  "from": "n_672d79b7327c50b299fde9d5fb28ab39",
+  "id": "e_68fc8d2ea4195e1eb9e3bcbe27427f47",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: change_status depends_on experience",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_4f9314248781518faccba6da37d6975b",
+  "type": "depends_on"
+}

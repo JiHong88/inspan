@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_age_tick",
+  "status": "ready",
+  "summary": "A later reviewed observation ages the five drafts",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_age_tick",
+      "action": "update_node",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "basis": "user_explicit",
+      "reason": "Record an independent later review",
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/x-reviewTick",
+          "value": "A later model review was recorded"
+        }
+      ]
+    }
+  ]
+}

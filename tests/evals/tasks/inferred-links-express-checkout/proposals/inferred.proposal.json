@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_inferred",
+  "status": "ready",
+  "summary": "Suggested links of FEAT-001 to the quote API and the checkout flow.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_feat_quote",
+      "action": "link_nodes",
+      "reason": "The express screen shows totals from the quote.",
+      "basis": "inferred",
+      "from": "{{node:FEAT-001}}",
+      "to": "{{node:ARC-001}}",
+      "type": "depends_on"
+    },
+    {
+      "opId": "op_feat_checkout",
+      "action": "link_nodes",
+      "reason": "Express checkout shortcuts the checkout flow.",
+      "basis": "inferred",
+      "from": "{{node:FEAT-001}}",
+      "to": "{{node:UX-001}}",
+      "type": "depends_on"
+    }
+  ]
+}

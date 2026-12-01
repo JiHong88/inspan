@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_minimum_order",
+  "status": "ready",
+  "summary": "최소 주문 금액 규칙을 주문 수명 주기에 추가한다.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_add_minimum_rule",
+      "action": "update_node",
+      "reason": "사용자가 최소 주문 금액 규칙을 명시했다.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/rules/-",
+          "value": "상품 합계가 10,000원 미만인 주문은 할 수 없다."
+        }
+      ]
+    }
+  ]
+}

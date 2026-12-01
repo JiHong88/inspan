@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_settle_grace",
+  "status": "ready",
+  "summary": "Synthetic scan-v2 fixture",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_grace",
+      "action": "update_config",
+      "basis": "user_explicit",
+      "reason": "Fixture makes the five drafts immediately due",
+      "expectedRevision": 2,
+      "changes": [
+        {
+          "op": "add",
+          "path": "/approval/drafts",
+          "value": {
+            "graceChangeSets": 1
+          }
+        }
+      ]
+    }
+  ]
+}

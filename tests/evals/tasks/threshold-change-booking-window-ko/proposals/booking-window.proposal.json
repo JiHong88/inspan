@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_booking_window",
+  "status": "ready",
+  "summary": "온라인 예약 가능 기간을 60일로 늘린다.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_window",
+      "action": "update_node",
+      "reason": "사용자가 예약 가능 기간을 60일로 늘렸다.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "Patients book an appointment online up to 60 days ahead and get a text message when the clinic confirms it."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/0",
+          "value": "A slot 60 days ahead can be booked."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/1",
+          "value": "A slot 61 days ahead cannot be booked."
+        }
+      ]
+    }
+  ]
+}

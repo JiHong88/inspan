@@ -1,0 +1,13 @@
+{
+  "name": "loopshop",
+  "description": "A small shop in loop mode: the greenfield preset plus approval.deferReview with the review queue limited to one open ChangeSet (what init --preset loop writes, with maxOpen 1). PRD-001 free shipping threshold and PRD-002 delivery window, both approved.",
+  "init": {
+    "preset": "greenfield"
+  },
+  "proposals": [
+    "01-model.proposal.json",
+    "02-review.proposal.json",
+    "03-approve.proposal.json",
+    "04-queue.proposal.json"
+  ]
+}

@@ -1,0 +1,165 @@
+{
+  "changeSetId": "chg_43f5f310f8c85e6e888aca23ea36c794",
+  "checkedAt": "2026-10-20T15:05:45Z",
+  "coverage": {
+    "contentValidation": [
+      {
+        "contract": {
+          "checks": [
+            {
+              "id": "state-transition-references",
+              "version": "0.0.1"
+            }
+          ],
+          "schemaHash": "3bc2a2fe34355bdf4128c4195e52afb850c01c9324dabf0b377928b5ab2b6609",
+          "schemaId": "core.state-machine",
+          "validatorVersion": "0.0.1",
+          "version": "0.0.1"
+        },
+        "nodeCount": 1,
+        "status": "passed"
+      },
+      {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "nodeCount": 7,
+        "status": "unverified"
+      }
+    ],
+    "listed": "written",
+    "liveNodes": 8
+  },
+  "nodes": [
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_0ca9313dfd3558288220d9d6e6ccf465",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "checks": [
+            {
+              "id": "state-transition-references",
+              "version": "0.0.1"
+            }
+          ],
+          "schemaHash": "3bc2a2fe34355bdf4128c4195e52afb850c01c9324dabf0b377928b5ab2b6609",
+          "schemaId": "core.state-machine",
+          "validatorVersion": "0.0.1",
+          "version": "0.0.1"
+        },
+        "status": "passed"
+      },
+      "nodeId": "n_1b37e9281997558eba7bd6c20ff49f0c",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_1c088b5767da5500b73f66c56e396734",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_2af297142c2a5d8ca69a771cbe7377bb",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_4f9314248781518faccba6da37d6975b",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_672d79b7327c50b299fde9d5fb28ab39",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_91fb7d1056b35b10bb654c697ad964a1",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    },
+    {
+      "contentValidation": {
+        "contract": {
+          "unmappedContent": "warn",
+          "validatorVersion": "0.0.1"
+        },
+        "status": "unverified"
+      },
+      "nodeId": "n_f765ae6f0bcd5f2eb2962b8a6b6ce796",
+      "revision": 1,
+      "semantic": "unverified",
+      "structural": "passed"
+    }
+  ],
+  "reviewNodeIds": [],
+  "schemaVersion": "0.0.1",
+  "scope": {
+    "implementation": "unverified",
+    "semantic": "unverified",
+    "structural": "passed"
+  },
+  "transactionId": "tx_bbc44680f1d9431db0c65d20f53bb4d2",
+  "warnings": [
+    "n_2af297142c2a5d8ca69a771cbe7377bb: content schema unavailable; semantic content unverified",
+    "n_1c088b5767da5500b73f66c56e396734: content schema unavailable; semantic content unverified",
+    "n_4f9314248781518faccba6da37d6975b: content schema unavailable; semantic content unverified",
+    "n_0ca9313dfd3558288220d9d6e6ccf465: content schema unavailable; semantic content unverified",
+    "n_f765ae6f0bcd5f2eb2962b8a6b6ce796: content schema unavailable; semantic content unverified",
+    "n_91fb7d1056b35b10bb654c697ad964a1: content schema unavailable; semantic content unverified",
+    "n_672d79b7327c50b299fde9d5fb28ab39: content schema unavailable; semantic content unverified"
+  ]
+}

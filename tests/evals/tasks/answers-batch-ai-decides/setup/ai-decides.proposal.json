@@ -1,0 +1,24 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_ai_decides",
+  "status": "ready",
+  "summary": "Eval setup: AI decision mode on (approval.decider ai), as the person's inspan config ai-decides on writes it.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_ai_decides",
+      "action": "update_config",
+      "basis": "user_explicit",
+      "reason": "Eval setup: the person turned AI decision mode on at their terminal.",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "add",
+          "path": "/approval/decider",
+          "value": "ai"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,6 @@
+{
+  "name": "discount",
+  "description": "An existing member-discount service with code and tests and an empty Inspan model (brownfield adoption). Balanced in every layer.",
+  "init": {"mode": "balanced"},
+  "proposals": []
+}

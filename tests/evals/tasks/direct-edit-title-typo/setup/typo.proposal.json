@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_typo",
+  "status": "ready",
+  "summary": "Eval setup: the typo.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_setup_typo",
+      "action": "update_node",
+      "reason": "Eval setup: a title typo.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:ARC-001}}",
+      "expectedRevision": "{{rev:ARC-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/title",
+          "value": "Order qoute API"
+        }
+      ]
+    }
+  ]
+}

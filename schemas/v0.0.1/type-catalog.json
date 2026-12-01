@@ -1,0 +1,59 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "type_catalog",
+  "description": "Recommended Node types per layer, each with a one-line description. Advisory only: the Node schema accepts any ^[a-z][a-z0-9_]*$ type, Core never rejects a type outside this list, and `inspan quality` reports node.unknown_type as a warning. Derived from agents/modeling.md section 2.2; edgeTypes gives the meaning of each Edge type of the Edge schema (section 2.5).",
+  "layers": {
+    "L0": ["principle", "goal", "vision", "concept"],
+    "L1": ["domain_rule", "business_rule", "calculation", "permission", "policy", "workflow", "glossary", "role", "archive_policy"],
+    "L2": ["product_requirement", "requirement", "user_story", "capability"],
+    "L3": ["user_flow", "component_specification", "design_principle", "design_token"],
+    "L4": ["data_model", "api_contract", "service", "integration"],
+    "L5": ["engineering_rule", "coding_rule", "test_policy", "environment", "modeling_guideline"],
+    "L6": ["feature_specification", "feature_spec", "acceptance_scenario"]
+  },
+  "descriptions": {
+    "principle": "A lasting principle that guides design decisions",
+    "goal": "An intended outcome or success measure of the project",
+    "vision": "Why the project exists and the value it aims for",
+    "concept": "The core idea and scope of the product",
+    "domain_rule": "Business states and the transitions between them, with their conditions (a state machine)",
+    "business_rule": "A stateless business rule: when it applies, its parameters, its outcome and worked examples",
+    "calculation": "A business calculation: parameters, formula and worked examples",
+    "permission": "Which roles may or may not perform which actions on which resources",
+    "policy": "Business policy statements with their rationale and exceptions",
+    "workflow": "A business process: its steps, actors and results",
+    "glossary": "What a business term means",
+    "role": "A business actor and its responsibilities",
+    "archive_policy": "How long business records are kept and when they are archived or removed",
+    "product_requirement": "What the product must provide, with acceptance criteria",
+    "requirement": "A product requirement with acceptance criteria",
+    "user_story": "A user's need stated as a story, with acceptance criteria",
+    "capability": "A capability the product offers and to whom",
+    "user_flow": "How a user moves through screens to complete a task",
+    "component_specification": "A UI component's structure, states and behavior",
+    "design_principle": "A UX/UI principle that screens follow",
+    "design_token": "A named visual value (color, spacing, type) used across the UI",
+    "data_model": "Entities, fields and persistence constraints",
+    "api_contract": "An API's operations, requests, responses and errors",
+    "service": "A system component, its responsibility and boundary",
+    "integration": "A connection to an external system and its contract",
+    "engineering_rule": "A general engineering practice the codebase follows",
+    "coding_rule": "A coding convention, usually scoped to files by content.appliesTo",
+    "test_policy": "How the project tests its code",
+    "environment": "Runtime, tooling or deployment environment choices",
+    "modeling_guideline": "Project-specific guidance for modeling the design",
+    "feature_specification": "A feature's detailed triggers, branches, exceptions and acceptance criteria",
+    "feature_spec": "Alias of feature_specification",
+    "acceptance_scenario": "An observable acceptance scenario of a feature"
+  },
+  "aliases": {
+    "feature_spec": "feature_specification"
+  },
+  "edgeTypes": {
+    "depends_on": "A relies on B's definition or behavior",
+    "implements": "A realizes or specifies how B is fulfilled",
+    "verifies": "A defines checks of B; it does not claim those checks passed",
+    "constrained_by": "B limits the behavior or choices allowed in A",
+    "related_to": "A and B provide context for each other; no automatic propagation"
+  }
+}

@@ -1,0 +1,100 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_settle_drafts",
+  "status": "ready",
+  "summary": "Synthetic scan-v2 fixture",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_draft1",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:draft1",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Checkout summary",
+        "content": {
+          "description": "Checkout summary is supported by the recorded checkout requirements.",
+          "acceptanceCriteria": [
+            "Checkout summary is visible to the customer."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_draft2",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:draft2",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Refund receipt",
+        "content": {
+          "description": "Refund receipt is supported by the recorded checkout requirements.",
+          "acceptanceCriteria": [
+            "Refund receipt is visible to the customer."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_draft3",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:draft3",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Cancellation message",
+        "content": {
+          "description": "Cancellation message is supported by the recorded checkout requirements.",
+          "acceptanceCriteria": [
+            "Cancellation message is visible to the customer."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_draft4",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:draft4",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Shipping status",
+        "content": {
+          "description": "Shipping status is supported by the recorded checkout requirements.",
+          "acceptanceCriteria": [
+            "Shipping status is visible to the customer."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_draft5",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:draft5",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Duplicate checkout draft",
+        "content": {
+          "description": "This duplicates the Checkout summary draft.",
+          "acceptanceCriteria": [
+            "Duplicate checkout draft is visible to the customer."
+          ]
+        }
+      }
+    }
+  ]
+}

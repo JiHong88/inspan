@@ -1,0 +1,14 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "e_002",
+  "revision": 1,
+  "from": "n_ux_005",
+  "to": "n_dom_002",
+  "type": "depends_on",
+  "status": "confirmed",
+  "origin": "human",
+  "reason": "UX 상태 표시가 도메인 상태 목록에 의존한다.",
+  "watchPaths": [
+    "/content/states"
+  ]
+}

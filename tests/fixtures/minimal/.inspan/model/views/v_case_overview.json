@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "v_case_overview",
+  "title": "사건 관리 설계 개요",
+  "sections": [
+    {
+      "title": "도메인 규칙",
+      "nodeIds": [
+        "n_dom_002"
+      ]
+    },
+    {
+      "title": "제품과 UX",
+      "nodeIds": [
+        "n_prd_003",
+        "n_ux_005"
+      ]
+    },
+    {
+      "title": "시스템과 기능",
+      "nodeIds": [
+        "n_arc_008",
+        "n_feat_012"
+      ]
+    }
+  ],
+  "revision": 1
+}

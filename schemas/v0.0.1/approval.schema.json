@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan approval",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "status",
+    "requestHash"
+  ],
+  "properties": {
+    "status": {
+      "enum": [
+        "approved",
+        "rejected"
+      ]
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "approvedBy": {
+      "type": "string",
+      "pattern": ".*\\S.*"
+    },
+    "approvedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approvedVia": {
+      "description": "How the decision was captured: interactive_tty (yes <hash8> at a terminal), non_interactive (inspan approve --non-interactive), gui (the pending card of inspan gui), ai_decision (inspan approve --ai or change --ai-decide under AI decision mode: approvedBy is ai:<name>, reason and evidence are required).",
+      "enum": [
+        "interactive_tty",
+        "non_interactive",
+        "gui",
+        "ai_decision"
+      ]
+    },
+    "reason": {
+      "description": "The person's words: a rejection's reason, or what they said when they approved (optional; apply needs it on a non_interactive approval of a request that changes a value marked important); or why an AI decision approves the request (required with approvedVia ai_decision).",
+      "type": "string",
+      "maxLength": 1000,
+      "pattern": ".*\\S.*"
+    },
+    "evidence": {
+      "description": "What the decision rests on: what was checked and what it showed (1..20 entries).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "description"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": ".*\\S.*"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": ".*\\S.*"
+          }
+        }
+      }
+    },
+    "scope": {
+      "const": "all",
+      "description": "Full AI delegation used for this approval; matches the prepared aiDecision.scope."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "approved"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "approvedBy",
+          "approvedAt"
+        ]
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "approvedVia"
+        ],
+        "properties": {
+          "approvedVia": {
+            "const": "ai_decision"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "approvedBy",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "approvedBy": {
+            "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+          }
+        }
+      }
+    }
+  ]
+}

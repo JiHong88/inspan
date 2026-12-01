@@ -1,0 +1,432 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan Config",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "revision",
+    "project",
+    "approval",
+    "ai"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "0.0.1"
+    },
+    "project": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "defaultMode"
+      ],
+      "properties": {
+        "defaultMode": {
+          "enum": [
+            "strict",
+            "balanced",
+            "autonomous"
+          ]
+        },
+        "layerModes": {
+          "type": "object",
+          "additionalProperties": {
+            "enum": [
+              "strict",
+              "balanced",
+              "autonomous"
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6"
+            ]
+          }
+        },
+        "requiresExplicitApprovalFor": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "destructive_change",
+              "weakens_rule",
+              "external_deploy",
+              "schema_migration",
+              "resolves_question"
+            ]
+          }
+        },
+        "requiresExplicitApprovalForOperations": {
+          "description": "Optional additional explicit approvals; omission or an empty list preserves existing policy.",
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "artifact.create",
+              "artifact.delete",
+              "artifact.update",
+              "config.update",
+              "edge.confirm",
+              "edge.create",
+              "edge.delete",
+              "edge.update",
+              "node.create",
+              "node.delete",
+              "node.erase",
+              "node.merge",
+              "node.restore",
+              "node.split",
+              "node.transition",
+              "node.update",
+              "rollback",
+              "view.create",
+              "view.delete",
+              "view.update",
+              "node.hold"
+            ]
+          }
+        },
+        "deferReview": {
+          "description": "Optional loop mode (deferred review): a request the policy would stop for a person's approval is applied at once and waits in the review queue (change-review), unless a blocking rule holds (strict layer, requiresExplicitApprovalForOperations, external_deploy, schema_migration, destructive_change or weakens_rule under destructive block, repair, config change, split/merge, a full queue). Absent: every such request waits for approval before apply.",
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "maxOpen": {
+              "description": "Deferred ChangeSets neither accepted nor rolled back that may be open at once (default 25).",
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500
+            },
+            "destructive": {
+              "description": "defer (default): a destructive_change or weakens_rule is applied and reviewed later; block: it waits for approval before apply.",
+              "enum": [
+                "defer",
+                "block"
+              ]
+            }
+          }
+        },
+        "decider": {
+          "description": "Who decides what the approval policy leaves to a person: person (default, when absent) or ai (AI decision mode: the AI or orchestrator decides the decidable items under an ai:<name> actor, records reason and evidence, and the person is notified by inspan decisions). Only a person turns it on (inspan config ai-decides on, at a terminal); Core counts ai only while config.json equals its journal head.",
+          "enum": [
+            "person",
+            "ai"
+          ]
+        },
+        "important": {
+          "description": "Ignored by Core: a change that breaks a value marked important (a Node's content.x-important entry) is approved by a person under every decider, never by an AI decision. inspan validate warns IMPORTANT_SETTING_IGNORED while the key is present; an update_config change that removes it weakens nothing.",
+          "enum": [
+            "confirm",
+            "ai"
+          ]
+        },
+        "drafts": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "graceChangeSets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10000
+            },
+            "maxHoldChangeSets": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100000
+            }
+          }
+        },
+        "aiScope": {
+          "enum": [
+            "standard",
+            "all"
+          ],
+          "description": "AI approval delegation: absent or standard preserves person-only decisions; all delegates them to the AI only after a trusted Core activation. Enabling or widening delegation is judged under the previous policy."
+        }
+      }
+    },
+    "ai": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "adapter"
+      ],
+      "properties": {
+        "adapter": {
+          "type": "string",
+          "minLength": 1
+        },
+        "writeWait": {
+          "description": "Optional: seconds a command that writes the store (apply, change, recover, finish, fix, record, accept, ack) retries a busy project gate when --wait is not given (default 0). init, gui and adapter never use it.",
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 120
+        },
+        "decisionsReport": {
+          "description": "Optional (default true): false leaves out the one line that tells a session to report the AI decisions the person has not acknowledged (open-items decisions reportLine, finish and context decisionsReport, text Report (one line, as is)), for unattended loops whose reports nobody reads. The decisions stay listed (inspan decisions, open-items decisions) and only a person acknowledges them; approval is unchanged.",
+          "type": "boolean"
+        }
+      }
+    },
+    "keyScheme": {
+      "description": "How create_node (and a rekey or a rewrite that needs a new key) issues Node keys. sequential (the default when absent): one above the highest number used with the layer prefix, counting trashed keys and keyAliases (DOM-003). hashed: the layer prefix and the first 4 hex characters of the SHA-256 of the Node ID (DOM-3F9A), one more character at a time while that key is taken, so keys issued on different branches do not collide. Changing it changes only Nodes created afterwards.",
+      "enum": [
+        "sequential",
+        "hashed"
+      ]
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "maxNodeBytes": {
+          "type": "integer",
+          "minimum": 1024
+        },
+        "unmappedContent": {
+          "enum": [
+            "warn",
+            "error"
+          ]
+        },
+        "contentSchemas": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "layer",
+              "type",
+              "schemaId",
+              "version"
+            ],
+            "properties": {
+              "layer": {
+                "type": "string",
+                "enum": [
+                  "L0",
+                  "L1",
+                  "L2",
+                  "L3",
+                  "L4",
+                  "L5",
+                  "L6"
+                ]
+              },
+              "type": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"
+              },
+              "schemaId": {
+                "type": "string",
+                "pattern": "^core\\.[a-z][a-z0-9-]*(?![\\s\\S])"
+              },
+              "version": {
+                "type": "string",
+                "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      }
+    },
+    "implementation": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "layers": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6"
+            ]
+          }
+        },
+        "ignore": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 200
+          }
+        },
+        "findings": {
+          "description": "implementation-check severities: error keeps each rule's own severity (default); warn reports every finding as a warning, so the check is never incomplete.",
+          "enum": [
+            "error",
+            "warn"
+          ]
+        },
+        "managed": {
+          "description": "Present: the project is managed by inspan from the start, so every code file under roots is registered and a Node's code and test code are confirmed bindings (open-items coverage, implementation-check). Absent: files are linked one by one, as after a scan.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "roots"
+          ],
+          "properties": {
+            "roots": {
+              "description": "Application-relative folder globs (the engine of ignore); \".\" is the whole application.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 200
+              }
+            },
+            "lifecycles": {
+              "description": "Node lifecycles that owe code (default: all three); deprecated never does.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "draft",
+                  "review",
+                  "approved"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "migration": {
+      "description": "Optional code-migration stage; any change requires a person at a terminal. Effective only while config.json matches its journal head.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "legacyRoots",
+        "gate"
+      ],
+      "properties": {
+        "legacyRoots": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 2,
+            "maxLength": 200,
+            "pattern": "^[^/\\\\.][^\\\\]*/(?![\\s\\S])"
+          }
+        },
+        "gate": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "maxEstimateRatio",
+            "maxEstimateRatioL0L2",
+            "maxOutsideSkeletonRatio",
+            "minFileCoverage",
+            "minSlotFill",
+            "maxNonBlockingQuestions",
+            "maxQualityWarnings",
+            "auditSize",
+            "maxAuditFails"
+          ],
+          "properties": {
+            "maxEstimateRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maxEstimateRatioL0L2": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maxOutsideSkeletonRatio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minFileCoverage": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "minSlotFill": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "maxNonBlockingQuestions": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "maxQualityWarnings": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node.duplicate_title",
+                "node.term_avoided",
+                "skeleton.slot_overfilled"
+              ],
+              "properties": {
+                "node.duplicate_title": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "node.term_avoided": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "skeleton.slot_overfilled": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              }
+            },
+            "auditSize": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 500
+            },
+            "maxAuditFails": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        }
+      }
+    }
+  }
+}

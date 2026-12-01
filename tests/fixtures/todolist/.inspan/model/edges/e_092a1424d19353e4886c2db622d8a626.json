@@ -1,0 +1,11 @@
+{
+  "from": "n_1c088b5767da5500b73f66c56e396734",
+  "id": "e_092a1424d19353e4886c2db622d8a626",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: product depends_on state_rules",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_1b37e9281997558eba7bd6c20ff49f0c",
+  "type": "depends_on"
+}

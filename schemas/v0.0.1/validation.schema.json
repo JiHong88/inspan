@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. Rows list only the written live Nodes (all live Nodes when the ChangeSet has a Config operation); coverage counts every live Node by content contract.",
+  "title": "Inspan validation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "transactionId",
+    "changeSetId",
+    "checkedAt",
+    "scope",
+    "nodes",
+    "coverage",
+    "reviewNodeIds",
+    "warnings"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "transactionId": {
+      "type": "string",
+      "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "changeSetId": {
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "checkedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "structural",
+        "semantic",
+        "implementation"
+      ],
+      "properties": {
+        "structural": {
+          "enum": [
+            "passed",
+            "unverified"
+          ]
+        },
+        "semantic": {
+          "const": "unverified"
+        },
+        "implementation": {
+          "const": "unverified"
+        }
+      }
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "revision",
+          "structural",
+          "semantic"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "structural": {
+            "const": "passed"
+          },
+          "semantic": {
+            "const": "unverified"
+          },
+          "contentValidation": {
+            "oneOf": [
+              {
+                "$ref": "#/$defs/passedContent"
+              },
+              {
+                "$ref": "#/$defs/unverifiedContent"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "listed",
+        "liveNodes",
+        "contentValidation"
+      ],
+      "properties": {
+        "listed": {
+          "enum": [
+            "written",
+            "all"
+          ]
+        },
+        "liveNodes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "contentValidation": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "contract",
+                  "nodeCount"
+                ],
+                "properties": {
+                  "status": {
+                    "$ref": "#/$defs/passedContent/properties/status"
+                  },
+                  "contract": {
+                    "$ref": "#/$defs/passedContent/properties/contract"
+                  },
+                  "nodeCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "status",
+                  "contract",
+                  "nodeCount"
+                ],
+                "properties": {
+                  "status": {
+                    "$ref": "#/$defs/unverifiedContent/properties/status"
+                  },
+                  "contract": {
+                    "$ref": "#/$defs/unverifiedContent/properties/contract"
+                  },
+                  "nodeCount": {
+                    "type": "integer",
+                    "minimum": 1
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "reviewNodeIds": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+      },
+      "uniqueItems": true
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "passedContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "contract"
+      ],
+      "properties": {
+        "status": {
+          "const": "passed"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaId",
+            "version",
+            "schemaHash",
+            "checks",
+            "validatorVersion"
+          ],
+          "properties": {
+            "schemaId": {
+              "type": "string",
+              "pattern": "^core\\.[a-z][a-z0-9-]*(?![\\s\\S])"
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1
+            },
+            "schemaHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "checks": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  {
+                    "id": "state-transition-references",
+                    "version": "0.0.1"
+                  },
+                  {
+                    "id": "unique-parameter-names",
+                    "version": "0.0.1"
+                  },
+                  {
+                    "id": "grant-references",
+                    "version": "0.0.1"
+                  },
+                  {
+                    "id": "unique-statement-ids",
+                    "version": "0.0.1"
+                  }
+                ]
+              }
+            },
+            "validatorVersion": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "unverifiedContent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "contract"
+      ],
+      "properties": {
+        "status": {
+          "const": "unverified"
+        },
+        "contract": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "unmappedContent",
+            "validatorVersion"
+          ],
+          "properties": {
+            "unmappedContent": {
+              "enum": [
+                "warn",
+                "error"
+              ]
+            },
+            "validatorVersion": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    }
+  }
+}

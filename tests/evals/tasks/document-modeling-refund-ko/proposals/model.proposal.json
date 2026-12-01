@@ -1,0 +1,120 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_refund_doc",
+  "status": "ready",
+  "summary": "환불 정책 기획 문서를 목표, 환불 기간·반품 배송비 규칙, 환불 처리 요구사항으로 나눠 첫 설계를 만든다.",
+  "sourceRefs": [
+    "docs/refund-policy.md"
+  ],
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_goal",
+      "action": "create_node",
+      "reason": "배경 절이 개편 목적을 밝힌다.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "docs/refund-policy.md#배경"
+      ],
+      "tempId": "tmp:goal",
+      "node": {
+        "layer": "L0",
+        "type": "goal",
+        "title": "환불 기준 단일화",
+        "summary": "모든 화면과 상담에서 같은 환불 기준을 쓴다.",
+        "content": {
+          "description": "페이지마다 다른 환불 안내가 문의를 늘렸으므로, 환불 기준을 하나로 정해 화면과 상담 응대 모두에 적용한다."
+        }
+      }
+    },
+    {
+      "opId": "op_window",
+      "action": "create_node",
+      "reason": "환불 가능 기간 절이 기한과 상품 상태 조건을 정한다.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "docs/refund-policy.md#환불-가능-기간"
+      ],
+      "tempId": "tmp:window",
+      "node": {
+        "layer": "L1",
+        "type": "business_rule",
+        "title": "환불 가능 기간",
+        "summary": "받은 지 14일 안에, 쓰지 않은 상품을 원래 포장째 돌려보내면 환불을 요청할 수 있다.",
+        "content": {
+          "description": "환불 요청을 받아 줄지 정하는 규칙이다.",
+          "parameters": [
+            {
+              "name": "refundWindowDays",
+              "value": 14,
+              "unit": "days",
+              "type": "integer",
+              "description": "상품 수령일부터 환불을 요청할 수 있는 날 수."
+            }
+          ],
+          "conditions": [
+            "요청일이 수령일부터 refundWindowDays 안이다.",
+            "상품을 쓰지 않았다.",
+            "원래 포장과 함께 반품한다."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_fee",
+      "action": "create_node",
+      "reason": "반품 배송비 절이 차감 금액과 면제 경우를 정한다.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "docs/refund-policy.md#반품-배송비"
+      ],
+      "tempId": "tmp:fee",
+      "node": {
+        "layer": "L1",
+        "type": "calculation",
+        "title": "반품 배송비 차감",
+        "summary": "단순 변심 환불에서만 반품 배송비 3,000원을 빼고 돌려준다.",
+        "content": {
+          "description": "환불 금액에서 반품 배송비를 뺄지와 그 금액.",
+          "parameters": [
+            {
+              "name": "returnShippingFee",
+              "value": 3000,
+              "unit": "KRW",
+              "type": "money",
+              "description": "단순 변심 반품에서 빼는 배송비."
+            }
+          ],
+          "formula": "환불액 = 결제액 - (단순 변심이면 returnShippingFee, 아니면 0)",
+          "exceptions": [
+            "불량·오배송 등 판매자 책임 반품은 배송비를 빼지 않는다."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_process",
+      "action": "create_node",
+      "reason": "환불 처리 절이 처리 기한과 알림을 정한다.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "docs/refund-policy.md#환불-처리"
+      ],
+      "tempId": "tmp:process",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "환불 처리와 결과 알림",
+        "summary": "검수가 끝난 반품은 영업일 3일 안에 원래 결제 수단으로 환불하고 결과를 알린다.",
+        "content": {
+          "description": "반품 검수 뒤 환불 실행과 고객 알림.",
+          "acceptanceCriteria": [
+            "검수 완료 후 영업일 3일 안에 결제 수단으로 환불된다.",
+            "환불이 끝나면 고객이 처리 결과 알림을 받는다."
+          ]
+        }
+      }
+    }
+  ]
+}

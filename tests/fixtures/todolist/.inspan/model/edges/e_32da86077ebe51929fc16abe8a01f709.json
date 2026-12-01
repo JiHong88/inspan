@@ -1,0 +1,11 @@
+{
+  "from": "n_4f9314248781518faccba6da37d6975b",
+  "id": "e_32da86077ebe51929fc16abe8a01f709",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: experience implements product",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_1c088b5767da5500b73f66c56e396734",
+  "type": "implements"
+}

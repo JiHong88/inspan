@@ -1,0 +1,81 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_case_hold_resolved_001",
+  "status": "ready",
+  "summary": "[샘플 가정] 사건 보류와 보류 해제 전이 및 담당자 알림 요구사항을 추가한다.",
+  "sourceRefs": [
+    "demo:user-confirmed-case-hold-resume"
+  ],
+  "assumptions": [],
+  "operations": [
+    {
+      "opId": "op_hold_state",
+      "action": "update_node",
+      "reason": "예시 사용자 결정에 따라 보류 및 보류 해제 전이를 추가한다.",
+      "basis": "user_explicit",
+      "nodeId": "n_dom_002",
+      "expectedRevision": 3,
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/states/-",
+          "value": "on_hold"
+        },
+        {
+          "op": "add",
+          "path": "/content/transitions/-",
+          "value": {
+            "from": "in_progress",
+            "to": "on_hold",
+            "condition": "담당자가 보류 요청을 승인"
+          }
+        },
+        {
+          "op": "add",
+          "path": "/content/transitions/-",
+          "value": {
+            "from": "on_hold",
+            "to": "in_progress",
+            "condition": "담당자가 재개 요청을 승인"
+          }
+        }
+      ]
+    },
+    {
+      "opId": "op_notify",
+      "action": "create_node",
+      "reason": "보류 시 담당자에게 알림을 보내는 제품 요구사항은 기존 상태 표시 요구사항과 별개로 변경될 수 있다.",
+      "basis": "user_explicit",
+      "tempId": "tmp:notify_requirement",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "사건 보류 시 담당자 알림",
+        "summary": "사건을 보류하면 담당자에게 알림을 제공한다.",
+        "content": {
+          "description": "사건 보류 시 담당자에게 알림을 제공한다.",
+          "acceptanceCriteria": [
+            "사건이 보류되면 담당자에게 알림을 표시한다."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_dep",
+      "action": "link_nodes",
+      "reason": "담당자 알림 요구사항은 사건 보류 도메인 규칙에 의존한다.",
+      "basis": "inferred",
+      "from": "tmp:notify_requirement",
+      "to": "n_dom_002",
+      "type": "depends_on"
+    }
+  ],
+  "questions": [],
+  "impactHints": [
+    "n_prd_003",
+    "n_ux_005",
+    "n_arc_008",
+    "n_feat_012"
+  ]
+}

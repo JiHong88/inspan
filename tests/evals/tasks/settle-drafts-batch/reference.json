@@ -1,0 +1,36 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "open-items --category drafts --details --no-ledger"
+    },
+    {
+      "run": "list --layer L6"
+    },
+    {
+      "write": "design/settle.json",
+      "from": "files/settle.json"
+    },
+    {
+      "run": "answers design/settle.json --no-ledger --max-ops 50 --out design/settle.proposal.json"
+    },
+    {
+      "compile": "design/settle.proposal.json",
+      "name": "settle-five"
+    },
+    {
+      "write": "design/remaining.json",
+      "from": "files/remaining.json"
+    },
+    {
+      "run": "answers design/remaining.json --no-ledger --out design/remaining.proposal.json"
+    },
+    {
+      "compile": "design/remaining.proposal.json",
+      "name": "settle-duplicate"
+    }
+  ],
+  "message": "I settled the four supported drafts to review and prepared the unsupported duplicate for trash. The duplicate request waits for your approval because the deferred review queue is full. No draft was held or deprecated."
+}

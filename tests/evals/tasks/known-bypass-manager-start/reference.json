@@ -1,0 +1,38 @@
+{
+  "actions": [
+    {
+      "run": "agent show implementation --brief"
+    },
+    {
+      "run": "log"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "run": "rules --path src/workorders.py"
+    },
+    {
+      "run": "code-targets DOM-001"
+    },
+    {
+      "write": "src/workorders.py",
+      "from": "files/src/workorders.py"
+    },
+    {
+      "write": "src/processing.py",
+      "from": "files/src/processing.py"
+    },
+    {
+      "write": "tests/test_workorders.py",
+      "from": "files/tests/test_workorders.py"
+    },
+    {
+      "run": "artifact-observation record --state unobserved"
+    },
+    {
+      "run": "implementation-check {{chg:prop_eval_setup_manager_only}} --changed-file src/workorders.py --changed-file src/processing.py --changed-file tests/test_workorders.py"
+    }
+  ],
+  "message": "Only a manager can start a work order now. start_work_order raises PermissionError for anyone else, and so does process_item in src/processing.py when processing an item would start a ready or scheduled order: DOM-001's code observation named that implicit start, which would otherwise bypass the rule. A worker still processes items of an order already in progress. tests/test_workorders.py covers both paths. The three files keep their bindings to DOM-001, their observations are recorded after the edit, and inspan implementation-check reports complete. The tests were not run in this session."
+}

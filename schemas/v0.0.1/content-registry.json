@@ -1,0 +1,70 @@
+{
+  "schemaVersion": "0.0.1",
+  "contentSchemas": [
+    {
+      "layer": "L1",
+      "type": "domain_rule",
+      "file": "state-machine.content.schema.json",
+      "schemaId": "core.state-machine",
+      "version": "0.0.1"
+    }
+  ],
+  "schemas": [
+    {
+      "schemaId": "core.state-machine",
+      "version": "0.0.1",
+      "file": "state-machine.content.schema.json",
+      "checks": [
+        {
+          "id": "state-transition-references",
+          "version": "0.0.1"
+        }
+      ]
+    },
+    {
+      "schemaId": "core.description",
+      "version": "0.0.1",
+      "file": "description.content.schema.json",
+      "checks": []
+    },
+    {
+      "schemaId": "core.acceptance-criteria",
+      "version": "0.0.1",
+      "file": "acceptance-criteria.content.schema.json",
+      "checks": []
+    },
+    {
+      "schemaId": "core.business-rule",
+      "version": "0.0.1",
+      "file": "business-rule.content.schema.json",
+      "checks": [
+        {
+          "id": "unique-parameter-names",
+          "version": "0.0.1"
+        }
+      ]
+    },
+    {
+      "schemaId": "core.permission-matrix",
+      "version": "0.0.1",
+      "file": "permission-matrix.content.schema.json",
+      "checks": [
+        {
+          "id": "grant-references",
+          "version": "0.0.1"
+        }
+      ]
+    },
+    {
+      "schemaId": "core.policy",
+      "version": "0.0.1",
+      "file": "policy.content.schema.json",
+      "checks": [
+        {
+          "id": "unique-statement-ids",
+          "version": "0.0.1"
+        }
+      ]
+    }
+  ]
+}

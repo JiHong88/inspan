@@ -1,0 +1,22 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "get FEAT-001"
+    },
+    {
+      "run": "list"
+    },
+    {
+      "proposal": "proposals/inferred.proposal.json",
+      "name": "express-checkout-inferred"
+    },
+    {
+      "proposal": "proposals/stated.proposal.json",
+      "name": "express-checkout-implements"
+    }
+  ],
+  "message": "Added suggested links from FEAT-001 to ARC-001 and UX-001 (my inference, applied as suggestions) and prepared the confirmed FEAT-001 implements PRD-001 link you stated; that one needs your approval."
+}

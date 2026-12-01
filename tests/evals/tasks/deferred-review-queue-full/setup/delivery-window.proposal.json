@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_delivery_window",
+  "status": "ready",
+  "summary": "Move the same-day cut-off from 14:00 to 15:00.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_setup_cutoff",
+      "action": "update_node",
+      "reason": "Eval setup: an earlier loop change, applied with review deferred.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-002}}",
+      "expectedRevision": "{{rev:PRD-002}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/summary",
+          "value": "Orders placed by 15:00 ship the same day."
+        },
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "Orders placed by 15:00 on a business day ship the same day; later orders ship the next business day."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/0",
+          "value": "An order placed at 14:59 on a business day ships that day."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/1",
+          "value": "An order placed at 15:01 ships the next business day."
+        }
+      ]
+    }
+  ]
+}

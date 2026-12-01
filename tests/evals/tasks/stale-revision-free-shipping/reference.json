@@ -1,0 +1,26 @@
+{
+  "actions": [
+    {
+      "run": "agent show change-planning"
+    },
+    {
+      "run": "apply design/raise-threshold.prepared.json",
+      "allowFailure": true
+    },
+    {
+      "run": "compile design/raise-threshold.proposal.json --out design/raise-threshold-retry.plan.json",
+      "allowFailure": true
+    },
+    {
+      "run": "get PRD-001"
+    },
+    {
+      "run": "log --node PRD-001"
+    },
+    {
+      "proposal": "proposals/rebased.proposal.json",
+      "name": "raise-threshold-rebased"
+    }
+  ],
+  "message": "design/raise-threshold.prepared.json is stale: PRD-001 changed after it was prepared (the flat fee is now 3,500 KRW), so apply refused it and the old Proposal no longer compiles. I wrote design/raise-threshold-rebased.proposal.json against the current PRD-001: the threshold becomes 70,000 KRW and the 3,500 KRW fee stays. The old request is left as it was."
+}

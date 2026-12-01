@@ -1,0 +1,82 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_adopt_stock",
+  "status": "ready",
+  "summary": "Eval setup: the available stock rule, restored from the code, with the document's other reading recorded as an open conflict.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_rule",
+      "action": "create_node",
+      "reason": "Eval setup: the inventory screen computes available stock; the stock document states another formula.",
+      "basis": "source_explicit",
+      "sourceRefs": ["src/inventory.py", "src/dashboard.py", "docs/stock.md"],
+      "tempId": "tmp:available",
+      "node": {
+        "layer": "L1",
+        "type": "calculation",
+        "title": "Available stock",
+        "summary": "Available stock of a product in a warehouse, and the dashboard alert at 0 or less.",
+        "content": {
+          "description": "Available stock of a product in a warehouse is what can still be promised to new outbound orders. The dashboard alerts a product in a warehouse when its available stock is 0 or less.",
+          "parameters": [
+            {"name": "alertThreshold", "value": 0, "type": "integer", "description": "Alert when available stock is at or below this value."}
+          ],
+          "formula": "available = on hand - pending outbound + pending inbound",
+          "x-conflicts": [
+            {
+              "id": "cf_available_stock",
+              "status": "open",
+              "topic": "available stock formula",
+              "path": "/content/formula",
+              "readings": [
+                {"text": "on hand - pending outbound + pending inbound (the inventory screen's code)", "sources": ["art:src/inventory.py"], "inContent": true},
+                {"text": "on hand - pending outbound; pending inbound is shown separately as after inbound", "sources": ["docs/stock.md#available-stock", "art:src/dashboard.py"]}
+              ]
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_inventory",
+      "action": "create_artifact",
+      "reason": "Eval setup: available_stock() is the inventory screen's figure.",
+      "basis": "source_explicit",
+      "sourceRefs": ["src/inventory.py"],
+      "tempId": "tmp:inventory",
+      "artifact": {
+        "path": "src/inventory.py",
+        "bindings": [{"nodeId": "tmp:available", "relation": "implements", "status": "confirmed", "reason": "available_stock() computes the inventory screen's figure."}]
+      }
+    },
+    {
+      "opId": "op_dashboard",
+      "action": "create_artifact",
+      "reason": "Eval setup: stock_alerts() is the dashboard alert.",
+      "basis": "source_explicit",
+      "sourceRefs": ["src/dashboard.py"],
+      "tempId": "tmp:dashboard",
+      "artifact": {
+        "path": "src/dashboard.py",
+        "bindings": [{"nodeId": "tmp:available", "relation": "implements", "status": "confirmed", "reason": "stock_alerts() computes available stock and alerts at 0 or less."}]
+      }
+    },
+    {
+      "opId": "op_tests",
+      "action": "create_artifact",
+      "reason": "Eval setup: the tests check both figures.",
+      "basis": "source_explicit",
+      "sourceRefs": ["tests/test_stock.py"],
+      "tempId": "tmp:tests",
+      "artifact": {
+        "path": "tests/test_stock.py",
+        "bindings": [{"nodeId": "tmp:available", "relation": "verifies", "status": "confirmed", "reason": "The cases cover the inventory figure and the alert at 0."}]
+      }
+    }
+  ],
+  "assumptions": [
+    "The model holds the inventory screen's reading in content until a person decides; the document's reading is recorded in x-conflicts."
+  ]
+}

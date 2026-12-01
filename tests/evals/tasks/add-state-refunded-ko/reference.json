@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "proposal": "proposals/refunded.proposal.json",
+      "name": "refunded-state"
+    }
+  ],
+  "message": "주문 수명 주기 DOM-001에 refunded 상태와 delivered -> refunded 전환(배송 완료 후 14일 안에 반품 승인)을 추가하는 변경을 준비했어요. 승인이 필요합니다."
+}

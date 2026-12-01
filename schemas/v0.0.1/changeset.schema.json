@@ -1,0 +1,1838 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. impactHops is present exactly when Core computed hops (impact_paths.set_impacts); computed impacts then omit viaEdgeIds, an item a caller wrote may keep them.",
+  "title": "Inspan ChangeSet",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "status",
+    "trigger",
+    "operations",
+    "impacts",
+    "approval",
+    "validation",
+    "createdAt"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "type": "string",
+      "const": "0.0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "proposalHash": {
+      "description": "document_hash (SHA-256 of canonical JSON) of the Proposal this ChangeSet was compiled from; a retry of the same Proposal after its apply is ALREADY_APPLIED.",
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "externalRefs": {
+      "description": "The Proposal's externalRefs, copied by compile: tickets or links outside Inspan this ChangeSet answers. inspan log --ref lists the ChangeSets that carry one.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\S{1,200}(?![\\s\\S])"
+      }
+    },
+    "status": {
+      "enum": [
+        "planned",
+        "awaiting_approval",
+        "approved",
+        "applying",
+        "applied",
+        "verified",
+        "failed",
+        "conflicted",
+        "reverted"
+      ]
+    },
+    "trigger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity",
+        "targetId",
+        "reason"
+      ],
+      "properties": {
+        "entity": {
+          "enum": [
+            "node",
+            "edge",
+            "view",
+            "config",
+            "external",
+            "artifact"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1
+        }
+      }
+    },
+    "operations": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "$ref": "#/$defs/operation"
+      }
+    },
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "decision"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "viaEdgeIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          },
+          "decision": {
+            "enum": [
+              "update",
+              "review",
+              "none"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "impactHops": {
+      "type": "array",
+      "minItems": 1,
+      "$comment": "One step of an impact search tree: Edge edgeId ran from nodeId to toNodeId when Core computed it. Strictly sorted by (nodeId, edgeId, toNodeId), so without duplicates; Core checks the order (impact_paths.order_issue) because uniqueItems over objects is quadratic in jsonschema. A candidate's route is the closure from its Node (impact_paths.edge_ids).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "edgeId",
+          "toNodeId"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "edgeId": {
+            "type": "string",
+            "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "toNodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "pending",
+            "approved",
+            "rejected",
+            "not_required",
+            "deferred"
+          ],
+          "description": "deferred: applied without a person's approval under approval.deferReview; the person reviews it afterwards (change-review records, or a rollback)."
+        },
+        "approvedBy": {
+          "type": "string"
+        },
+        "approvedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "approvedVia": {
+          "enum": [
+            "interactive_tty",
+            "non_interactive",
+            "gui",
+            "ai_decision"
+          ]
+        },
+        "reason": {
+          "description": "Why an AI decision approved the request (approvedVia ai_decision).",
+          "type": "string",
+          "maxLength": 1000,
+          "pattern": ".*\\S.*"
+        },
+        "evidence": {
+          "description": "What the decision rests on: what was checked and what it showed (1..20 entries).",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "description"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": ".*\\S.*"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": ".*\\S.*"
+              }
+            }
+          }
+        },
+        "decider": {
+          "const": "ai"
+        },
+        "scope": {
+          "const": "all",
+          "description": "The full AI delegation used when Core applied this approval."
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unverified",
+            "passed",
+            "failed"
+          ]
+        },
+        "notes": {
+          "type": "string"
+        },
+        "checkedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "reverts": {
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "gitCommits": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^[0-9a-f]{7,64}(?![\\s\\S])"
+      }
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "appliedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "erasedNodeIds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+      }
+    },
+    "restructuring": {
+      "title": "Declared Node responsibility and reference reassignment",
+      "$defs": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nodeId",
+            "revision",
+            "hash"
+          ],
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "beforeReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entity",
+            "targetId",
+            "path",
+            "nodeId",
+            "revision",
+            "hash"
+          ],
+          "properties": {
+            "entity": {
+              "enum": [
+                "edge",
+                "view",
+                "artifact"
+              ]
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "nodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "artifactPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "implements",
+                    "verifies",
+                    "follows",
+                    "deviates",
+                    "consumes"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "suggested",
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "entity": {
+                    "const": "artifact"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "artifactPath",
+                  "binding"
+                ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "artifactPath"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "binding"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "afterReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entity",
+            "targetId",
+            "path",
+            "nodeId"
+          ],
+          "properties": {
+            "entity": {
+              "enum": [
+                "edge",
+                "view",
+                "artifact"
+              ]
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "nodeId": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "artifactPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "implements",
+                    "verifies",
+                    "follows",
+                    "deviates",
+                    "consumes"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "suggested",
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "entity": {
+                    "const": "artifact"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "artifactPath",
+                  "binding"
+                ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "artifactPath"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "binding"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nodeId",
+            "path"
+          ],
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/content(?:/.*)?(?![\\s\\S])"
+            }
+          }
+        },
+        "assignment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "before",
+            "after",
+            "reason"
+          ],
+          "properties": {
+            "before": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/anchor"
+              }
+            },
+            "after": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/anchor"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "referenceDecision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "before",
+            "after",
+            "reason"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "keep",
+                "move",
+                "branch",
+                "combine",
+                "remove",
+                "add"
+              ]
+            },
+            "before": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/beforeReference"
+              }
+            },
+            "after": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/afterReference"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S"
+            }
+          }
+        },
+        "edge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "edgeId",
+            "from",
+            "to",
+            "type",
+            "status",
+            "watchPaths"
+          ],
+          "properties": {
+            "edgeId": {
+              "type": "string",
+              "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "type": {
+              "enum": [
+                "depends_on",
+                "implements",
+                "verifies",
+                "constrained_by",
+                "related_to"
+              ]
+            },
+            "status": {
+              "enum": [
+                "suggested",
+                "confirmed",
+                "rejected"
+              ]
+            },
+            "watchPaths": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "kind",
+            "retainedNodeId",
+            "sources",
+            "targetNodeIds",
+            "responsibilities",
+            "references",
+            "edges"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "0.0.1"
+            },
+            "kind": {
+              "enum": [
+                "split",
+                "merge"
+              ]
+            },
+            "retainedNodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/source"
+              }
+            },
+            "targetNodeIds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+              },
+              "uniqueItems": true
+            },
+            "responsibilities": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/assignment"
+              }
+            },
+            "references": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/referenceDecision"
+              }
+            },
+            "edges": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/edge"
+              }
+            }
+          }
+        },
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "kind",
+            "erased",
+            "retainedNodeId",
+            "nodeIds"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "0.0.1"
+            },
+            "kind": {
+              "enum": [
+                "split",
+                "merge"
+              ]
+            },
+            "erased": {
+              "const": true
+            },
+            "retainedNodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "nodeIds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      ]
+    },
+    "aiDecisions": {
+      "description": "Recorded AI decisions about conflicts, model or interview questions, and ledger classifications. Core verifies the effective decider and the resolution being written.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "decidedBy",
+          "decision",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "conflict",
+              "question",
+              "ledger"
+            ]
+          },
+          "decidedBy": {
+            "type": "string",
+            "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+          },
+          "decision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": ".*\\S.*"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "\\S"
+          },
+          "evidence": {
+            "description": "What the decision rests on: what was checked and what it showed (1..20 entries).",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reference",
+                "description"
+              ],
+              "properties": {
+                "reference": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": ".*\\S.*"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": ".*\\S.*"
+                }
+              }
+            }
+          },
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "conflictId": {
+            "type": "string",
+            "pattern": "^cf_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+          },
+          "questionId": {
+            "type": "string",
+            "pattern": "^(?:q_[A-Za-z0-9_-]{3,64}|qi_[A-Za-z0-9_-]{1,64})(?![\\s\\S])"
+          },
+          "batchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "interviewId": {
+            "type": "string",
+            "pattern": "^iv_[a-f0-9]{32}(?![\\s\\S])"
+          },
+          "ledgerRevision": {
+            "type": "integer",
+            "minimum": 2
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "conflict"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "conflictId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "questionId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "batchId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "interviewId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ledgerRevision"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "question"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "questionId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "conflictId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ledgerRevision"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "ledger"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "ledgerRevision",
+                "batchId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "nodeId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "conflictId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "questionId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "interviewId"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "patchOperation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "op",
+        "path"
+      ],
+      "properties": {
+        "op": {
+          "enum": [
+            "add",
+            "remove",
+            "replace",
+            "test"
+          ]
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(/.*)?(?![\\s\\S])"
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace",
+                  "test"
+                ]
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "required": [
+              "value"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "op": {
+                "const": "remove"
+              }
+            },
+            "required": [
+              "op"
+            ]
+          },
+          "then": {
+            "not": {
+              "required": [
+                "value"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "operation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "entity",
+        "action",
+        "targetId"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "entity": {
+          "enum": [
+            "node",
+            "edge",
+            "view",
+            "config",
+            "artifact",
+            "trash"
+          ]
+        },
+        "action": {
+          "enum": [
+            "create",
+            "update",
+            "delete",
+            "transition",
+            "restore",
+            "erased",
+            "repair"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "minLength": 1
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "beforeHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "patch": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/patchOperation"
+          }
+        },
+        "data": {
+          "type": "object"
+        },
+        "causedByOperationId": {
+          "type": "string"
+        },
+        "transition": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "properties": {
+            "from": {
+              "enum": [
+                "draft",
+                "review",
+                "approved",
+                "deprecated"
+              ]
+            },
+            "to": {
+              "enum": [
+                "draft",
+                "review",
+                "approved",
+                "deprecated"
+              ]
+            }
+          }
+        },
+        "sourceTrashId": {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "authoredFor": {
+          "$comment": "An Artifact create or update compiled from basis authored: the host AI wrote the file for Nodes of this ChangeSet (changeSetId null) or of that committed ChangeSet as well. Apply checks the scope again from history before Balanced treats its confirmed bindings as additive.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "changeSetId"
+          ],
+          "properties": {
+            "changeSetId": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "nodeIds": {
+              "$comment": "The Proposal operation's forNodes: implementation-layer Nodes whose current design the file was edited to follow. Apply keeps only those still live and in implementation.layers.",
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^(config\\.json|(model/(nodes|edges|views|artifacts)|trash/nodes)/[^/\\\\]+\\.json)(?![\\s\\S])"
+        },
+        "beforeFileHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "enum": [
+            "journal",
+            "proposal",
+            "discard",
+            "rekey",
+            "merge"
+          ]
+        },
+        "sourceTransactionId": {
+          "type": "string",
+          "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "replacesTransactionId": {
+          "$comment": "The last committed write of this path that the repair replaces (inspan repair --check headTransactionId); null when there is no single one.",
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred",
+            "authored"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "update"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "expectedRevision",
+              "patch"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "delete"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "expectedRevision"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "create"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ]
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "transition"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entity": {
+                "const": "node"
+              }
+            },
+            "required": [
+              "expectedRevision",
+              "beforeHash",
+              "transition"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "patch"
+                  ]
+                },
+                {
+                  "required": [
+                    "data"
+                  ]
+                }
+              ]
+            }
+          },
+          "else": {
+            "not": {
+              "required": [
+                "transition"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "restore"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "required": [
+              "data"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "patch"
+                  ]
+                },
+                {
+                  "required": [
+                    "transition"
+                  ]
+                }
+              ]
+            },
+            "dependentRequired": {
+              "expectedRevision": [
+                "beforeHash"
+              ],
+              "beforeHash": [
+                "expectedRevision"
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "erased"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "data"
+                  ]
+                },
+                {
+                  "required": [
+                    "patch"
+                  ]
+                },
+                {
+                  "required": [
+                    "beforeHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "expectedRevision"
+                  ]
+                },
+                {
+                  "required": [
+                    "sourceTrashId"
+                  ]
+                },
+                {
+                  "required": [
+                    "transition"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "action": {
+                "const": "repair"
+              }
+            },
+            "required": [
+              "action"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entity": {
+                "enum": [
+                  "node",
+                  "edge",
+                  "view",
+                  "artifact",
+                  "trash",
+                  "config"
+                ]
+              }
+            },
+            "required": [
+              "path",
+              "beforeFileHash",
+              "source",
+              "replacesTransactionId"
+            ],
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "expectedRevision"
+                  ]
+                },
+                {
+                  "required": [
+                    "beforeHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "patch"
+                  ]
+                },
+                {
+                  "required": [
+                    "transition"
+                  ]
+                },
+                {
+                  "required": [
+                    "sourceTrashId"
+                  ]
+                }
+              ]
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "source": {
+                      "const": "journal"
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "sourceTransactionId"
+                  ]
+                },
+                "else": {
+                  "not": {
+                    "required": [
+                      "sourceTransactionId"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "entity": {
+                      "const": "node"
+                    }
+                  },
+                  "required": [
+                    "entity"
+                  ],
+                  "not": {
+                    "properties": {
+                      "source": {
+                        "const": "discard"
+                      }
+                    },
+                    "required": [
+                      "source"
+                    ]
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "targetId": {
+                      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "path": {
+                      "pattern": "^model/nodes/n_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "entity": {
+                      "const": "edge"
+                    }
+                  },
+                  "required": [
+                    "entity"
+                  ],
+                  "not": {
+                    "properties": {
+                      "source": {
+                        "const": "discard"
+                      }
+                    },
+                    "required": [
+                      "source"
+                    ]
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "targetId": {
+                      "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "path": {
+                      "pattern": "^model/edges/e_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "entity": {
+                      "const": "view"
+                    }
+                  },
+                  "required": [
+                    "entity"
+                  ],
+                  "not": {
+                    "properties": {
+                      "source": {
+                        "const": "discard"
+                      }
+                    },
+                    "required": [
+                      "source"
+                    ]
+                  }
+                },
+                "then": {
+                  "properties": {
+                    "targetId": {
+                      "pattern": "^v_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "path": {
+                      "pattern": "^model/views/v_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "entity": {
+                      "const": "artifact"
+                    }
+                  },
+                  "required": [
+                    "entity"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "targetId": {
+                      "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "path": {
+                      "pattern": "^model/artifacts/a_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])"
+                    }
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "entity": {
+                      "const": "trash"
+                    }
+                  },
+                  "required": [
+                    "entity"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "targetId": {
+                      "pattern": "^t_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "path": {
+                      "pattern": "^trash/nodes/t_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])"
+                    }
+                  }
+                }
+              },
+              {
+                "$comment": "config.json has no id: its repair names the target project.",
+                "if": {
+                  "properties": {
+                    "entity": {
+                      "const": "config"
+                    }
+                  },
+                  "required": [
+                    "entity"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "targetId": {
+                      "const": "project"
+                    },
+                    "path": {
+                      "const": "config.json"
+                    },
+                    "source": {
+                      "enum": [
+                        "journal",
+                        "proposal"
+                      ]
+                    }
+                  }
+                }
+              },
+              {
+                "$comment": "A rekey gives a Node that shares its journaled key with an earlier-created Node a new key; the old key becomes a keyAlias.",
+                "if": {
+                  "properties": {
+                    "source": {
+                      "const": "rekey"
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "const": "node"
+                    }
+                  }
+                }
+              },
+              {
+                "$comment": "A merge writes the first-created Artifact of a duplicate path with the bindings and units of the other Artifacts of that file, which the same ChangeSet discards.",
+                "if": {
+                  "properties": {
+                    "source": {
+                      "const": "merge"
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "const": "artifact"
+                    }
+                  }
+                }
+              },
+              {
+                "$comment": "A discard removes one duplicate-id holder, or an Artifact whose file an earlier-created Artifact registers too: no data, no source write; it names the file by its stem.",
+                "if": {
+                  "properties": {
+                    "source": {
+                      "const": "discard"
+                    }
+                  },
+                  "required": [
+                    "source"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "entity": {
+                      "enum": [
+                        "node",
+                        "edge",
+                        "view",
+                        "artifact"
+                      ]
+                    },
+                    "targetId": {
+                      "pattern": "^[^/\\\\]+(?![\\s\\S])"
+                    },
+                    "path": {
+                      "pattern": "^model/(nodes|edges|views|artifacts)/[^/\\\\]+\\.json(?![\\s\\S])"
+                    }
+                  },
+                  "not": {
+                    "anyOf": [
+                      {
+                        "required": [
+                          "data"
+                        ]
+                      },
+                      {
+                        "required": [
+                          "sourceTransactionId"
+                        ]
+                      }
+                    ]
+                  }
+                },
+                "else": {
+                  "required": [
+                    "data"
+                  ]
+                }
+              }
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "path"
+                  ]
+                },
+                {
+                  "required": [
+                    "beforeFileHash"
+                  ]
+                },
+                {
+                  "required": [
+                    "source"
+                  ]
+                },
+                {
+                  "required": [
+                    "sourceTransactionId"
+                  ]
+                },
+                {
+                  "required": [
+                    "replacesTransactionId"
+                  ]
+                }
+              ]
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "authoredFor"
+            ]
+          },
+          "then": {
+            "properties": {
+              "entity": {
+                "const": "artifact"
+              },
+              "action": {
+                "enum": [
+                  "create",
+                  "update"
+                ]
+              }
+            }
+          }
+        }
+      ]
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "operations": {
+            "contains": {
+              "properties": {
+                "action": {
+                  "const": "restore"
+                }
+              },
+              "required": [
+                "action"
+              ],
+              "not": {
+                "required": [
+                  "sourceTrashId"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reverts"
+        ]
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "operations": {
+            "contains": {
+              "properties": {
+                "action": {
+                  "const": "erased"
+                }
+              },
+              "required": [
+                "action"
+              ]
+            }
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "erasedNodeIds"
+        ]
+      }
+    }
+  ]
+}

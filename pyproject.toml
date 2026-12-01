@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=77.0.3"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "inspan"
+version = "0.0.1"
+description = "The 7-Layer AI Development Framework: JSON design models and safe changes"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = ["jsonschema>=4.18,<5", "rfc3339-validator>=0.1.4"]
+
+[project.urls]
+Repository = "https://github.com/JiHong88/inspan"
+Issues = "https://github.com/JiHong88/inspan/issues"
+
+[project.scripts]
+inspan = "inspan.cli.main:main"
+
+# One importable package (src/inspan) with its subpackages. The contract folders stay at the repository
+# root for reading on GitHub; they have no __init__.py and are shipped as package data
+# inside inspan/ (see core_resources.resource_directory).
+[tool.setuptools]
+packages = ["inspan", "inspan.core", "inspan.code", "inspan.intake", "inspan.ai", "inspan.report", "inspan.cli", "inspan.gui", "inspan.gui.static", "inspan.schemas", "inspan.agents", "inspan.docs", "inspan.adapters"]
+package-dir = { inspan = "src/inspan", "inspan.gui.static" = "src/inspan/gui/static", "inspan.schemas" = "schemas", "inspan.agents" = "agents", "inspan.docs" = "docs", "inspan.adapters" = "adapters" }
+
+[tool.setuptools.package-data]
+"inspan.schemas" = ["v0.0.1/*.json"]
+"inspan.agents" = ["*.md"]
+"inspan.docs" = ["*.md"]
+"inspan.adapters" = ["*.md"]
+"inspan.gui" = ["palette.json"]
+"inspan.gui.static" = ["*.html", "*.css", "*.mjs", "*.svg"]

@@ -1,0 +1,50 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_loopshop_model",
+  "status": "ready",
+  "summary": "Eval fixture: two product requirements.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_prd_shipping",
+      "action": "create_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "tempId": "tmp:shipping",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "Free shipping threshold",
+        "summary": "Orders of 50,000 KRW or more ship free.",
+        "content": {
+          "description": "Orders whose item total is 50,000 KRW or more ship free. Below that, a flat shipping fee of 3,000 KRW applies.",
+          "acceptanceCriteria": [
+            "An item total of 50,000 KRW shows a shipping fee of 0 KRW.",
+            "An item total of 49,900 KRW shows a shipping fee of 3,000 KRW."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_prd_delivery",
+      "action": "create_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "tempId": "tmp:delivery",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "Delivery window",
+        "summary": "Orders placed by 14:00 ship the same day.",
+        "content": {
+          "description": "Orders placed by 14:00 on a business day ship the same day; later orders ship the next business day.",
+          "acceptanceCriteria": [
+            "An order placed at 13:59 on a business day ships that day.",
+            "An order placed at 14:01 ships the next business day."
+          ]
+        }
+      }
+    }
+  ]
+}

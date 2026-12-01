@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inspan test-run evidence",
+  "$comment": "A session-reported test run bound to current file observations of registered test code. Core never runs the command. Patterns end with (?![\\s\\S]) instead of $.",
+  "$defs": {
+    "run": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeIds",
+        "artifactIds",
+        "command",
+        "startedAt",
+        "finishedAt",
+        "exitCode"
+      ],
+      "properties": {
+        "changeSetId": {
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "nodeIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "artifactIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "command": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "argv",
+            "cwd"
+          ],
+          "properties": {
+            "argv": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "cwd": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "passed",
+            "failed",
+            "skipped"
+          ],
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "$comment": "Names of the tests that failed, as the session reports them (session_reported); Core parses nothing from test output.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        }
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "nodeIds",
+        "artifactIds",
+        "command",
+        "startedAt",
+        "finishedAt",
+        "exitCode",
+        "observations",
+        "attestation"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "test_run_request"
+        },
+        "changeSetId": {
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "nodeIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "artifactIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "command": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "argv",
+            "cwd"
+          ],
+          "properties": {
+            "argv": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "maxLength": 4000
+              }
+            },
+            "cwd": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1000
+            }
+          }
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "finishedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "exitCode": {
+          "type": "integer"
+        },
+        "summary": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "passed",
+            "failed",
+            "skipped"
+          ],
+          "properties": {
+            "passed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failed": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "skipped": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "failures": {
+              "$comment": "Names of the tests that failed, as the session reports them (session_reported); Core parses nothing from test output.",
+              "type": "array",
+              "minItems": 1,
+              "maxItems": 200,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500
+              }
+            }
+          }
+        },
+        "note": {
+          "type": "string",
+          "maxLength": 4000
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "observationId"
+            ],
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "observationId": {
+                "type": "string",
+                "pattern": "^ao_[a-f0-9]{32}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        "attestation": {
+          "const": "session_reported"
+        },
+        "coverage": {
+          "$ref": "#/$defs/coverage"
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "recordedAt",
+        "request",
+        "requestHash",
+        "outcome"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^tr_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "requestHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "outcome": {
+          "enum": [
+            "passed",
+            "failed",
+            "no_tests"
+          ]
+        }
+      }
+    },
+    "coverage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changeSetIds",
+        "nodeIds",
+        "artifactIds",
+        "observations",
+        "designHash"
+      ],
+      "properties": {
+        "changeSetIds": {
+          "type": "array",
+          "minItems": 2,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "nodeIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "artifactIds": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "observations": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "observationId"
+            ],
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "observationId": {
+                "type": "string",
+                "pattern": "^ao_[a-f0-9]{32}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        "designHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        }
+      }
+    }
+  }
+}

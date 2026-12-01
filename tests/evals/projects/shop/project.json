@@ -1,0 +1,6 @@
+{
+  "name": "shop",
+  "description": "A small online shop: order lifecycle, free shipping threshold, checkout flow and quote API. Greenfield preset (L0 strict, L1-L2 balanced, L3-L6 autonomous). FND-001, DOM-001 and PRD-001 are approved; UX-001 and ARC-001 are drafts.",
+  "init": {"preset": "greenfield"},
+  "proposals": ["01-model.proposal.json", "02-review.proposal.json", "03-approve.proposal.json"]
+}

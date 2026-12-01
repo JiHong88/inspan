@@ -1,0 +1,17 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "n_prd_003",
+  "key": "PRD-003",
+  "layer": "L2",
+  "type": "product_requirement",
+  "title": "사건 관리 기능",
+  "revision": 1,
+  "lifecycle": "approved",
+  "content": {
+    "description": "사용자는 사건 상태와 변경 내역을 확인할 수 있다.",
+    "acceptanceCriteria": [
+      "허용된 상태만 표시한다.",
+      "권한 없는 상태 변경은 거절한다."
+    ]
+  }
+}

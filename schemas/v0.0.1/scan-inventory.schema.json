@@ -1,0 +1,103 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan scan inventory (working document of the existing-project Scanner)",
+  "$ref": "#/$defs/inventory",
+  "$defs": {
+    "hash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+    "relativePath": {"type": "string", "minLength": 1, "maxLength": 1024, "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$)).+(?![\\s\\S])"},
+    "fileId": {"type": "string", "pattern": "^f_[a-f0-9]{16}(?:\\.[0-9]+)?(?![\\s\\S])"},
+    "factId": {"type": "string", "pattern": "^sf_[a-f0-9]{16}(?:\\.[0-9]+)?(?![\\s\\S])"},
+    "role": {"enum": ["source", "test", "config", "doc", "asset", "generated", "ignored"]},
+    "line": {"anyOf": [{"type": "integer", "minimum": 1}, {"type": "null"}]},
+    "text": {"type": "string", "minLength": 1, "maxLength": 1000},
+    "rule": {
+      "type": "object", "additionalProperties": false, "required": ["pattern", "role"],
+      "properties": {"pattern": {"type": "string", "minLength": 1, "maxLength": 1024}, "role": {"$ref": "#/$defs/role"},
+                     "matched": {"type": "integer", "minimum": 0}}
+    },
+    "file": {
+      "type": "object", "additionalProperties": false,
+      "required": ["id", "path", "size", "sha256", "role", "roleBy", "configKind", "language", "scan"],
+      "properties": {
+        "id": {"$ref": "#/$defs/fileId"},
+        "path": {"$ref": "#/$defs/relativePath"},
+        "size": {"type": "integer", "minimum": 0, "maximum": 20971520},
+        "sha256": {"$ref": "#/$defs/hash"},
+        "role": {"$ref": "#/$defs/role"},
+        "roleBy": {"enum": ["convention", "git", "rule"]},
+        "configKind": {"anyOf": [{"enum": ["package_manager", "build", "test", "lint", "types", "ci", "container", "editor", "infra", "app"]}, {"type": "null"}]},
+        "language": {"anyOf": [{"type": "string", "minLength": 1, "maxLength": 40}, {"type": "null"}]},
+        "scan": {"anyOf": [{"enum": ["scanned", "not_scanned", "unsupported_language", "too_large", "binary", "unreadable_manifest"]}, {"type": "null"}]}
+      }
+    },
+    "skipped": {
+      "type": "object", "additionalProperties": false, "required": ["path", "reason"],
+      "properties": {
+        "path": {"$ref": "#/$defs/relativePath"},
+        "reason": {"enum": ["hidden", "symlink", "not_regular", "unreadable", "too_large", "unportable_path", "third_party"]}
+      }
+    },
+    "factBase": {
+      "type": "object", "required": ["id", "kind", "path", "line"],
+      "properties": {
+        "id": {"$ref": "#/$defs/factId"},
+        "kind": {"enum": ["manifest", "unit", "import", "heading", "config"]},
+        "path": {"$ref": "#/$defs/relativePath"},
+        "line": {"$ref": "#/$defs/line"}
+      }
+    },
+    "fact": {
+      "allOf": [{"$ref": "#/$defs/factBase"}],
+      "oneOf": [
+        {"properties": {"kind": {"const": "manifest"}, "manifest": {"enum": ["package.json", "pyproject.toml", "requirements", "gradle"]},
+                        "field": {"enum": ["name", "version", "runtime", "dependency", "devDependency", "script", "plugin"]},
+                        "value": {"$ref": "#/$defs/text"}},
+         "required": ["manifest", "field", "value"]},
+        {"properties": {"kind": {"const": "unit"}, "unitKind": {"enum": ["symbol", "test"]}, "name": {"$ref": "#/$defs/text"},
+                        "form": {"type": "string", "minLength": 1, "maxLength": 40}},
+         "required": ["unitKind", "name", "form"]},
+        {"properties": {"kind": {"const": "import"}, "spec": {"type": "string", "minLength": 1, "maxLength": 500},
+                        "target": {"anyOf": [{"$ref": "#/$defs/relativePath"}, {"type": "null"}]}},
+         "required": ["spec", "target"]},
+        {"properties": {"kind": {"const": "heading"}, "level": {"type": "integer", "minimum": 1, "maximum": 6},
+                        "title": {"$ref": "#/$defs/text"}},
+         "required": ["level", "title"]},
+        {"properties": {"kind": {"const": "config"},
+                        "configKind": {"anyOf": [{"enum": ["package_manager", "build", "test", "lint", "types", "ci", "container", "editor", "infra", "app"]}, {"type": "null"}]}},
+         "required": ["configKind"]}
+      ]
+    },
+    "inventory": {
+      "type": "object", "additionalProperties": false,
+      "required": ["schemaVersion", "kind", "root", "git", "rules", "files", "skipped", "facts", "counts"],
+      "properties": {
+        "schemaVersion": {"const": "0.0.1"},
+        "kind": {"const": "scan_inventory"},
+        "root": {"type": "string", "minLength": 1},
+        "git": {
+          "type": "object", "additionalProperties": false, "required": ["used", "reason"],
+          "properties": {"used": {"type": "boolean"}, "reason": {"anyOf": [{"type": "string", "minLength": 1}, {"type": "null"}]}}
+        },
+        "rules": {"type": "array", "items": {"$ref": "#/$defs/rule"}},
+        "files": {"type": "array", "maxItems": 20000, "items": {"$ref": "#/$defs/file"}},
+        "skipped": {"type": "array", "items": {"$ref": "#/$defs/skipped"}},
+        "facts": {"type": "array", "items": {"$ref": "#/$defs/fact"}},
+        "warnings": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 2000}},
+        "counts": {
+          "type": "object", "additionalProperties": false,
+          "required": ["files", "skipped", "roles", "languages", "scanned", "notScanned", "facts"],
+          "properties": {
+            "files": {"type": "integer", "minimum": 0},
+            "skipped": {"type": "integer", "minimum": 0},
+            "roles": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+            "languages": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}},
+            "scanned": {"type": "integer", "minimum": 0},
+            "notScanned": {"type": "integer", "minimum": 0},
+            "facts": {"type": "object", "additionalProperties": {"type": "integer", "minimum": 0}}
+          }
+        }
+      }
+    }
+  }
+}

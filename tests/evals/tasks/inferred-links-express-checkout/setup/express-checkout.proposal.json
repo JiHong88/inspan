@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_express",
+  "status": "ready",
+  "summary": "Eval setup: the express checkout feature.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_express",
+      "action": "create_node",
+      "reason": "Eval setup.",
+      "basis": "user_explicit",
+      "tempId": "tmp:express",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Express checkout",
+        "content": {
+          "description": "A returning customer pays in one tap with the saved address and card. Before the tap the screen shows the item total, the shipping fee and the grand total from the quote.",
+          "acceptanceCriteria": [
+            "A returning customer with a saved card sees an express pay button in the cart.",
+            "The express screen shows the shipping fee before the tap."
+          ]
+        }
+      }
+    }
+  ]
+}

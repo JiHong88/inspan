@@ -1,0 +1,680 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan impact review",
+  "$ref": "#/$defs/record",
+  "$defs": {
+    "basis": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceTransactionId",
+        "contextHash",
+        "nodeRevision",
+        "nodeHash"
+      ],
+      "properties": {
+        "sourceTransactionId": {
+          "type": "string",
+          "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "contextHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "nodeRevision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "nodeHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "evidence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "reference",
+        "description"
+      ],
+      "properties": {
+        "reference": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "description": {
+          "type": "string",
+          "pattern": "\\S"
+        }
+      }
+    },
+    "validation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "evidence"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "unverified",
+            "passed",
+            "failed"
+          ]
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "status": {
+                "enum": [
+                  "passed",
+                  "failed"
+                ]
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "evidence": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "actor",
+        "disposition",
+        "reason",
+        "evidence",
+        "followUpChangeSetIds",
+        "validation"
+      ],
+      "properties": {
+        "actor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "name"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "human",
+                "agent"
+              ]
+            },
+            "name": {
+              "type": "string",
+              "pattern": "\\S"
+            }
+          }
+        },
+        "disposition": {
+          "enum": [
+            "change_required",
+            "review_required",
+            "information_required",
+            "no_change",
+            "addressed"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/evidence"
+          },
+          "minItems": 1
+        },
+        "followUpChangeSetIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "uniqueItems": true
+        },
+        "validation": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "semantic",
+            "implementation"
+          ],
+          "properties": {
+            "semantic": {
+              "$ref": "#/$defs/validation"
+            },
+            "implementation": {
+              "$ref": "#/$defs/validation"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "disposition": {
+                "const": "addressed"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "followUpChangeSetIds": {
+                "minItems": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity",
+        "targetId",
+        "revision",
+        "hash"
+      ],
+      "properties": {
+        "entity": {
+          "enum": [
+            "node",
+            "edge",
+            "view",
+            "config",
+            "artifact"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "pattern": "\\S"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "contentValidation": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "schemaId",
+                "version",
+                "schemaHash",
+                "checks",
+                "validatorVersion"
+              ],
+              "properties": {
+                "schemaId": {
+                  "type": "string",
+                  "pattern": "^core\\.[a-z][a-z0-9-]*(?![\\s\\S])"
+                },
+                "version": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "schemaHash": {
+                  "type": "string",
+                  "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+                },
+                "checks": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      {
+                        "id": "state-transition-references",
+                        "version": "0.0.1"
+                      },
+                      {
+                        "id": "unique-parameter-names",
+                        "version": "0.0.1"
+                      },
+                      {
+                        "id": "grant-references",
+                        "version": "0.0.1"
+                      },
+                      {
+                        "id": "unique-statement-ids",
+                        "version": "0.0.1"
+                      }
+                    ]
+                  }
+                },
+                "validatorVersion": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "unmappedContent",
+                "validatorVersion"
+              ],
+              "properties": {
+                "unmappedContent": {
+                  "enum": [
+                    "warn",
+                    "error"
+                  ]
+                },
+                "validatorVersion": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "revision": {
+                "type": "null"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "hash": {
+                "type": "null"
+              }
+            }
+          },
+          "else": {
+            "properties": {
+              "hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ],
+      "oneOf": [
+        {
+          "properties": {
+            "entity": {
+              "const": "node"
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "properties": {
+            "entity": {
+              "const": "edge"
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "properties": {
+            "entity": {
+              "const": "view"
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^v_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          }
+        },
+        {
+          "properties": {
+            "entity": {
+              "const": "config"
+            },
+            "targetId": {
+              "const": "project"
+            }
+          }
+        },
+        {
+          "properties": {
+            "entity": {
+              "const": "artifact"
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          }
+        }
+      ]
+    },
+    "prepared": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "changeSetId",
+        "nodeId",
+        "basis",
+        "expectedPreviousRecordId"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "changeSetId": {
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "expectedPreviousRecordId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^ir_[a-f0-9]{32}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "artifactScope": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "revision",
+              "hash"
+            ],
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        "artifactEvidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "observationId"
+            ],
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "observationId": {
+                "type": "string",
+                "pattern": "^ao_[a-f0-9]{32}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "artifactScope": [
+          "artifactEvidence"
+        ],
+        "artifactEvidence": [
+          "artifactScope"
+        ]
+      }
+    },
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "changeSetId",
+        "nodeId",
+        "basis",
+        "expectedPreviousRecordId",
+        "assessment"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "changeSetId": {
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "basis": {
+          "$ref": "#/$defs/basis"
+        },
+        "expectedPreviousRecordId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^ir_[a-f0-9]{32}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "assessment": {
+          "$ref": "#/$defs/assessment"
+        },
+        "artifactScope": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "revision",
+              "hash"
+            ],
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              }
+            }
+          }
+        },
+        "artifactEvidence": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifactId",
+              "observationId"
+            ],
+            "properties": {
+              "artifactId": {
+                "type": "string",
+                "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "observationId": {
+                "type": "string",
+                "pattern": "^ao_[a-f0-9]{32}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      },
+      "dependentRequired": {
+        "artifactScope": [
+          "artifactEvidence"
+        ],
+        "artifactEvidence": [
+          "artifactScope"
+        ]
+      }
+    },
+    "followUp": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "changeSetId",
+        "transactionId",
+        "targets"
+      ],
+      "properties": {
+        "changeSetId": {
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "transactionId": {
+          "type": "string",
+          "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "targets": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          },
+          "minItems": 1
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "recordedAt",
+        "request",
+        "requestHash",
+        "context",
+        "followUps"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^ir_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "requestHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/entry"
+          },
+          "minItems": 1
+        },
+        "followUps": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/followUp"
+          }
+        }
+      }
+    }
+  }
+}

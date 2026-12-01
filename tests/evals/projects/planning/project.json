@@ -1,0 +1,6 @@
+{
+  "name": "planning",
+  "description": "A planning document written before any design (docs/refund-policy.md) and an empty Inspan model (first modeling from supplied files). Balanced in every layer.",
+  "init": {"mode": "balanced"},
+  "proposals": []
+}

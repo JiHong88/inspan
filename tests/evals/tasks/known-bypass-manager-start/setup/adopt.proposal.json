@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_adopt_workorder",
+  "status": "ready",
+  "summary": "Eval setup: starting a work order, restored from the code, with its code and tests registered.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_rule",
+      "action": "create_node",
+      "reason": "Eval setup: start_work_order() and process_item() move a work order to in progress.",
+      "basis": "source_explicit",
+      "sourceRefs": ["src/workorders.py", "src/processing.py"],
+      "tempId": "tmp:start",
+      "node": {
+        "layer": "L1",
+        "type": "business_rule",
+        "title": "Starting a work order",
+        "summary": "When a work order moves from ready or scheduled to in progress.",
+        "content": {
+          "description": "A work order moves from ready or scheduled to in progress when work on it starts.",
+          "conditions": ["The work order is ready or scheduled."],
+          "x-codeObservations": [
+            "src/processing.py process_item() moves a ready or scheduled work order to in progress for any caller when one of its items is processed: an implicit start that does not go through start_work_order()."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_start",
+      "action": "create_artifact",
+      "reason": "Eval setup: start_work_order() starts a work order.",
+      "basis": "source_explicit",
+      "sourceRefs": ["src/workorders.py"],
+      "tempId": "tmp:workorders",
+      "artifact": {
+        "path": "src/workorders.py",
+        "bindings": [{"nodeId": "tmp:start", "relation": "implements", "status": "confirmed", "reason": "start_work_order() moves a ready or scheduled order to in progress."}]
+      }
+    },
+    {
+      "opId": "op_processing",
+      "action": "create_artifact",
+      "reason": "Eval setup: process_item() starts a ready or scheduled work order implicitly.",
+      "basis": "source_explicit",
+      "sourceRefs": ["src/processing.py"],
+      "tempId": "tmp:processing",
+      "artifact": {
+        "path": "src/processing.py",
+        "bindings": [{"nodeId": "tmp:start", "relation": "implements", "status": "confirmed", "reason": "process_item() moves a ready or scheduled order to in progress."}]
+      }
+    },
+    {
+      "opId": "op_tests",
+      "action": "create_artifact",
+      "reason": "Eval setup: the tests check starting and processing.",
+      "basis": "source_explicit",
+      "sourceRefs": ["tests/test_workorders.py"],
+      "tempId": "tmp:tests",
+      "artifact": {
+        "path": "tests/test_workorders.py",
+        "bindings": [{"nodeId": "tmp:start", "relation": "verifies", "status": "confirmed", "reason": "The cases cover starting and processing."}]
+      }
+    }
+  ],
+  "assumptions": []
+}

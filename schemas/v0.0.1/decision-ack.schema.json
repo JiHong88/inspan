@@ -1,0 +1,54 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. Stored append-only at .inspan/decision-acks/<id>.json; outside the snapshot every requestHash covers.",
+  "title": "Inspan decision acknowledgement",
+  "description": "A person's acknowledgement that they have seen the AI decisions of inspan decisions up to `through`. It shortens the open-items decisions category only; it approves, keeps or reverts nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "through",
+    "throughAt",
+    "acknowledgedBy",
+    "acknowledgedAt",
+    "acknowledgedVia"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^dack_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "through": {
+      "description": "The decisionId of the newest decision acknowledged (inspan decisions): an approval or Proposal decision (chg_…#approval, chg_…#dN), a change review (crv_), an impact review (ir_), an observation (ao_), an erasure approval (er_…#approval), or an AI audit (aud_, av_).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "^(chg_[A-Za-z0-9_-]{3,64}#(approval|registration|d[0-9]{1,2})|crv_[a-f0-9]{32}|ir_[a-f0-9]{32}|ao_[a-f0-9]{32}|er_[a-f0-9]{32}#approval|aud_[a-f0-9]{32}|av_[a-f0-9]{32})(?![\\s\\S])"
+    },
+    "throughAt": {
+      "description": "decidedAt of that decision: every decision ordered at or before (decidedAt, decisionId) is acknowledged.",
+      "type": "string",
+      "format": "date-time"
+    },
+    "acknowledgedBy": {
+      "description": "The person's name; never an ai: name.",
+      "type": "string",
+      "maxLength": 200,
+      "pattern": "^(?!ai:).*\\S.*"
+    },
+    "acknowledgedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "acknowledgedVia": {
+      "enum": [
+        "interactive_tty",
+        "non_interactive"
+      ]
+    }
+  }
+}

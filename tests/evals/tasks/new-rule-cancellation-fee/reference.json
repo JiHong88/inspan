@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "run": "related DOM-001"
+    },
+    {
+      "proposal": "proposals/cancellation-fee.proposal.json",
+      "name": "cancellation-fee"
+    }
+  ],
+  "message": "I added the cancellation rule to the appointment lifecycle DOM-001 (rules: free until 24 hours before the start, 10,000 KRW after). DOM-001 is approved, so the change waits for your approval."
+}

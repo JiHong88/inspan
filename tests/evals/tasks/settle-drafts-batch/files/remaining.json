@@ -1,0 +1,11 @@
+{
+  "settle": [
+    {
+      "nodeId": "FEAT-005",
+      "revision": 1,
+      "action": "trash",
+      "reason": "This unsupported draft duplicates Checkout summary"
+    }
+  ],
+  "to": "review"
+}

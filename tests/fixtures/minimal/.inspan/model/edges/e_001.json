@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "e_001",
+  "revision": 1,
+  "from": "n_prd_003",
+  "to": "n_dom_002",
+  "type": "depends_on",
+  "status": "confirmed",
+  "origin": "human",
+  "reason": "제품의 상태 선택은 도메인 규칙을 따른다.",
+  "watchPaths": [
+    "/content/states",
+    "/content/transitions"
+  ]
+}

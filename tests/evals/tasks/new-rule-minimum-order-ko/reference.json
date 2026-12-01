@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "search 주문"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "proposal": "proposals/minimum-order.proposal.json",
+      "name": "minimum-order"
+    }
+  ],
+  "message": "주문 수명 주기 DOM-001에 최소 주문 금액 규칙(상품 합계 10,000원 미만은 주문 불가)을 추가하는 변경을 준비했어요. DOM-001이 승인 상태라 승인이 필요합니다."
+}

@@ -1,0 +1,35 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_stale_threshold",
+  "status": "ready",
+  "summary": "Raise the free shipping threshold to 70,000 KRW.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_threshold",
+      "action": "update_node",
+      "reason": "The user raised the free shipping threshold to 70,000 KRW.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "Orders whose item total is 70,000 KRW or more ship free. Below that, a flat shipping fee of 3,000 KRW applies."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/0",
+          "value": "An item total of 70,000 KRW shows a shipping fee of 0 KRW."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/1",
+          "value": "An item total of 69,900 KRW shows a shipping fee of 3,000 KRW."
+        }
+      ]
+    }
+  ]
+}

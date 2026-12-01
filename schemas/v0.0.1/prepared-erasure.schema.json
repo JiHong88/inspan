@@ -1,0 +1,425 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Prepared permanent Node erasure",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "erasureId",
+    "nodeId",
+    "projectRoot",
+    "baseHash",
+    "irreversible",
+    "approvalRequirement",
+    "reviews",
+    "files",
+    "requestHash"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "kind": {
+      "const": "prepared_erasure"
+    },
+    "erasureId": {
+      "type": "string",
+      "pattern": "^er_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "nodeId": {
+      "type": "string",
+      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "projectRoot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "baseHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "irreversible": {
+      "const": true
+    },
+    "approvalRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "effectiveMode",
+        "layerModes",
+        "nodeIds",
+        "riskFlags",
+        "explicitRiskFlags"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "effectiveMode": {
+          "enum": [
+            "strict",
+            "balanced",
+            "autonomous"
+          ]
+        },
+        "layerModes": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "strict",
+              "balanced",
+              "autonomous"
+            ]
+          }
+        },
+        "nodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "uniqueItems": true
+        },
+        "riskFlags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "destructive_change",
+              "external_deploy",
+              "schema_migration"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "balancedReviewReasons": {
+          "description": "Core-derived review reasons for Balanced; present when the effective mode is balanced.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "incomplete_context",
+              "risky_change",
+              "non_draft_node",
+              "impact_review",
+              "confirmed_relationship",
+              "unclassified_operation",
+              "lifecycle_transition",
+              "relationship_update",
+              "view_change",
+              "config_change",
+              "rollback",
+              "artifact_change",
+              "node_restore"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "explicitRiskFlags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "destructive_change",
+              "external_deploy",
+              "schema_migration"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "operationReview": {
+          "description": "Core-derived operation policy evidence. Omitted when no additional operation rules are configured.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detected",
+            "matched",
+            "contextComplete"
+          ],
+          "properties": {
+            "detected": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "artifact.create",
+                  "artifact.delete",
+                  "artifact.update",
+                  "config.update",
+                  "edge.confirm",
+                  "edge.create",
+                  "edge.delete",
+                  "edge.update",
+                  "node.create",
+                  "node.delete",
+                  "node.erase",
+                  "node.merge",
+                  "node.restore",
+                  "node.split",
+                  "node.transition",
+                  "node.update",
+                  "rollback",
+                  "view.create",
+                  "view.delete",
+                  "view.update"
+                ]
+              }
+            },
+            "matched": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "artifact.create",
+                  "artifact.delete",
+                  "artifact.update",
+                  "config.update",
+                  "edge.confirm",
+                  "edge.create",
+                  "edge.delete",
+                  "edge.update",
+                  "node.create",
+                  "node.delete",
+                  "node.erase",
+                  "node.merge",
+                  "node.restore",
+                  "node.split",
+                  "node.transition",
+                  "node.update",
+                  "rollback",
+                  "view.create",
+                  "view.delete",
+                  "view.update"
+                ]
+              }
+            },
+            "contextComplete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "aiDecision": {
+          "description": "Only under AI decision mode (Core counts config approval.decider as ai) and only when the request requires approval (a blocked deferral too): whether an AI decision (approvedVia ai_decision) may approve it. rules: the requiredBy rules (and blockedBy names) it would decide; notDecidable: why it may not (config_change, repair, always_explicit, external_deploy, schema_migration, important_change, incomplete_classification). Absent under the person decider.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decidable",
+            "rules",
+            "notDecidable"
+          ],
+          "properties": {
+            "decidable": {
+              "type": "boolean"
+            },
+            "rules": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "notDecidable": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "config_change",
+                  "repair",
+                  "always_explicit",
+                  "external_deploy",
+                  "schema_migration",
+                  "important_change",
+                  "incomplete_classification",
+                  "erasure",
+                  "skeleton_change",
+                  "human_terminal",
+                  "owner_human",
+                  "last_verifies"
+                ]
+              }
+            },
+            "scope": {
+              "const": "all"
+            }
+          }
+        },
+        "decider": {
+          "enum": [
+            "person",
+            "ai"
+          ]
+        }
+      }
+    },
+    "files": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "beforeHash",
+          "afterHash"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "minLength": 1
+          },
+          "beforeHash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "afterHash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        }
+      }
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "contentValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyHash",
+        "schemas"
+      ],
+      "properties": {
+        "policyHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "schemas": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schemaId",
+              "version",
+              "schemaHash",
+              "checks",
+              "validatorVersion"
+            ],
+            "properties": {
+              "schemaId": {
+                "type": "string",
+                "pattern": "^core\\.[a-z][a-z0-9-]*(?![\\s\\S])"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schemaHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              "checks": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    {
+                      "id": "state-transition-references",
+                      "version": "0.0.1"
+                    },
+                    {
+                      "id": "unique-parameter-names",
+                      "version": "0.0.1"
+                    },
+                    {
+                      "id": "grant-references",
+                      "version": "0.0.1"
+                    },
+                    {
+                      "id": "unique-statement-ids",
+                      "version": "0.0.1"
+                    }
+                  ]
+                }
+              },
+              "validatorVersion": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "reviews": {
+      "description": "Core-derived blast radius of the impact-review history.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "deletedRecords",
+        "retainedContextRecords",
+        "deletedScopes"
+      ],
+      "properties": {
+        "deletedRecords": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "retainedContextRecords": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "deletedScopes": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "changeSetId",
+              "nodeId"
+            ],
+            "properties": {
+              "changeSetId": {
+                "type": "string",
+                "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "nodeId": {
+                "type": "string",
+                "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,410 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan input evidence and interview working documents",
+  "$ref": "#/$defs/brief",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200000,
+      "pattern": "\\S"
+    },
+    "optionalText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "sourceId": {
+      "type": "string",
+      "pattern": "^src_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "sha256",
+        "size",
+        "kind",
+        "text",
+        "embeddedComplete"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/sourceId"
+        },
+        "path": {
+          "$ref": "#/$defs/text"
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20971520
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "external_reader"
+          ]
+        },
+        "text": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200000
+        },
+        "embeddedComplete": {
+          "type": "boolean"
+        }
+      }
+    },
+    "sources": {
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "$ref": "#/$defs/source"
+      }
+    },
+    "bundle": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "sources"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "input_bundle"
+        },
+        "sources": {
+          "allOf": [
+            {
+              "$ref": "#/$defs/sources"
+            },
+            {
+              "minItems": 1
+            }
+          ]
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "label",
+        "consequence"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[A-Za-z0-9_-]{1,32}(?![\\s\\S])"
+        },
+        "label": {
+          "$ref": "#/$defs/text"
+        },
+        "consequence": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "prompt",
+        "why",
+        "mode",
+        "options",
+        "blocking"
+      ],
+      "properties": {
+        "prompt": {
+          "$ref": "#/$defs/text"
+        },
+        "why": {
+          "$ref": "#/$defs/text"
+        },
+        "mode": {
+          "enum": [
+            "single",
+            "multiple",
+            "text"
+          ]
+        },
+        "options": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "blocking": {
+          "type": "boolean"
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "selectedOptionIds",
+        "selectedMeanings",
+        "text",
+        "actor",
+        "recordedAt"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "answered",
+            "deferred"
+          ]
+        },
+        "selectedOptionIds": {
+          "type": "array",
+          "maxItems": 3,
+          "uniqueItems": true,
+          "items": {
+            "type": "string"
+          }
+        },
+        "selectedMeanings": {
+          "type": "array",
+          "maxItems": 3,
+          "items": {
+            "$ref": "#/$defs/option"
+          }
+        },
+        "text": {
+          "$ref": "#/$defs/optionalText"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "via": {
+          "const": "ai_decision"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": "\\S"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "description"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "\\S"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "via"
+            ]
+          },
+          "then": {
+            "required": [
+              "reason",
+              "evidence"
+            ],
+            "properties": {
+              "status": {
+                "const": "answered"
+              },
+              "actor": {
+                "type": "string",
+                "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "askedQuestion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question",
+        "answers"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^q_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "question": {
+          "$ref": "#/$defs/question"
+        },
+        "answers": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/answer"
+          }
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sourceId",
+        "sha256",
+        "coverage",
+        "anchors",
+        "actor",
+        "limitations",
+        "recordedAt"
+      ],
+      "properties": {
+        "sourceId": {
+          "$ref": "#/$defs/sourceId"
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "coverage": {
+          "enum": [
+            "full",
+            "partial"
+          ]
+        },
+        "anchors": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 50,
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "limitations": {
+          "$ref": "#/$defs/optionalText"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "id",
+        "revision",
+        "prompt",
+        "sources",
+        "questions",
+        "readings",
+        "previousHash"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "interview_brief"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^iv_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "prompt": {
+          "$ref": "#/$defs/optionalText"
+        },
+        "sources": {
+          "$ref": "#/$defs/sources"
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/askedQuestion"
+          }
+        },
+        "readings": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "$ref": "#/$defs/reading"
+          }
+        },
+        "previousHash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}

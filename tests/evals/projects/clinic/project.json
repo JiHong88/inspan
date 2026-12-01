@@ -1,0 +1,6 @@
+{
+  "name": "clinic",
+  "description": "A clinic booking app: appointment lifecycle, online booking window, booking flow and appointment API. Balanced in every layer. FND-001, DOM-001 and PRD-001 are approved; UX-001 and ARC-001 are drafts.",
+  "init": {"mode": "balanced"},
+  "proposals": ["01-model.proposal.json", "02-review.proposal.json", "03-approve.proposal.json"]
+}

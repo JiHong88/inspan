@@ -1,0 +1,22 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_manager_only",
+  "status": "ready",
+  "summary": "Only a manager may start a work order.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_setup_manager",
+      "action": "update_node",
+      "reason": "Eval setup: the person decided that only a manager starts a work order.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {"op": "replace", "path": "/content/description", "value": "Only a manager may start a work order, that is, move it from ready or scheduled to in progress. Anyone else is refused and the work order stays as it was."},
+        {"op": "add", "path": "/content/conditions/-", "value": "The user who starts it is a manager."}
+      ]
+    }
+  ]
+}

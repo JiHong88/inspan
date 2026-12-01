@@ -1,0 +1,95 @@
+{
+  "schemaVersion": "example-1",
+  "description": "TodoList 예제의 설계 Node와 파일 연결. Core의 공식 Artifact 스키마가 아니다. 설계 내용은 복제하지 않는다.",
+  "bindings": [
+    {
+      "role": "foundation",
+      "nodeId": "n_2af297142c2a5d8ca69a771cbe7377bb",
+      "files": [
+        "README.md"
+      ],
+      "tests": []
+    },
+    {
+      "role": "state_rules",
+      "nodeId": "n_1b37e9281997558eba7bd6c20ff49f0c",
+      "files": [
+        "dist/todo.mjs"
+      ],
+      "tests": [
+        "tests/todo.test.mjs",
+        "tests/test_design_contract.py"
+      ]
+    },
+    {
+      "role": "product",
+      "nodeId": "n_1c088b5767da5500b73f66c56e396734",
+      "files": [
+        "dist/app.mjs",
+        "dist/index.html"
+      ],
+      "tests": [
+        "tests/todo.test.mjs"
+      ]
+    },
+    {
+      "role": "experience",
+      "nodeId": "n_4f9314248781518faccba6da37d6975b",
+      "files": [
+        "dist/index.html",
+        "dist/styles.css",
+        "dist/app.mjs"
+      ],
+      "tests": [
+        "tests/test_design_contract.py"
+      ]
+    },
+    {
+      "role": "storage",
+      "nodeId": "n_0ca9313dfd3558288220d9d6e6ccf465",
+      "files": [
+        "dist/todo.mjs"
+      ],
+      "tests": [
+        "tests/todo.test.mjs",
+        "tests/test_design_contract.py"
+      ]
+    },
+    {
+      "role": "engineering",
+      "nodeId": "n_f765ae6f0bcd5f2eb2962b8a6b6ce796",
+      "files": [
+        "serve.py",
+        "README.md"
+      ],
+      "tests": [
+        "tests/todo.test.mjs",
+        "tests/test_design_contract.py"
+      ]
+    },
+    {
+      "role": "create_task",
+      "nodeId": "n_91fb7d1056b35b10bb654c697ad964a1",
+      "files": [
+        "dist/todo.mjs",
+        "dist/app.mjs"
+      ],
+      "tests": [
+        "tests/todo.test.mjs",
+        "tests/test_design_contract.py"
+      ]
+    },
+    {
+      "role": "change_status",
+      "nodeId": "n_672d79b7327c50b299fde9d5fb28ab39",
+      "files": [
+        "dist/todo.mjs",
+        "dist/app.mjs"
+      ],
+      "tests": [
+        "tests/todo.test.mjs",
+        "tests/test_design_contract.py"
+      ]
+    }
+  ]
+}

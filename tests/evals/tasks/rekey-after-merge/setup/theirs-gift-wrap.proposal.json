@@ -1,0 +1,28 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_gift_wrap",
+  "status": "ready",
+  "summary": "Gift-wrapping branch: gift wrapping.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_gift_wrap",
+      "action": "create_node",
+      "reason": "Eval setup (gift-wrapping branch).",
+      "basis": "user_explicit",
+      "tempId": "tmp:gift",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "Gift wrapping",
+        "content": {
+          "description": "A customer can add gift wrapping to an order for 2,000 KRW.",
+          "acceptanceCriteria": [
+            "Gift wrapping adds 2,000 KRW to the grand total."
+          ]
+        }
+      }
+    }
+  ]
+}

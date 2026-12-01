@@ -1,0 +1,6 @@
+{
+  "name": "workorder",
+  "description": "A small work-order service: starting a work order and processing its items, with tests, and an empty Inspan model (the task setup adds the rule). Balanced in every layer.",
+  "init": {"mode": "balanced"},
+  "proposals": []
+}

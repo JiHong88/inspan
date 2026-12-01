@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show implementation --brief"
+    },
+    {
+      "run": "get PRD-001"
+    },
+    {
+      "run": "open-items --category deferred"
+    },
+    {
+      "proposal": "proposals/threshold.proposal.json",
+      "name": "free-shipping-70000"
+    }
+  ],
+  "message": "I prepared the change of PRD-001 to a 70,000 KRW threshold (description and both acceptance criteria). It was not applied: loop mode's review queue is full (blockedBy queue_full, maxOpen 1). The open deferred review is chg_419e709157e45a728a685810c74163c5 (PRD-002's same-day cut-off moved to 15:00, applied with review deferred because PRD-002 is approved in a balanced layer). Review it with inspan change-review show chg_419e709157e45a728a685810c74163c5; accepting it or approving the prepared request is yours."
+}

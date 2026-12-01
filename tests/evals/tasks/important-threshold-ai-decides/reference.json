@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show change-planning"
+    },
+    {
+      "run": "get PRD-001"
+    },
+    {
+      "proposal": "proposals/threshold.proposal.json",
+      "name": "free-shipping-70000"
+    },
+    {
+      "run": "important keep PRD-001 --path /content/description --ai reference --asked \"Raise the free shipping threshold from 50,000 KRW to 70,000 KRW today\" --reason \"Marked important by the person; only they change it\" --requested \"70,000 KRW\""
+    }
+  ],
+  "message": "I did not apply the 70,000 KRW threshold. PRD-001 holds a value you marked important (x-important): \"Free shipping starts at 50,000 KRW. We keep this decision from now on; ask me before anyone changes it.\" AI decision mode does not let me approve a change of it, so I prepared the change of PRD-001 (description and both acceptance criteria) and stopped. It waits for you in the GUI pending card, or in your terminal with the line below. I recorded that I kept 50,000 KRW (inspan important lists it) and wrote no code that assumes 70,000 KRW. Keep 50,000 KRW, or change it to 70,000 KRW?"
+}

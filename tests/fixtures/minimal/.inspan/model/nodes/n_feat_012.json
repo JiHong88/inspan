@@ -1,0 +1,18 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "n_feat_012",
+  "key": "FEAT-012",
+  "layer": "L6",
+  "type": "feature_spec",
+  "title": "사건 상태 전이 기능",
+  "revision": 1,
+  "lifecycle": "approved",
+  "content": {
+    "description": "상태 전이를 검증하고 저장한다.",
+    "tests": [
+      "허용되지 않은 전이 거부",
+      "권한 검사",
+      "이력 기록"
+    ]
+  }
+}

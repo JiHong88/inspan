@@ -1,0 +1,3710 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan Modeling Change Proposal",
+  "description": "AI-generated non-executable proposal. Core validates, resolves IDs and translates it into an executable ChangeSet. An ordinary Proposal changes the model; a repair Proposal rewrites, discards, rekeys or restores broken records (replace_node, replace_edge, replace_view, replace_config, discard_node, discard_edge, discard_view, rekey_node, restore_journal_artifact, restore_journal_trash) and holds nothing else.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "proposalId",
+    "status",
+    "summary",
+    "operations",
+    "questions"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "kind": {
+      "const": "modeling_proposal"
+    },
+    "proposalId": {
+      "type": "string",
+      "pattern": "^prop_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "status": {
+      "enum": [
+        "ready",
+        "needs_clarification"
+      ]
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000
+    },
+    "sourceRefs": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "externalRefs": {
+      "description": "Tickets or links outside Inspan this Proposal answers (JIRA-123, gh:org/repo#12): 1..20 unique strings without whitespace, at most 200 characters each. Compile copies them to the ChangeSet's externalRefs; inspan log --ref filters by them. Not read by any rule.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\S{1,200}(?![\\s\\S])"
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "operations": {
+      "type": "array",
+      "$comment": "Ordinary operations or repair operations, never both (see allOf).",
+      "items": {
+        "oneOf": [
+          {
+            "$ref": "#/$defs/createNode"
+          },
+          {
+            "$ref": "#/$defs/updateNode"
+          },
+          {
+            "$ref": "#/$defs/linkNodes"
+          },
+          {
+            "$ref": "#/$defs/unlinkNodes"
+          },
+          {
+            "$ref": "#/$defs/transitionNode"
+          },
+          {
+            "$ref": "#/$defs/updateEdge"
+          },
+          {
+            "$ref": "#/$defs/createView"
+          },
+          {
+            "$ref": "#/$defs/updateView"
+          },
+          {
+            "$ref": "#/$defs/deleteView"
+          },
+          {
+            "$ref": "#/$defs/updateConfig"
+          },
+          {
+            "$ref": "#/$defs/createArtifact"
+          },
+          {
+            "$ref": "#/$defs/updateArtifact"
+          },
+          {
+            "$ref": "#/$defs/deleteArtifact"
+          },
+          {
+            "$ref": "#/$defs/deleteNode"
+          },
+          {
+            "$ref": "#/$defs/restoreNode"
+          },
+          {
+            "$ref": "#/$defs/replaceNode"
+          },
+          {
+            "$ref": "#/$defs/replaceEdge"
+          },
+          {
+            "$ref": "#/$defs/replaceView"
+          },
+          {
+            "$ref": "#/$defs/discardNode"
+          },
+          {
+            "$ref": "#/$defs/discardEdge"
+          },
+          {
+            "$ref": "#/$defs/discardView"
+          },
+          {
+            "$ref": "#/$defs/rekeyNode"
+          },
+          {
+            "$ref": "#/$defs/restoreJournalArtifact"
+          },
+          {
+            "$ref": "#/$defs/restoreJournalTrash"
+          },
+          {
+            "$ref": "#/$defs/replaceConfig"
+          }
+        ]
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "blocking"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "blocking": {
+            "type": "boolean"
+          },
+          "relatedOpIds": {
+            "type": "array",
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+            }
+          }
+        }
+      }
+    },
+    "structuralSuggestions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "nodeIds",
+          "reason",
+          "requiresReview"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "split",
+              "merge"
+            ]
+          },
+          "nodeIds": {
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            }
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000
+          },
+          "requiresReview": {
+            "const": true
+          },
+          "suggestedStructure": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "impactHints": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+      }
+    },
+    "restructuring": {
+      "title": "Declared Node responsibility and reference reassignment",
+      "$defs": {
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nodeId",
+            "revision",
+            "hash"
+          ],
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "beforeReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entity",
+            "targetId",
+            "path",
+            "nodeId",
+            "revision",
+            "hash"
+          ],
+          "properties": {
+            "entity": {
+              "enum": [
+                "edge",
+                "view",
+                "artifact"
+              ]
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "nodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "revision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "hash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "artifactPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "implements",
+                    "verifies",
+                    "follows",
+                    "deviates",
+                    "consumes"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "suggested",
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "entity": {
+                    "const": "artifact"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "artifactPath",
+                  "binding"
+                ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "artifactPath"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "binding"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "afterReference": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "entity",
+            "targetId",
+            "path",
+            "nodeId"
+          ],
+          "properties": {
+            "entity": {
+              "enum": [
+                "edge",
+                "view",
+                "artifact"
+              ]
+            },
+            "targetId": {
+              "type": "string",
+              "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/"
+            },
+            "nodeId": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "artifactPath": {
+              "type": "string",
+              "minLength": 1
+            },
+            "binding": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "relation",
+                "status"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "implements",
+                    "verifies",
+                    "follows",
+                    "deviates",
+                    "consumes"
+                  ]
+                },
+                "status": {
+                  "enum": [
+                    "suggested",
+                    "confirmed"
+                  ]
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "entity": {
+                    "const": "artifact"
+                  }
+                }
+              },
+              "then": {
+                "required": [
+                  "artifactPath",
+                  "binding"
+                ]
+              },
+              "else": {
+                "not": {
+                  "anyOf": [
+                    {
+                      "required": [
+                        "artifactPath"
+                      ]
+                    },
+                    {
+                      "required": [
+                        "binding"
+                      ]
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        "anchor": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "nodeId",
+            "path"
+          ],
+          "properties": {
+            "nodeId": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "path": {
+              "type": "string",
+              "pattern": "^/content(?:/.*)?(?![\\s\\S])"
+            }
+          }
+        },
+        "assignment": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "before",
+            "after",
+            "reason"
+          ],
+          "properties": {
+            "before": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/anchor"
+              }
+            },
+            "after": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/anchor"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "maxLength": 4000
+            }
+          }
+        },
+        "referenceDecision": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision",
+            "before",
+            "after",
+            "reason"
+          ],
+          "properties": {
+            "decision": {
+              "enum": [
+                "keep",
+                "move",
+                "branch",
+                "combine",
+                "remove",
+                "add"
+              ]
+            },
+            "before": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/beforeReference"
+              }
+            },
+            "after": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/afterReference"
+              }
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1,
+              "pattern": "\\S",
+              "maxLength": 4000
+            }
+          }
+        },
+        "edge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "edgeId",
+            "from",
+            "to",
+            "type",
+            "status",
+            "watchPaths"
+          ],
+          "properties": {
+            "edgeId": {
+              "type": "string",
+              "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "from": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+            },
+            "type": {
+              "enum": [
+                "depends_on",
+                "implements",
+                "verifies",
+                "constrained_by",
+                "related_to"
+              ]
+            },
+            "status": {
+              "enum": [
+                "suggested",
+                "confirmed",
+                "rejected"
+              ]
+            },
+            "watchPaths": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "type": "string"
+              },
+              "uniqueItems": true
+            }
+          }
+        }
+      },
+      "oneOf": [
+        {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "schemaVersion",
+            "kind",
+            "retainedNodeId",
+            "sources",
+            "targetNodeIds",
+            "responsibilities",
+            "references",
+            "edges"
+          ],
+          "properties": {
+            "schemaVersion": {
+              "const": "0.0.1"
+            },
+            "kind": {
+              "enum": [
+                "split",
+                "merge"
+              ]
+            },
+            "retainedNodeId": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "sources": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/source"
+              }
+            },
+            "targetNodeIds": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+              },
+              "uniqueItems": true
+            },
+            "responsibilities": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/assignment"
+              }
+            },
+            "references": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/referenceDecision"
+              }
+            },
+            "edges": {
+              "type": "array",
+              "minItems": 0,
+              "items": {
+                "$ref": "#/properties/restructuring/$defs/edge"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "aiDecisions": {
+      "description": "Recorded AI decisions about conflicts, model or interview questions, and ledger classifications. Core verifies the effective decider and the resolution being written.",
+      "type": "array",
+      "maxItems": 50,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind",
+          "decidedBy",
+          "decision",
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "conflict",
+              "question",
+              "ledger"
+            ]
+          },
+          "decidedBy": {
+            "type": "string",
+            "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+          },
+          "decision": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 2000,
+            "pattern": ".*\\S.*"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4000,
+            "pattern": "\\S"
+          },
+          "evidence": {
+            "description": "What the decision rests on: what was checked and what it showed (1..20 entries).",
+            "type": "array",
+            "minItems": 1,
+            "maxItems": 20,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "reference",
+                "description"
+              ],
+              "properties": {
+                "reference": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 500,
+                  "pattern": ".*\\S.*"
+                },
+                "description": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000,
+                  "pattern": ".*\\S.*"
+                }
+              }
+            }
+          },
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "conflictId": {
+            "type": "string",
+            "pattern": "^cf_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+          },
+          "questionId": {
+            "type": "string",
+            "pattern": "^(?:q_[A-Za-z0-9_-]{3,64}|qi_[A-Za-z0-9_-]{1,64})(?![\\s\\S])"
+          },
+          "batchId": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200
+          },
+          "interviewId": {
+            "type": "string",
+            "pattern": "^iv_[a-f0-9]{32}(?![\\s\\S])"
+          },
+          "ledgerRevision": {
+            "type": "integer",
+            "minimum": 2
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "conflict"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "nodeId",
+                "conflictId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "questionId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "batchId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "interviewId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ledgerRevision"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "question"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "questionId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "conflictId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "ledgerRevision"
+                    ]
+                  }
+                ]
+              }
+            }
+          },
+          {
+            "if": {
+              "properties": {
+                "kind": {
+                  "const": "ledger"
+                }
+              }
+            },
+            "then": {
+              "required": [
+                "ledgerRevision",
+                "batchId"
+              ],
+              "not": {
+                "anyOf": [
+                  {
+                    "required": [
+                      "nodeId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "conflictId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "questionId"
+                    ]
+                  },
+                  {
+                    "required": [
+                      "interviewId"
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        ]
+      }
+    }
+  },
+  "$defs": {
+    "createNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "tempId",
+        "node"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "create_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "tempId": {
+          "type": "string",
+          "pattern": "^tmp:[A-Za-z][A-Za-z0-9_-]{2,63}(?![\\s\\S])"
+        },
+        "node": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "layer",
+            "type",
+            "title",
+            "content"
+          ],
+          "properties": {
+            "layer": {
+              "enum": [
+                "L0",
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5",
+                "L6"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "content": {
+              "type": "object",
+              "minProperties": 1
+            }
+          }
+        }
+      }
+    },
+    "updateNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "nodeId",
+        "expectedRevision",
+        "changes"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "update_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace",
+                  "remove"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:content(?:/.*)?|title|summary)(?![\\s\\S])"
+              },
+              "value": {}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "remove"
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "value"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "linkNodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "from",
+        "to",
+        "type"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "link_nodes"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "type": {
+          "enum": [
+            "depends_on",
+            "implements",
+            "verifies",
+            "constrained_by",
+            "related_to"
+          ]
+        }
+      }
+    },
+    "unlinkNodes": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "edgeId",
+        "expectedRevision"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "unlink_nodes"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "edgeId": {
+          "type": "string",
+          "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "transitionNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "nodeId",
+        "expectedRevision",
+        "fromLifecycle",
+        "toLifecycle"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "action": {
+          "const": "transition_node"
+        },
+        "fromLifecycle": {
+          "enum": [
+            "draft",
+            "review",
+            "approved",
+            "deprecated"
+          ]
+        },
+        "toLifecycle": {
+          "enum": [
+            "draft",
+            "review",
+            "approved",
+            "deprecated"
+          ]
+        }
+      }
+    },
+    "updateEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "edgeId",
+        "expectedRevision",
+        "changes"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "update_edge"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace",
+                  "remove"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:from|to|type|status|reason|watchPaths(?:/(?:0|[1-9][0-9]*|-))?)(?![\\s\\S])"
+              },
+              "value": {}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "remove"
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "value"
+                    ]
+                  }
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "path": {
+                      "enum": [
+                        "/from",
+                        "/to"
+                      ]
+                    },
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "path",
+                    "op"
+                  ]
+                },
+                "then": {
+                  "properties": {
+                    "value": {
+                      "type": "string",
+                      "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+                    }
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "edgeId": {
+          "type": "string",
+          "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        }
+      }
+    },
+    "createView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "tempId",
+        "view"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "create_view"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "tempId": {
+          "type": "string",
+          "pattern": "^tmp:[A-Za-z][A-Za-z0-9_-]{2,63}(?![\\s\\S])"
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "sections"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string"
+            },
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "nodeIds"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "nodeIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "updateView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "viewId",
+        "expectedRevision",
+        "changes"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "update_view"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace",
+                  "remove"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:title|description|sections(?:/.*)?)(?![\\s\\S])"
+              },
+              "value": {}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "remove"
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "value"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "viewId": {
+          "type": "string",
+          "pattern": "^v_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        }
+      }
+    },
+    "deleteView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "viewId",
+        "expectedRevision"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "delete_view"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "viewId": {
+          "type": "string",
+          "pattern": "^v_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        }
+      }
+    },
+    "updateConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "expectedRevision",
+        "changes"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "update_config"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace",
+                  "remove"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:project|approval|ai|validation|implementation|keyScheme|migration)(?:/.*)?(?![\\s\\S])"
+              },
+              "value": {}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "remove"
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "value"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "createArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "tempId",
+        "artifact"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "create_artifact"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred",
+            "authored"
+          ]
+        },
+        "forChangeSet": {
+          "$comment": "basis authored only: the committed ChangeSet whose changed Nodes this file was written for; the Nodes this Proposal itself creates or changes need none.",
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "forNodes": {
+          "$comment": "basis authored only: live Nodes whose current design this file was edited or written to follow (a code-only fix). Nodes of the implementation layers: their confirmed bindings count as authored when the file is unregistered or its bytes differ from its latest observation (FIX_FILE_UNWRITTEN otherwise). A live Node outside those layers gives no scope: the Compiler warns fix_node_reviewed and Balanced reviews that binding.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "tempId": {
+          "type": "string",
+          "pattern": "^tmp:[A-Za-z][A-Za-z0-9_-]{2,63}(?![\\s\\S])"
+        },
+        "artifact": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "bindings"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string"
+            },
+            "units": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "tempId",
+                  "kind",
+                  "name"
+                ],
+                "properties": {
+                  "tempId": {
+                    "type": "string",
+                    "pattern": "^tmp:[A-Za-z][A-Za-z0-9_-]{2,63}(?![\\s\\S])"
+                  },
+                  "kind": {
+                    "enum": [
+                      "api",
+                      "component",
+                      "store",
+                      "test",
+                      "symbol"
+                    ]
+                  },
+                  "name": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 400
+                  },
+                  "locator": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 400
+                  }
+                }
+              }
+            },
+            "bindings": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodeId",
+                  "relation",
+                  "status",
+                  "reason"
+                ],
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+                  },
+                  "relation": {
+                    "enum": [
+                      "implements",
+                      "verifies",
+                      "follows",
+                      "deviates",
+                      "consumes"
+                    ]
+                  },
+                  "status": {
+                    "enum": [
+                      "suggested",
+                      "confirmed"
+                    ]
+                  },
+                  "reason": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 4000
+                  },
+                  "unitId": {
+                    "type": "string",
+                    "pattern": "^(?:u_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+                  },
+                  "nodePath": {
+                    "type": "string",
+                    "pattern": "^/(title|summary|content)(/[^/]*)*(?![\\s\\S])"
+                  },
+                  "gap": {
+                    "$comment": "How far the file falls short of the Node it implements or consumes: partial (part of it is built; detail names what is missing), mismatch (the file and the Node's contract disagree), broken (the code is there but does not work). evidence says whether it was judged by reading the code or by running it. Only on implements and consumes bindings.",
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "kind",
+                      "detail"
+                    ],
+                    "properties": {
+                      "kind": {
+                        "enum": [
+                          "partial",
+                          "mismatch",
+                          "broken"
+                        ]
+                      },
+                      "evidence": {
+                        "enum": [
+                          "read",
+                          "executed"
+                        ]
+                      },
+                      "detail": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 4000
+                      }
+                    }
+                  }
+                },
+                "allOf": [
+                  {
+                    "if": {
+                      "required": [
+                        "relation"
+                      ],
+                      "properties": {
+                        "relation": {
+                          "enum": [
+                            "verifies",
+                            "follows",
+                            "deviates"
+                          ]
+                        }
+                      }
+                    },
+                    "then": {
+                      "not": {
+                        "required": [
+                          "gap"
+                        ]
+                      }
+                    }
+                  }
+                ]
+              },
+              "uniqueItems": true
+            },
+            "condition": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "state",
+                "reason"
+              ],
+              "properties": {
+                "state": {
+                  "enum": [
+                    "dead",
+                    "stale"
+                  ]
+                },
+                "reason": {
+                  "type": "string",
+                  "pattern": "\\S",
+                  "maxLength": 4000
+                }
+              },
+              "$comment": "A known state of the file itself, not a link: dead (unused, kept registered until removed) or stale (out of date against the Nodes it binds, such as an outdated test)."
+            }
+          }
+        }
+      },
+      "dependentSchemas": {
+        "forChangeSet": {
+          "properties": {
+            "basis": {
+              "const": "authored"
+            }
+          }
+        },
+        "forNodes": {
+          "properties": {
+            "basis": {
+              "const": "authored"
+            }
+          }
+        }
+      }
+    },
+    "updateArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "artifactId",
+        "expectedRevision",
+        "changes"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "update_artifact"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred",
+            "authored"
+          ]
+        },
+        "forChangeSet": {
+          "$comment": "basis authored only: the committed ChangeSet whose changed Nodes this file was written for; the Nodes this Proposal itself creates or changes need none.",
+          "type": "string",
+          "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "forNodes": {
+          "$comment": "basis authored only: live Nodes whose current design this file was edited or written to follow (a code-only fix). Nodes of the implementation layers: their confirmed bindings count as authored when the file is unregistered or its bytes differ from its latest observation (FIX_FILE_UNWRITTEN otherwise). A live Node outside those layers gives no scope: the Compiler warns fix_node_reviewed and Balanced reviews that binding.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "changes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "op",
+              "path"
+            ],
+            "properties": {
+              "op": {
+                "enum": [
+                  "add",
+                  "replace",
+                  "remove"
+                ]
+              },
+              "path": {
+                "type": "string",
+                "pattern": "^/(?:path|description|condition(?:/.*)?|units(?:/.*)?|bindings(?:/.*)?)(?![\\s\\S])"
+              },
+              "value": {}
+            },
+            "allOf": [
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "enum": [
+                        "add",
+                        "replace"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "required": [
+                    "value"
+                  ]
+                }
+              },
+              {
+                "if": {
+                  "properties": {
+                    "op": {
+                      "const": "remove"
+                    }
+                  },
+                  "required": [
+                    "op"
+                  ]
+                },
+                "then": {
+                  "not": {
+                    "required": [
+                      "value"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "artifactId": {
+          "type": "string",
+          "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        }
+      },
+      "dependentSchemas": {
+        "forChangeSet": {
+          "properties": {
+            "basis": {
+              "const": "authored"
+            }
+          }
+        },
+        "forNodes": {
+          "properties": {
+            "basis": {
+              "const": "authored"
+            }
+          }
+        }
+      }
+    },
+    "deleteArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "artifactId",
+        "expectedRevision"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "delete_artifact"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "artifactId": {
+          "type": "string",
+          "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        }
+      }
+    },
+    "deleteNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "nodeId",
+        "expectedRevision"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "delete_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "permanent": {
+          "const": false
+        }
+      }
+    },
+    "restoreNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "trashId",
+        "expectedRevision"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "restore_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "expectedRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "trashId": {
+          "type": "string",
+          "pattern": "^t_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        }
+      }
+    },
+    "replaceNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash",
+        "node"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "replace_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/nodes/n_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])",
+          "$comment": "The broken file; its stem is the record id."
+        },
+        "baseFileHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it; null when the file is missing."
+        },
+        "basisTransactionId": {
+          "type": "string",
+          "pattern": "^tx_[0-9a-f]{32}(?![\\s\\S])",
+          "$comment": "For a record with no single last journaled write (inspan repair --check state ambiguous): the candidate write whose key, layer, type, origin and timestamps the rewrite keeps."
+        },
+        "node": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "layer",
+            "type",
+            "title",
+            "content"
+          ],
+          "properties": {
+            "layer": {
+              "type": "string",
+              "enum": [
+                "L0",
+                "L1",
+                "L2",
+                "L3",
+                "L4",
+                "L5",
+                "L6"
+              ]
+            },
+            "type": {
+              "type": "string",
+              "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"
+            },
+            "title": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "summary": {
+              "type": "string",
+              "maxLength": 2000
+            },
+            "content": {
+              "type": "object",
+              "minProperties": 1
+            }
+          }
+        }
+      }
+    },
+    "replaceEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash",
+        "edge"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "replace_edge"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/edges/e_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])",
+          "$comment": "The broken file; its stem is the record id."
+        },
+        "baseFileHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it; null when the file is missing."
+        },
+        "basisTransactionId": {
+          "type": "string",
+          "pattern": "^tx_[0-9a-f]{32}(?![\\s\\S])",
+          "$comment": "For a record with no single last journaled write (inspan repair --check state ambiguous): the candidate write whose key, layer, type, origin and timestamps the rewrite keeps."
+        },
+        "edge": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to",
+            "type",
+            "status",
+            "reason"
+          ],
+          "properties": {
+            "from": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "to": {
+              "type": "string",
+              "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "type": {
+              "enum": [
+                "depends_on",
+                "implements",
+                "verifies",
+                "constrained_by",
+                "related_to"
+              ]
+            },
+            "status": {
+              "enum": [
+                "suggested",
+                "confirmed",
+                "rejected"
+              ]
+            },
+            "reason": {
+              "type": "string",
+              "minLength": 1
+            },
+            "watchPaths": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "pattern": "^(?:/(?:[^~]|~[01])*)?(?![\\s\\S])",
+                "$comment": "Match JSON Pointer through the absolute end, including when input contains a newline."
+              },
+              "minItems": 1
+            }
+          }
+        }
+      }
+    },
+    "replaceView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash",
+        "view"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "replace_view"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/views/v_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])",
+          "$comment": "The broken file; its stem is the record id."
+        },
+        "baseFileHash": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it; null when the file is missing."
+        },
+        "basisTransactionId": {
+          "type": "string",
+          "pattern": "^tx_[0-9a-f]{32}(?![\\s\\S])",
+          "$comment": "For a record with no single last journaled write (inspan repair --check state ambiguous): the candidate write whose key, layer, type, origin and timestamps the rewrite keeps."
+        },
+        "view": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "title",
+            "sections"
+          ],
+          "properties": {
+            "title": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": {
+              "type": "string"
+            },
+            "sections": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "title",
+                  "nodeIds"
+                ],
+                "properties": {
+                  "title": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "nodeIds": {
+                    "type": "array",
+                    "minItems": 1,
+                    "uniqueItems": true,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "discardNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "discard_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/nodes/[^/\\\\]+\\.json(?![\\s\\S])",
+          "$comment": "The duplicate-id file to remove; its stem need not be a valid id."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        }
+      }
+    },
+    "discardEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "discard_edge"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/edges/[^/\\\\]+\\.json(?![\\s\\S])",
+          "$comment": "The duplicate-id file to remove; its stem need not be a valid id."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        }
+      }
+    },
+    "discardView": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "discard_view"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/views/[^/\\\\]+\\.json(?![\\s\\S])",
+          "$comment": "The duplicate-id file to remove; its stem need not be a valid id."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        }
+      }
+    },
+    "rekeyNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "rekey_node"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/nodes/n_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])",
+          "$comment": "A Node file that shares its journaled key with an earlier-created Node (inspan repair --check routes.rekey). Core issues the new key at compile and keeps the old one as a keyAlias."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        }
+      }
+    },
+    "restoreJournalArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "restore_journal_artifact"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^model/artifacts/a_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])",
+          "$comment": "The broken Artifact file, as inspan repair --check lists it."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        }
+      },
+      "$comment": "Restores a broken Artifact to its last journaled write (route 1, the only route for it); Core fills the record, one revision up."
+    },
+    "restoreJournalTrash": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "restore_journal_trash"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^trash/nodes/t_[A-Za-z0-9_-]{3,64}\\.json(?![\\s\\S])",
+          "$comment": "The broken trash entry file, as inspan repair --check lists it."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        }
+      },
+      "$comment": "Restores a broken trash entry to its last journaled write (route 1, the only route for it); Core fills the record, one revision up."
+    },
+    "replaceConfig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action",
+        "reason",
+        "basis",
+        "path",
+        "baseFileHash",
+        "config"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "action": {
+          "const": "replace_config"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        },
+        "blockedBy": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        },
+        "sourceRefs": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 50,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500
+          }
+        },
+        "path": {
+          "const": "config.json",
+          "$comment": "The broken project config."
+        },
+        "baseFileHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])",
+          "$comment": "Byte hash (SHA-256 hex) of the file now, as inspan repair --check shows it."
+        },
+        "config": {
+          "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+          "title": "Inspan Config",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "project",
+            "approval",
+            "ai"
+          ],
+          "properties": {
+            "project": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "name"
+              ],
+              "properties": {
+                "name": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            },
+            "approval": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "defaultMode"
+              ],
+              "properties": {
+                "defaultMode": {
+                  "enum": [
+                    "strict",
+                    "balanced",
+                    "autonomous"
+                  ]
+                },
+                "layerModes": {
+                  "type": "object",
+                  "additionalProperties": {
+                    "enum": [
+                      "strict",
+                      "balanced",
+                      "autonomous"
+                    ]
+                  },
+                  "propertyNames": {
+                    "enum": [
+                      "L0",
+                      "L1",
+                      "L2",
+                      "L3",
+                      "L4",
+                      "L5",
+                      "L6"
+                    ]
+                  }
+                },
+                "requiresExplicitApprovalFor": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "destructive_change",
+                      "weakens_rule",
+                      "external_deploy",
+                      "schema_migration",
+                      "resolves_question"
+                    ]
+                  }
+                },
+                "requiresExplicitApprovalForOperations": {
+                  "description": "Optional additional explicit approvals; omission or an empty list preserves existing policy.",
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "artifact.create",
+                      "artifact.delete",
+                      "artifact.update",
+                      "config.update",
+                      "edge.confirm",
+                      "edge.create",
+                      "edge.delete",
+                      "edge.update",
+                      "node.create",
+                      "node.delete",
+                      "node.erase",
+                      "node.merge",
+                      "node.restore",
+                      "node.split",
+                      "node.transition",
+                      "node.update",
+                      "rollback",
+                      "view.create",
+                      "view.delete",
+                      "view.update",
+                      "node.hold"
+                    ]
+                  }
+                },
+                "deferReview": {
+                  "description": "Optional loop mode (deferred review): a request the policy would stop for a person's approval is applied at once and waits in the review queue (change-review), unless a blocking rule holds (strict layer, requiresExplicitApprovalForOperations, external_deploy, schema_migration, destructive_change or weakens_rule under destructive block, repair, config change, split/merge, a full queue). Absent: every such request waits for approval before apply.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "maxOpen": {
+                      "description": "Deferred ChangeSets neither accepted nor rolled back that may be open at once (default 25).",
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 500
+                    },
+                    "destructive": {
+                      "description": "defer (default): a destructive_change or weakens_rule is applied and reviewed later; block: it waits for approval before apply.",
+                      "enum": [
+                        "defer",
+                        "block"
+                      ]
+                    }
+                  }
+                },
+                "decider": {
+                  "description": "Who decides what the approval policy leaves to a person: person (default, when absent) or ai (AI decision mode: the AI or orchestrator decides the decidable items under an ai:<name> actor, records reason and evidence, and the person is notified by inspan decisions). Only a person turns it on (inspan config ai-decides on, at a terminal); Core counts ai only while config.json equals its journal head.",
+                  "enum": [
+                    "person",
+                    "ai"
+                  ]
+                },
+                "important": {
+                  "description": "Ignored by Core: a change that breaks a value marked important (a Node's content.x-important entry) is approved by a person under every decider, never by an AI decision. inspan validate warns IMPORTANT_SETTING_IGNORED while the key is present; an update_config change that removes it weakens nothing.",
+                  "enum": [
+                    "confirm",
+                    "ai"
+                  ]
+                },
+                "drafts": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "properties": {
+                    "graceChangeSets": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 10000
+                    },
+                    "maxHoldChangeSets": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "maximum": 100000
+                    }
+                  }
+                }
+              }
+            },
+            "ai": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "adapter"
+              ],
+              "properties": {
+                "adapter": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "writeWait": {
+                  "description": "Optional: seconds a command that writes the store (apply, change, recover, finish, fix, record, accept, ack) retries a busy project gate when --wait is not given (default 0). init, gui and adapter never use it.",
+                  "type": "integer",
+                  "minimum": 0,
+                  "maximum": 120
+                },
+                "decisionsReport": {
+                  "description": "Optional (default true): false leaves out the one line that tells a session to report the AI decisions the person has not acknowledged (open-items decisions reportLine, finish and context decisionsReport, text Report (one line, as is)), for unattended loops whose reports nobody reads. The decisions stay listed (inspan decisions, open-items decisions) and only a person acknowledges them; approval is unchanged.",
+                  "type": "boolean"
+                }
+              }
+            },
+            "keyScheme": {
+              "description": "How create_node (and a rekey or a rewrite that needs a new key) issues Node keys. sequential (the default when absent): one above the highest number used with the layer prefix, counting trashed keys and keyAliases (DOM-003). hashed: the layer prefix and the first 4 hex characters of the SHA-256 of the Node ID (DOM-3F9A), one more character at a time while that key is taken, so keys issued on different branches do not collide. Changing it changes only Nodes created afterwards.",
+              "enum": [
+                "sequential",
+                "hashed"
+              ]
+            },
+            "validation": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "maxNodeBytes": {
+                  "type": "integer",
+                  "minimum": 1024
+                },
+                "unmappedContent": {
+                  "enum": [
+                    "warn",
+                    "error"
+                  ]
+                },
+                "contentSchemas": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "layer",
+                      "type",
+                      "schemaId",
+                      "version"
+                    ],
+                    "properties": {
+                      "layer": {
+                        "type": "string",
+                        "enum": [
+                          "L0",
+                          "L1",
+                          "L2",
+                          "L3",
+                          "L4",
+                          "L5",
+                          "L6"
+                        ]
+                      },
+                      "type": {
+                        "type": "string",
+                        "pattern": "^[a-z][a-z0-9_]*(?![\\s\\S])"
+                      },
+                      "schemaId": {
+                        "type": "string",
+                        "pattern": "^core\\.[a-z][a-z0-9-]*(?![\\s\\S])"
+                      },
+                      "version": {
+                        "type": "string",
+                        "pattern": "^[0-9]+\\.[0-9]+\\.[0-9]+(?![\\s\\S])"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "implementation": {
+              "type": "object",
+              "additionalProperties": false,
+              "properties": {
+                "layers": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "enum": [
+                      "L0",
+                      "L1",
+                      "L2",
+                      "L3",
+                      "L4",
+                      "L5",
+                      "L6"
+                    ]
+                  }
+                },
+                "ignore": {
+                  "type": "array",
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "\\S",
+                    "maxLength": 200
+                  }
+                },
+                "findings": {
+                  "description": "implementation-check severities: error keeps each rule's own severity (default); warn reports every finding as a warning, so the check is never incomplete.",
+                  "enum": [
+                    "error",
+                    "warn"
+                  ]
+                },
+                "managed": {
+                  "description": "Present: the project is managed by inspan from the start, so every code file under roots is registered and a Node's code and test code are confirmed bindings (open-items coverage, implementation-check). Absent: files are linked one by one, as after a scan.",
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "roots"
+                  ],
+                  "properties": {
+                    "roots": {
+                      "description": "Application-relative folder globs (the engine of ignore); \".\" is the whole application.",
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "type": "string",
+                        "pattern": "\\S",
+                        "maxLength": 200
+                      }
+                    },
+                    "lifecycles": {
+                      "description": "Node lifecycles that owe code (default: all three); deprecated never does.",
+                      "type": "array",
+                      "minItems": 1,
+                      "uniqueItems": true,
+                      "items": {
+                        "enum": [
+                          "draft",
+                          "review",
+                          "approved"
+                        ]
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "migration": {
+              "description": "Optional code-migration stage; any change requires a person at a terminal. Effective only while config.json matches its journal head.",
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "legacyRoots",
+                "gate"
+              ],
+              "properties": {
+                "legacyRoots": {
+                  "type": "array",
+                  "minItems": 1,
+                  "maxItems": 20,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "minLength": 2,
+                    "maxLength": 200,
+                    "pattern": "^[^/\\\\.][^\\\\]*/(?![\\s\\S])"
+                  }
+                },
+                "gate": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "maxEstimateRatio",
+                    "maxEstimateRatioL0L2",
+                    "maxOutsideSkeletonRatio",
+                    "minFileCoverage",
+                    "minSlotFill",
+                    "maxNonBlockingQuestions",
+                    "maxQualityWarnings",
+                    "auditSize",
+                    "maxAuditFails"
+                  ],
+                  "properties": {
+                    "maxEstimateRatio": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "maxEstimateRatioL0L2": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "maxOutsideSkeletonRatio": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minFileCoverage": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "minSlotFill": {
+                      "type": "number",
+                      "minimum": 0,
+                      "maximum": 1
+                    },
+                    "maxNonBlockingQuestions": {
+                      "type": "integer",
+                      "minimum": 0
+                    },
+                    "maxQualityWarnings": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "node.duplicate_title",
+                        "node.term_avoided",
+                        "skeleton.slot_overfilled"
+                      ],
+                      "properties": {
+                        "node.duplicate_title": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "node.term_avoided": {
+                          "type": "integer",
+                          "minimum": 0
+                        },
+                        "skeleton.slot_overfilled": {
+                          "type": "integer",
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "auditSize": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 500
+                    },
+                    "maxAuditFails": {
+                      "type": "integer",
+                      "minimum": 0
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "$comment": "Rewrites a broken config.json (route 2). Core sets schemaVersion and the revision; the repair is approved under the default preset policy."
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "status": {
+            "const": "needs_clarification"
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "then": {
+        "properties": {
+          "questions": {
+            "minItems": 1
+          }
+        }
+      }
+    },
+    {
+      "$comment": "A repair Proposal (any repair operation) holds only repair operations and no restructuring; Core also refuses its structural suggestions and more than one repair operation per file.",
+      "if": {
+        "required": [
+          "operations"
+        ],
+        "properties": {
+          "operations": {
+            "type": "array",
+            "contains": {
+              "type": "object",
+              "required": [
+                "action"
+              ],
+              "properties": {
+                "action": {
+                  "enum": [
+                    "replace_node",
+                    "replace_edge",
+                    "replace_view",
+                    "discard_node",
+                    "discard_edge",
+                    "discard_view",
+                    "rekey_node",
+                    "restore_journal_artifact",
+                    "restore_journal_trash",
+                    "replace_config"
+                  ]
+                }
+              }
+            }
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "operations": {
+            "items": {
+              "properties": {
+                "action": {
+                  "enum": [
+                    "replace_node",
+                    "replace_edge",
+                    "replace_view",
+                    "discard_node",
+                    "discard_edge",
+                    "discard_view",
+                    "rekey_node",
+                    "restore_journal_artifact",
+                    "restore_journal_trash",
+                    "replace_config"
+                  ]
+                }
+              }
+            }
+          }
+        },
+        "not": {
+          "required": [
+            "restructuring"
+          ]
+        }
+      }
+    }
+  ]
+}

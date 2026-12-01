@@ -1,0 +1,15 @@
+FAIL src/__tests__/returnFlow.test.ts
+  ● return flow › pops back to the list after completion
+
+    expect(received).toBe(expected) // Object.is equality
+
+    Expected: "popTo"
+    Received: "reset"
+
+PASS src/__tests__/errorMessage.test.ts
+
+Test Suites: 1 failed, 1 passed, 2 total
+Tests:       1 failed, 1 skipped, 4 passed, 6 total
+Snapshots:   0 total
+Time:        1.214 s
+Ran all test suites.

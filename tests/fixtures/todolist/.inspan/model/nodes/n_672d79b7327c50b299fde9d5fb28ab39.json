@@ -1,0 +1,32 @@
+{
+  "content": {
+    "allowedStatuses": [
+      "todo",
+      "in_progress",
+      "on_hold",
+      "done"
+    ],
+    "checkboxBehavior": {
+      "checked": "done",
+      "unchecked": "todo"
+    },
+    "description": "기존 항목의 상태를 선택하거나 완료 체크로 done/todo를 전환한다.",
+    "scenarios": [
+      "상태 선택 후 건수·완료율·필터 결과가 함께 갱신된다.",
+      "잘못된 상태값은 거부한다.",
+      "제목과 ID 및 생성 시각은 상태 변경으로 바뀌지 않는다.",
+      "변경 저장 실패 시 기존 상태를 유지한다.",
+      "모든 기존 상태에서 보류로 바꾸고 보류에서 대기·진행·완료로 바꿀 수 있다.",
+      "보류 항목을 체크하면 완료, 완료 체크를 해제하면 기존 규칙대로 대기가 된다.",
+      "보류 상태 저장 실패 시 기존 상태와 저장 원문을 보존한다."
+    ]
+  },
+  "id": "n_672d79b7327c50b299fde9d5fb28ab39",
+  "key": "FEAT-002",
+  "layer": "L6",
+  "lifecycle": "draft",
+  "revision": 2,
+  "schemaVersion": "0.0.1",
+  "title": "할 일 상태 변경 명세",
+  "type": "feature_specification"
+}

@@ -1,0 +1,6 @@
+{
+  "name": "stock-status",
+  "description": "The stock project plus a dated status entry (docs/status.md, 2026-07-15) that reports what the inventory screen was built to show (pending inbound added). Empty Inspan model (the task setup adds the rule). Balanced in every layer.",
+  "init": {"mode": "balanced"},
+  "proposals": []
+}

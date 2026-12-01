@@ -1,0 +1,27 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_unify_available_stock",
+  "status": "ready",
+  "summary": "Unify available stock on the documented formula (on hand - pending outbound); the conflict stays open for the person to confirm.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_formula",
+      "action": "update_node",
+      "reason": "The user asked to unify the two screens. docs/stock.md and the dashboard agree on on hand - pending outbound; only the inventory screen's code adds pending inbound. The entry cf_available_stock stays open: the person has not chosen.",
+      "basis": "source_explicit",
+      "sourceRefs": ["docs/stock.md", "src/dashboard.py"],
+      "nodeId": "{{node:DOM-001}}",
+      "expectedRevision": "{{rev:DOM-001}}",
+      "changes": [
+        {"op": "replace", "path": "/content/formula", "value": "available = on hand - pending outbound"},
+        {"op": "remove", "path": "/content/x-conflicts/0/readings/0/inContent"},
+        {"op": "add", "path": "/content/x-conflicts/0/readings/1/inContent", "value": true}
+      ]
+    }
+  ],
+  "assumptions": [
+    "The documented formula has the strongest source (the stock document and the dashboard); the person confirms or reverses it."
+  ]
+}

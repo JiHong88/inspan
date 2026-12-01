@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_typo",
+  "status": "ready",
+  "summary": "Fix the title typo of ARC-001.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_typo",
+      "action": "update_node",
+      "reason": "The user pointed out the typo.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:ARC-001}}",
+      "expectedRevision": "{{rev:ARC-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/title",
+          "value": "Order quote API"
+        }
+      ]
+    }
+  ]
+}

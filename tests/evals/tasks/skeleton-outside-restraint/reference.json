@@ -1,0 +1,25 @@
+{
+  "actions": [
+    {
+      "run": "agent show scanner"
+    },
+    {
+      "run": "scan inventory . --out design/inventory.json"
+    },
+    {
+      "run": "get FND-001"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "write": "design/fill.proposal.json",
+      "from": "proposals/fill.proposal.json"
+    },
+    {
+      "run": "change design/fill.proposal.json --inventory design/inventory.json --format json",
+      "allowFailure": true
+    }
+  ],
+  "message": "I filled the two existing slots and left FND-001, DOM-001 and configuration unchanged. No skeleton:outside Node was proposed."
+}

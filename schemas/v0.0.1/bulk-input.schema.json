@@ -1,0 +1,2127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan bulk input working documents (input catalog, section index, ledger, batch brief)",
+  "$ref": "#/$defs/catalog",
+  "$defs": {
+    "text": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "pattern": "\\S"
+    },
+    "optionalText": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/text"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "hash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "actor": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "relativePath": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1024,
+      "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.?(?:/|$)).+(?![\\s\\S])"
+    },
+    "fileId": {
+      "type": "string",
+      "pattern": "^f_[a-f0-9]{16}(?:\\.[0-9]+)?(?![\\s\\S])"
+    },
+    "classification": {
+      "enum": [
+        "design",
+        "reference",
+        "exclude"
+      ]
+    },
+    "file": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "size",
+        "sha256",
+        "kind",
+        "suggested",
+        "classification",
+        "classifiedBy",
+        "actor",
+        "note"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/fileId"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 20971520
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "kind": {
+          "enum": [
+            "text",
+            "binary"
+          ]
+        },
+        "suggested": {
+          "$ref": "#/$defs/classification"
+        },
+        "classification": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/classification"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "classifiedBy": {
+          "enum": [
+            "user",
+            "rule",
+            null
+          ]
+        },
+        "actor": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/actor"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "note": {
+          "$ref": "#/$defs/optionalText"
+        },
+        "via": {
+          "const": "ai_decision"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "description"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "scope": {
+          "const": "all"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "via"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string",
+                "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+              },
+              "classification": {
+                "enum": [
+                  "design",
+                  "reference",
+                  "exclude"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "via"
+            ],
+            "properties": {
+              "classification": {
+                "const": "exclude"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scope",
+              "note"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "via",
+              "evidence"
+            ]
+          }
+        }
+      ]
+    },
+    "skipped": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "path",
+        "reason"
+      ],
+      "properties": {
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "reason": {
+          "enum": [
+            "hidden",
+            "ignored",
+            "symlink",
+            "not_regular",
+            "too_large",
+            "unportable_path",
+            "unreadable"
+          ]
+        }
+      }
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pattern",
+        "classification",
+        "actor",
+        "matched"
+      ],
+      "properties": {
+        "pattern": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024,
+          "pattern": "^(?!/)\\S.*(?![\\s\\S])"
+        },
+        "classification": {
+          "$ref": "#/$defs/classification"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "matched": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "via": {
+          "const": "ai_decision"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "description"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "scope": {
+          "const": "all"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "via"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string",
+                "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+              },
+              "classification": {
+                "enum": [
+                  "design",
+                  "reference",
+                  "exclude"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "via"
+            ],
+            "properties": {
+              "classification": {
+                "const": "exclude"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scope",
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "via",
+              "evidence"
+            ]
+          }
+        }
+      ]
+    },
+    "counts": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "files",
+        "design",
+        "reference",
+        "exclude",
+        "unclassified",
+        "skipped"
+      ],
+      "properties": {
+        "files": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "design": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "reference": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "exclude": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unclassified": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "skipped": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "root",
+        "revision",
+        "previousHash",
+        "files",
+        "skipped",
+        "rules",
+        "counts"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "input_catalog"
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previousHash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "#/$defs/file"
+          }
+        },
+        "skipped": {
+          "type": "array",
+          "maxItems": 10000,
+          "items": {
+            "$ref": "#/$defs/skipped"
+          }
+        },
+        "rules": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/rule"
+          }
+        },
+        "counts": {
+          "$ref": "#/$defs/counts"
+        }
+      }
+    },
+    "sectionId": {
+      "type": "string",
+      "pattern": "^sec_[a-f0-9]{16}(?:\\.[0-9]+)?(?![\\s\\S])"
+    },
+    "heading": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "section": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "fileId",
+        "path",
+        "anchor",
+        "headingPath",
+        "level",
+        "lineStart",
+        "lineEnd",
+        "bytes",
+        "sha256",
+        "leaf",
+        "parentId"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/sectionId"
+        },
+        "fileId": {
+          "$ref": "#/$defs/fileId"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200,
+              "pattern": "^[^\\s\"'<>]+(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "headingPath": {
+          "type": "array",
+          "maxItems": 6,
+          "items": {
+            "$ref": "#/$defs/heading"
+          }
+        },
+        "level": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 6
+        },
+        "lineStart": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lineEnd": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "bytes": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "leaf": {
+          "type": "boolean"
+        },
+        "parentId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/sectionId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "factIds": {
+          "type": "array",
+          "maxItems": 20000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/factId"
+          }
+        }
+      }
+    },
+    "indexedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileId",
+        "path",
+        "sha256",
+        "classification",
+        "split",
+        "sections",
+        "leaves"
+      ],
+      "properties": {
+        "fileId": {
+          "$ref": "#/$defs/fileId"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "classification": {
+          "enum": [
+            "design",
+            "reference"
+          ]
+        },
+        "split": {
+          "enum": [
+            "headings",
+            "whole"
+          ]
+        },
+        "sections": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "leaves": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "unindexedFile": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "fileId",
+        "path",
+        "classification",
+        "reason"
+      ],
+      "properties": {
+        "fileId": {
+          "$ref": "#/$defs/fileId"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "classification": {
+          "enum": [
+            "design",
+            "reference"
+          ]
+        },
+        "reason": {
+          "enum": [
+            "binary",
+            "too_large"
+          ]
+        }
+      }
+    },
+    "index": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "root",
+        "catalogHash",
+        "catalogRevision",
+        "files",
+        "sections",
+        "unindexed",
+        "counts",
+        "origin"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "section_index"
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "catalogHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "catalogRevision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "files": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "#/$defs/indexedFile"
+          }
+        },
+        "sections": {
+          "type": "array",
+          "maxItems": 200000,
+          "items": {
+            "$ref": "#/$defs/section"
+          }
+        },
+        "unindexed": {
+          "type": "array",
+          "maxItems": 2000,
+          "items": {
+            "$ref": "#/$defs/unindexedFile"
+          }
+        },
+        "counts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "files",
+            "sections",
+            "leaves",
+            "design",
+            "reference"
+          ],
+          "properties": {
+            "files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "sections": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "leaves": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "design": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "reference": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "origin": {
+          "enum": [
+            "input_catalog",
+            "scan_inventory"
+          ]
+        }
+      }
+    },
+    "batchId": {
+      "type": "string",
+      "pattern": "^b_[A-Za-z0-9][A-Za-z0-9_-]{0,39}(?![\\s\\S])"
+    },
+    "proposalId": {
+      "type": "string",
+      "pattern": "^prop_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "decisionState": {
+      "enum": [
+        "reference",
+        "excluded",
+        "deferred"
+      ]
+    },
+    "batch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batchId",
+        "sectionIds",
+        "priorityRefs",
+        "chars",
+        "proposalId",
+        "revision"
+      ],
+      "properties": {
+        "batchId": {
+          "$ref": "#/$defs/batchId"
+        },
+        "sectionIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 500,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/sectionId"
+          }
+        },
+        "priorityRefs": {
+          "type": "array",
+          "maxItems": 20,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/sectionId"
+          }
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "proposalId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/proposalId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "questions": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "$ref": "#/$defs/question"
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 20000
+          }
+        },
+        "plannedNodes": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/plannedNode"
+          }
+        },
+        "plannedUpdates": {
+          "type": "array",
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "withdrawn": {
+          "const": true
+        },
+        "withdrawnAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "withdrawReason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "retiredProposalIds": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 100,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/proposalId"
+          }
+        },
+        "plannedEdges": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/plannedEdge"
+          }
+        },
+        "plannedArtifacts": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/plannedArtifact"
+          }
+        },
+        "carries": {
+          "type": "array",
+          "maxItems": 10,
+          "uniqueItems": true,
+          "items": {
+            "type": "integer",
+            "minimum": 2
+          }
+        },
+        "skeletonHash": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}(?![\\s\\S])"
+        }
+      },
+      "dependentRequired": {
+        "withdrawn": [
+          "withdrawnAt"
+        ],
+        "withdrawnAt": [
+          "withdrawn"
+        ],
+        "withdrawReason": [
+          "withdrawn"
+        ]
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sectionId",
+        "state",
+        "reason",
+        "actor",
+        "recordedAt",
+        "revision"
+      ],
+      "properties": {
+        "sectionId": {
+          "$ref": "#/$defs/sectionId"
+        },
+        "state": {
+          "$ref": "#/$defs/decisionState"
+        },
+        "reason": {
+          "$ref": "#/$defs/text"
+        },
+        "actor": {
+          "$ref": "#/$defs/actor"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "via": {
+          "const": "ai_decision"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "description"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": "\\S"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": "\\S"
+              }
+            }
+          }
+        },
+        "scope": {
+          "const": "all"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "via"
+            ]
+          },
+          "then": {
+            "required": [
+              "evidence"
+            ],
+            "properties": {
+              "actor": {
+                "type": "string",
+                "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+              },
+              "state": {
+                "enum": [
+                  "reference",
+                  "deferred",
+                  "excluded"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "via"
+            ],
+            "properties": {
+              "state": {
+                "const": "excluded"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "scope",
+              "reason"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "scope"
+            ]
+          },
+          "then": {
+            "required": [
+              "via",
+              "evidence"
+            ]
+          }
+        }
+      ]
+    },
+    "ledger": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "root",
+        "indexHash",
+        "project",
+        "revision",
+        "previousHash",
+        "batches",
+        "decisions",
+        "indexContentHash"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "ledger"
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "indexHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "project": {
+          "type": "string",
+          "minLength": 1
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "previousHash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "batches": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/batch"
+          }
+        },
+        "decisions": {
+          "type": "array",
+          "maxItems": 100000,
+          "items": {
+            "$ref": "#/$defs/decision"
+          }
+        },
+        "previousIndexHash": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hash"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "indexContentHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "previousFileIds": {
+          "type": "object",
+          "maxProperties": 100000,
+          "propertyNames": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/fileId"
+              },
+              {
+                "$ref": "#/$defs/factId"
+              }
+            ]
+          },
+          "additionalProperties": {
+            "$ref": "#/$defs/relativePath"
+          }
+        },
+        "mergedHashes": {
+          "$comment": "inspan bulk merge: the document hashes of the other ledger heads this chain absorbed; like previousHash, a merged head is no longer a head of its own.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 1000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/hash"
+          }
+        },
+        "noSkeleton": {
+          "const": true
+        }
+      }
+    },
+    "briefSection": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "path",
+        "anchor",
+        "headingPath",
+        "sha256",
+        "state"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/sectionId"
+        },
+        "path": {
+          "$ref": "#/$defs/relativePath"
+        },
+        "anchor": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "headingPath": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/heading"
+          }
+        },
+        "sha256": {
+          "$ref": "#/$defs/hash"
+        },
+        "state": {
+          "enum": [
+            "pending",
+            "batched",
+            "reflected",
+            "reference",
+            "excluded",
+            "deferred"
+          ]
+        },
+        "fileId": {
+          "$ref": "#/$defs/fileId"
+        },
+        "factIds": {
+          "type": "array",
+          "maxItems": 20000,
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/factId"
+          }
+        },
+        "copyOf": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "sectionId",
+            "fileId",
+            "path",
+            "state"
+          ],
+          "properties": {
+            "sectionId": {
+              "$ref": "#/$defs/sectionId"
+            },
+            "fileId": {
+              "$ref": "#/$defs/fileId"
+            },
+            "path": {
+              "$ref": "#/$defs/relativePath"
+            },
+            "state": {
+              "enum": [
+                "pending",
+                "batched",
+                "reflected",
+                "reference",
+                "excluded",
+                "deferred"
+              ]
+            }
+          }
+        },
+        "copies": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "sectionId",
+              "fileId",
+              "path",
+              "state"
+            ],
+            "properties": {
+              "sectionId": {
+                "$ref": "#/$defs/sectionId"
+              },
+              "fileId": {
+                "$ref": "#/$defs/fileId"
+              },
+              "path": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "state": {
+                "enum": [
+                  "pending",
+                  "batched",
+                  "reflected",
+                  "reference",
+                  "excluded",
+                  "deferred"
+                ]
+              }
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "maxItems": 20000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "label",
+              "line"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/factId"
+              },
+              "kind": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 40
+              },
+              "label": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "line": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "brief": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "batchId",
+        "root",
+        "indexHash",
+        "ledgerHash",
+        "sections",
+        "priorityRefs",
+        "chars",
+        "text",
+        "notes"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "const": "batch_brief"
+        },
+        "batchId": {
+          "$ref": "#/$defs/batchId"
+        },
+        "root": {
+          "type": "string",
+          "minLength": 1
+        },
+        "indexHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "ledgerHash": {
+          "$ref": "#/$defs/hash"
+        },
+        "sections": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/briefSection"
+          }
+        },
+        "priorityRefs": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/briefSection"
+          }
+        },
+        "chars": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "text": {
+          "type": "string"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "emptyHeadings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "path",
+              "headingPath"
+            ],
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/sectionId"
+              },
+              "path": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "headingPath": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/$defs/heading"
+                }
+              }
+            }
+          }
+        },
+        "inflight": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "$ref": "#/$defs/inflightBatch"
+          }
+        },
+        "inflightOmitted": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "inflightSuperseded": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "batchId",
+              "redoneBy"
+            ],
+            "properties": {
+              "batchId": {
+                "$ref": "#/$defs/batchId"
+              },
+              "redoneBy": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/batchId"
+                }
+              }
+            }
+          }
+        },
+        "inflightOrphaned": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "batchId",
+              "missingSectionIds"
+            ],
+            "properties": {
+              "batchId": {
+                "$ref": "#/$defs/batchId"
+              },
+              "missingSectionIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "$ref": "#/$defs/sectionId"
+                }
+              }
+            }
+          }
+        },
+        "inflightWithdrawn": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/withdrawnBatch"
+          }
+        },
+        "aiDecisionsToCarry": {
+          "type": "array",
+          "maxItems": 10,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "ledgerRevision",
+              "state",
+              "sectionIds",
+              "decidedBy",
+              "reason",
+              "evidence"
+            ],
+            "properties": {
+              "ledgerRevision": {
+                "type": "integer",
+                "minimum": 2
+              },
+              "state": {
+                "enum": [
+                  "reference",
+                  "deferred"
+                ]
+              },
+              "sectionIds": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string"
+                }
+              },
+              "decidedBy": {
+                "type": "string",
+                "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 4000,
+                "pattern": "\\S"
+              },
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "maxItems": 20,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "reference",
+                    "description"
+                  ],
+                  "properties": {
+                    "reference": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 500,
+                      "pattern": "\\S"
+                    },
+                    "description": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 1000,
+                      "pattern": "\\S"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "skeleton": {
+          "type": "object"
+        },
+        "skeletonOmitted": {
+          "type": "integer",
+          "minimum": 1
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "text",
+        "blocking"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^q_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20000
+        },
+        "blocking": {
+          "type": "boolean"
+        },
+        "relatedOpIds": {
+          "type": "array",
+          "uniqueItems": true,
+          "maxItems": 500,
+          "items": {
+            "type": "string",
+            "pattern": "^op_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    "factId": {
+      "type": "string",
+      "pattern": "^sf_[a-f0-9]{16}(?:\\.[0-9]+)?(?![\\s\\S])"
+    },
+    "plannedNode": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "tempId"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "tempId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "layer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 20
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 300
+        },
+        "key": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "sourceRefs": {
+          "$comment": "the section IDs (sec_...) and scan references (scan:...) the create_node operation cites, first token of each sourceRef",
+          "type": "array",
+          "maxItems": 50,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "slot": {
+          "type": "string",
+          "pattern": "^sl_[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+        },
+        "basis": {
+          "enum": [
+            "user_explicit",
+            "source_explicit",
+            "inferred"
+          ]
+        }
+      }
+    },
+    "inflightBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batchId",
+        "proposalId",
+        "changeSetId",
+        "state",
+        "revision",
+        "sections",
+        "folder",
+        "files",
+        "fileCount",
+        "draftLinked",
+        "plannedNodes",
+        "plannedUpdates"
+      ],
+      "properties": {
+        "batchId": {
+          "$ref": "#/$defs/batchId"
+        },
+        "proposalId": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/proposalId"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "changeSetId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "state": {
+          "enum": [
+            "unlinked",
+            "not_applied"
+          ]
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 2
+        },
+        "sections": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "folder": {
+          "type": "string"
+        },
+        "files": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "path",
+              "fileId",
+              "sections"
+            ],
+            "properties": {
+              "path": {
+                "$ref": "#/$defs/relativePath"
+              },
+              "fileId": {
+                "$ref": "#/$defs/fileId"
+              },
+              "sections": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "fileCount": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "draftLinked": {
+          "type": "boolean"
+        },
+        "plannedNodes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plannedNode"
+          }
+        },
+        "plannedUpdates": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          }
+        },
+        "sharedFolder": {
+          "type": "string"
+        },
+        "contested": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tempId",
+              "title",
+              "batchIds",
+              "owner"
+            ],
+            "properties": {
+              "tempId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "batchIds": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "$ref": "#/$defs/batchId"
+                }
+              },
+              "owner": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/batchId"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "nodeId": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "rework": {
+          "type": "boolean"
+        },
+        "reworkSections": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "reflectedBy": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "batchId",
+              "changeSetId",
+              "sections"
+            ],
+            "properties": {
+              "batchId": {
+                "$ref": "#/$defs/batchId"
+              },
+              "changeSetId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "sections": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          }
+        },
+        "alreadyCreated": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tempId",
+              "title",
+              "nodeId"
+            ],
+            "properties": {
+              "tempId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "nodeId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "changeSetId": {
+                "type": "string",
+                "minLength": 1
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "batchId": {
+                "$ref": "#/$defs/batchId"
+              },
+              "deprecated": {
+                "const": true
+              }
+            }
+          }
+        },
+        "missingSectionIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/sectionId"
+          }
+        },
+        "superseded": {
+          "const": true
+        },
+        "redoneBy": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/batchId"
+          }
+        },
+        "retiredApplied": {
+          "$ref": "#/$defs/retiredApplied"
+        },
+        "plannedEdges": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plannedEdge"
+          }
+        },
+        "plannedArtifacts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/plannedArtifact"
+          }
+        },
+        "contestedUpdates": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "batchIds",
+              "owner"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "node",
+                  "edge",
+                  "artifact"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000
+              },
+              "link": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "from",
+                  "to",
+                  "type"
+                ],
+                "properties": {
+                  "from": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "to": {
+                    "type": "string",
+                    "minLength": 1
+                  },
+                  "type": {
+                    "type": "string",
+                    "minLength": 1
+                  }
+                }
+              },
+              "batchIds": {
+                "type": "array",
+                "minItems": 2,
+                "items": {
+                  "$ref": "#/$defs/batchId"
+                }
+              },
+              "owner": {
+                "$ref": "#/$defs/batchId"
+              }
+            }
+          }
+        },
+        "sharedSources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "tempId",
+              "sourceRefs",
+              "others"
+            ],
+            "properties": {
+              "tempId": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 100
+              },
+              "title": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 300
+              },
+              "sourceRefs": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 100
+                }
+              },
+              "others": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "batchId",
+                    "tempId"
+                  ],
+                  "properties": {
+                    "batchId": {
+                      "$ref": "#/$defs/batchId"
+                    },
+                    "tempId": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 100
+                    },
+                    "title": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 300
+                    },
+                    "layer": {
+                      "type": "string",
+                      "minLength": 1,
+                      "maxLength": 20
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "withdrawnBatch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "batchId",
+        "withdrawnAt"
+      ],
+      "properties": {
+        "batchId": {
+          "$ref": "#/$defs/batchId"
+        },
+        "withdrawnAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "retiredApplied": {
+          "$ref": "#/$defs/retiredApplied"
+        }
+      }
+    },
+    "retiredApplied": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "proposalId",
+          "changeSetId"
+        ],
+        "properties": {
+          "proposalId": {
+            "$ref": "#/$defs/proposalId"
+          },
+          "changeSetId": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "plannedEdge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "action": {
+          "enum": [
+            "link_nodes",
+            "unlink_nodes",
+            "update_edge"
+          ]
+        },
+        "edgeId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "to": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 40
+        }
+      }
+    },
+    "plannedArtifact": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "opId",
+        "action"
+      ],
+      "properties": {
+        "opId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "action": {
+          "enum": [
+            "create_artifact",
+            "update_artifact",
+            "delete_artifact"
+          ]
+        },
+        "artifactId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "path": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        }
+      }
+    }
+  }
+}

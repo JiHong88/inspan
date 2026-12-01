@@ -1,0 +1,665 @@
+{
+  "about": [
+    "What the review routes answer and what their POST bodies look like, held on both sides by a test.",
+    "tests/test_gui_review.py and tests/test_gui_review_sessions.py (ContractTests) ask the real routes and fails when an answer has a field, a JSON type or a null that no sample of its route shows, or lacks one a sample shows.",
+    "review.test.mjs builds every answer of its stand-in server from these samples and fails when the page reads a field that no sample has, or asks for something that is not named here.",
+    "To change an answer: change the sample, then the side that fails. The samples of one route show, between them, every case a field can be in (null, absent, an empty list).",
+    "A route has a path and a method (GET when none is named). A POST route has `request.samples`: bodies the server takes, and exists only on a server with the review writes (`edit`: `inspan gui` without --read-only). `answer` names the route whose samples its answer follows (a prepared or abandoned batch answers with the card of `session`). `errors` are the error bodies that carry more than a code and a message, each with its HTTP status (and, for a code that has such a body, its plain form beside it).",
+    "A note the server refuses (more than `values.noteChars` characters, text that is no text or cannot be stored as UTF-8) is 400 INVALID_INPUT with `at`: {`list`: \"decisions\" (of POST /api/review/sessions) or \"items\" (of POST /api/review/defers), `index`: the place of the item in that list of the request, from 0, `field`: \"note\"}. Every other INVALID_INPUT has no `at`.",
+    "The Nodes of a cycle are named twice, in the same order: `nodeIds` and `nodeKeys` (the key a person reads; the ID when the model has no such Node). This holds for `blocked[].cycle`, for the top-level `cycle` of REVIEW_BLOCKED and for the summary's `prepareBlocked` of a confirmed cycle.",
+    "One press of [Save defers] may send several POST /api/review/defers requests, one after the other and never two at once: a draft of more than `values.deferMax` defers and undefers goes in requests of at most that many items, in the order of the draft. Each request is a record of its own and is all or nothing by itself; a client stops at the first request that is refused or not answered and says how many items the requests before it recorded.",
+    "The argument `reach` of /api/find (<dir>.<target>.<node>, the review entry of a break) has the form and the rule of lens-contract.json `values.reachArgument`, and is given alone: `arguments.alone` names what it is never given with. Such a request, and a `reach` of another form, is 400 INVALID_INPUT; a target or a Node the model does not have is 404 NOT_FOUND. Its rows are the rows of the view, the samples of this route, in the order of the way."
+  ],
+  "values": {
+    "kinds": ["suggested_edges"],
+    "views": ["queue", "deferred", "batched", "rejected"],
+    "edgeTypes": ["depends_on", "implements", "verifies", "constrained_by", "related_to"],
+    "why": ["propagates", "related_last", "hub_gain", "gain"],
+    "prepareBlocked": ["invalid_model", "confirmed_cycle"],
+    "page": 50,
+    "batchMax": 50,
+    "reasonChars": 240,
+    "sectionLimit": 100,
+    "unitLimit": 50,
+    "sessionStates": ["open", "needs_re_prepare", "applied", "abandoned", "superseded"],
+    "holdingStates": ["open", "needs_re_prepare"],
+    "decisions": ["confirm", "reject", "reopen"],
+    "deferActions": ["defer", "undefer"],
+    "blockedReasons": ["missing", "duplicate", "revision", "status", "overlap", "cycle"],
+    "sessionNotes": ["precondition_conflict", "no_approval_required"],
+    "noteChars": 490,
+    "deferMax": 1000,
+    "deferFilesMax": 5000,
+    "sessionPage": 50,
+    "approverPlaceholder": "<name>"
+  },
+  "error": {"error": {"code": "NOT_FOUND", "message": "unknown edge e_nope", "action": "inspect", "retryable": false}},
+  "errors": {
+    "decisions that cannot be prepared": {
+      "status": 409,
+      "body": {"error": {
+        "code": "REVIEW_BLOCKED", "message": "6 of 7 decisions cannot be prepared; nothing was written", "action": "inspect", "retryable": false,
+        "blocked": [
+          {"edgeId": "e_gone", "reason": "missing"},
+          {"edgeId": "e_twice", "reason": "duplicate"},
+          {"edgeId": "e_moved", "reason": "revision", "revision": 1, "currentRevision": 2},
+          {"edgeId": "e_done", "reason": "status", "decision": "confirm", "currentStatus": "confirmed"},
+          {"edgeId": "e_held", "reason": "overlap", "sessionId": "20261110T013000Z-1a2b3c4d", "sessionState": "open"},
+          {"edgeId": "e_loop", "reason": "cycle", "cycle": {"nodeIds": ["n_req_intake", "n_biz_outbound", "n_req_intake"], "nodeKeys": ["PRD-003", "BIZ-001", "PRD-003"], "edgeIds": ["e_loop", "e_outbound_intake"],
+                                                           "waiting": [{"edgeId": "e_outbound_intake", "sessionId": "20261110T013000Z-1a2b3c4d", "sessionState": "needs_re_prepare"}]}}
+        ],
+        "cycle": null
+      }}
+    },
+    "defers that cannot be saved": {
+      "status": 409,
+      "body": {"error": {
+        "code": "REVIEW_BLOCKED", "message": "1 of 2 defers cannot be saved; nothing was written", "action": "inspect", "retryable": false,
+        "blocked": [{"edgeId": "e_done", "reason": "status", "action": "defer", "currentStatus": "confirmed"}],
+        "cycle": null
+      }}
+    },
+    "confirmed Edges of the model hold a cycle": {
+      "status": 409,
+      "body": {"error": {
+        "code": "REVIEW_BLOCKED", "message": "the model holds a cycle of confirmed Edges, so no batch can be prepared; nothing was written", "action": "inspect", "retryable": false,
+        "blocked": [],
+        "cycle": {"nodeIds": ["n_biz_outbound", "n_req_intake", "n_biz_outbound"], "nodeKeys": ["BIZ-001", "PRD-003", "BIZ-001"], "edgeIds": ["e_outbound_intake", "e_intake_outbound"]}
+      }}
+    },
+    "a target changed between the checks and the compile": {
+      "status": 409,
+      "body": {"error": {
+        "code": "STALE_REVISION", "message": "stale revision: the model changed after the Proposal was written; read e_moved again and rebase", "action": "recompile", "retryable": false,
+        "staleRevisions": [
+          {"opId": "op_r001", "targetId": "e_moved", "currentRevision": 2, "changedBy": {"changeSetId": "chg_0003", "transactionId": "tx_0003"}},
+          {"opId": "op_r002", "targetId": "e_edited", "currentRevision": 3},
+          {"opId": "op_r003", "targetId": "e_gone"}
+        ]
+      }}
+    },
+    "a session that is closed": {
+      "status": 409,
+      "body": {"error": {"code": "SESSION_CLOSED", "message": "session 20261110T013000Z-1a2b3c4d is applied; only an open session or one that needs re-prepare can be abandoned or replaced", "action": "inspect", "retryable": false,
+                         "sessionId": "20261110T013000Z-1a2b3c4d", "state": "applied"}}
+    },
+    "defers that cannot be saved because the folder holds too many records": {
+      "status": 409,
+      "body": {"error": {"code": "DEFERS_FULL", "message": "/work/app/design/gui/defers holds 5000 record files, the most the server takes (5000); remove old ones there, the oldest first, then save again; nothing was written", "action": "inspect", "retryable": false,
+                         "folder": "/work/app/design/gui/defers", "files": 5000, "limit": 5000}}
+    },
+    "a write that failed half way": {
+      "status": 500,
+      "body": {"error": {"code": "WORK_WRITE_FAILED", "message": "the session folder was left as it is, without session.json it is not a session: [Errno 28] No space left on device", "action": "inspect", "retryable": false,
+                         "folder": "/work/app/design/gui/20261110T013000Z-1a2b3c4d", "written": ["draft.json", "proposal.json"]}}
+    },
+    "a work folder that cannot be written": {
+      "status": 500,
+      "body": {"error": {"code": "WORK_WRITE_FAILED", "message": "the folder cannot be created: [Errno 17] File exists: '/work/app/design/gui/defers'; nothing was written", "action": "inspect", "retryable": false,
+                         "folder": "/work/app/design/gui/defers", "written": []}}
+    },
+    "a note that is refused": {
+      "status": 400,
+      "body": {"error": {"code": "INVALID_INPUT", "message": "note must be text of at most 490 characters", "action": "fix_input", "retryable": false,
+                         "at": {"list": "decisions", "index": 1, "field": "note"}}}
+    },
+    "a request that is not valid in another way": {
+      "status": 400,
+      "body": {"error": {"code": "INVALID_INPUT", "message": "decisions must hold 1..50 items; this request has 0", "action": "fix_input", "retryable": false}}
+    }
+  },
+  "routes": {
+    "find": {
+      "path": "/api/find",
+      "arguments": {"accepted": ["kind", "view", "pair", "type", "node", "limit", "offset", "reach"], "refused": [], "alone": {"reach": ["pair", "type", "node"]}},
+      "samples": {
+        "a page of the queue": {
+          "result": {
+            "kind": "suggested_edges",
+            "view": "queue",
+            "items": [
+              {
+                "id": "e_intake_outbound", "revision": 1, "type": "depends_on", "status": "suggested",
+                "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft", "standing": "draft"},
+                "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "process", "lifecycle": "approved", "standing": "confirmed"},
+                "reason": "Return intake hands the goods back to the outbound flow",
+                "reasonTruncated": false,
+                "gain": 3, "fillsEmpty": true, "closesCycle": false,
+                "reverse": null, "reverseOthers": [],
+                "hub": "n_biz_outbound", "hubGain": 5, "hubRows": 2,
+                "lane": "L2-L1-depends_on",
+                "why": ["propagates", "hub_gain", "gain"]
+              },
+              {
+                "id": "e_screen_intake", "revision": 2, "type": "related_to", "status": "suggested",
+                "from": {"id": "n_ux_picking", "key": "UX-001", "title": "Picking screen", "layer": "L3", "type": "user_flow", "lifecycle": "draft", "standing": "draft"},
+                "to": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft", "standing": "draft"},
+                "reason": "The first 240 characters of a long reason",
+                "reasonTruncated": true,
+                "gain": 0, "fillsEmpty": false, "closesCycle": false,
+                "reverse": {"id": "e_intake_screen", "type": "constrained_by", "status": "confirmed", "cycle": false},
+                "reverseOthers": [{"id": "e_intake_screen_too", "type": "related_to", "status": "suggested", "cycle": false}],
+                "hub": "n_req_intake", "hubGain": 0, "hubRows": 1,
+                "lane": "L3-L2-related_to",
+                "why": ["related_last"]
+              }
+            ],
+            "total": 2, "limit": 50, "offset": 0,
+            "lanes": [{"id": "L2-L1-depends_on", "rows": 1}, {"id": "L3-L2-related_to", "rows": 1}]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 1.2,
+                  "cli": "inspan edges --status suggested --project /work/app"}
+        },
+        "a view with no rows": {
+          "result": {"kind": "suggested_edges", "view": "rejected", "items": [], "total": 0, "limit": 50, "offset": 0, "lanes": []},
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.3,
+                  "cli": "inspan edges --status suggested --project /work/app"}
+        },
+        "a page of the batched view": {
+          "result": {
+            "kind": "suggested_edges",
+            "view": "batched",
+            "items": [
+              {
+                "id": "e_screen_outbound", "revision": 1, "type": "depends_on", "status": "suggested",
+                "from": {"id": "n_ux_picking", "key": "UX-001", "title": "Picking screen", "layer": "L3", "type": "user_flow", "lifecycle": "draft", "standing": "draft"},
+                "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "process", "lifecycle": "approved", "standing": "confirmed"},
+                "reason": "The picking screen starts the outbound flow",
+                "reasonTruncated": false,
+                "gain": 1, "fillsEmpty": false, "closesCycle": false,
+                "reverse": null, "reverseOthers": [],
+                "hub": "n_biz_outbound", "hubGain": 1, "hubRows": 1,
+                "lane": "L3-L1-depends_on",
+                "why": ["propagates", "hub_gain", "gain"],
+                "session": {"id": "20261110T013000Z-1a2b3c4d", "state": "open", "decision": "confirm"}
+              },
+              {
+                "id": "e_old_rule", "revision": 3, "type": "constrained_by", "status": "rejected",
+                "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft", "standing": "draft"},
+                "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "process", "lifecycle": "approved", "standing": "confirmed"},
+                "reason": "An older rule of the outbound flow",
+                "reasonTruncated": false,
+                "gain": 0, "fillsEmpty": false, "closesCycle": false,
+                "reverse": null, "reverseOthers": [],
+                "hub": "n_biz_outbound", "hubGain": 0, "hubRows": 1,
+                "lane": "L2-L1-constrained_by",
+                "why": ["propagates"],
+                "session": {"id": "20261109T220000Z-0f0e0d0c", "state": "needs_re_prepare", "decision": "reopen"}
+              }
+            ],
+            "total": 2, "limit": 50, "offset": 0,
+            "lanes": [{"id": "L3-L1-depends_on", "rows": 1}, {"id": "L2-L1-constrained_by", "rows": 1}]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.9,
+                  "cli": "inspan edges --status suggested --project /work/app"}
+        },
+        "a page of the deferred view": {
+          "result": {
+            "kind": "suggested_edges",
+            "view": "deferred",
+            "items": [
+              {
+                "id": "e_screen_rule", "revision": 2, "type": "related_to", "status": "suggested",
+                "from": {"id": "n_ux_picking", "key": "UX-001", "title": "Picking screen", "layer": "L3", "type": "user_flow", "lifecycle": "draft", "standing": "draft"},
+                "to": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft", "standing": "draft"},
+                "reason": "The screen mentions the intake rule",
+                "reasonTruncated": false,
+                "gain": 0, "fillsEmpty": false, "closesCycle": false,
+                "reverse": null, "reverseOthers": [],
+                "hub": "n_req_intake", "hubGain": 0, "hubRows": 2,
+                "lane": "L3-L2-related_to",
+                "why": ["related_last"],
+                "defer": {"note": "ask the UX team", "recordedAt": "2026-11-10T01:30:00.123456Z"}
+              },
+              {
+                "id": "e_screen_rule_two", "revision": 1, "type": "related_to", "status": "suggested",
+                "from": {"id": "n_ux_packing", "key": "UX-002", "title": "Packing screen", "layer": "L3", "type": "user_flow", "lifecycle": "draft", "standing": "draft"},
+                "to": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft", "standing": "draft"},
+                "reason": "The packing screen mentions it too",
+                "reasonTruncated": false,
+                "gain": 0, "fillsEmpty": false, "closesCycle": false,
+                "reverse": null, "reverseOthers": [],
+                "hub": "n_req_intake", "hubGain": 0, "hubRows": 2,
+                "lane": "L3-L2-related_to",
+                "why": ["related_last"],
+                "defer": {"note": null, "recordedAt": "2026-11-10T01:30:00.123456Z"}
+              }
+            ],
+            "total": 2, "limit": 50, "offset": 0,
+            "lanes": [{"id": "L3-L2-related_to", "rows": 2}]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.9,
+                  "cli": "inspan edges --status suggested --project /work/app"}
+        }
+      }
+    },
+    "summary": {
+      "path": "/api/review/summary",
+      "samples": {
+        "a batch could be prepared": {
+          "result": {
+            "total": 2, "batchMax": 50,
+            "views": {"queue": 2, "deferred": 3, "batched": 0, "rejected": 1},
+            "canPrepare": true, "prepareBlocked": null, "validation": "passed",
+            "lanes": [
+              {"id": "L2-L1-depends_on", "from": "L2", "to": "L1", "type": "depends_on",
+               "suggested": 3, "confirmed": 5, "rejected": 1, "remaining": 1, "progress": 0.6667, "place": 1},
+              {"id": "L1-L0-implements", "from": "L1", "to": "L0", "type": "implements",
+               "suggested": 1, "confirmed": 4, "rejected": 0, "remaining": 0, "progress": 0.8, "place": null},
+              {"id": "L3-L2-related_to", "from": "L3", "to": "L2", "type": "related_to",
+               "suggested": 1, "confirmed": 0, "rejected": 0, "remaining": 1, "progress": 0.0, "place": 2}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.4,
+                  "cli": {"validate": "inspan validate --project /work/app", "edges": "inspan edges --status suggested --project /work/app"}}
+        },
+        "the model does not validate": {
+          "result": {
+            "total": 1, "batchMax": 50,
+            "views": {"queue": 1, "deferred": 0, "batched": 0, "rejected": 0},
+            "canPrepare": false, "prepareBlocked": {"reason": "invalid_model", "errors": 2}, "validation": "failed",
+            "lanes": [{"id": "L2-L1-depends_on", "from": "L2", "to": "L1", "type": "depends_on",
+                       "suggested": 1, "confirmed": 0, "rejected": 0, "remaining": 1, "progress": 0.0, "place": 1}]
+          },
+          "gui": {"snapshotHash": "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9", "generation": 2, "cached": false, "elapsedMs": 18.8,
+                  "cli": {"validate": "inspan validate --project /work/app", "edges": "inspan edges --status suggested --project /work/app"}}
+        },
+        "confirmed Edges hold a cycle": {
+          "result": {
+            "total": 1, "batchMax": 50,
+            "views": {"queue": 1, "deferred": 0, "batched": 0, "rejected": 0},
+            "canPrepare": false,
+            "prepareBlocked": {"reason": "confirmed_cycle", "nodeIds": ["n_biz_outbound", "n_req_intake", "n_biz_outbound"],
+                               "nodeKeys": ["BIZ-001", "PRD-003", "BIZ-001"], "edgeIds": ["e_outbound_intake", "e_intake_outbound"]},
+            "validation": "passed",
+            "lanes": [{"id": "L2-L1-depends_on", "from": "L2", "to": "L1", "type": "depends_on",
+                       "suggested": 1, "confirmed": 1, "rejected": 0, "remaining": 1, "progress": 0.5, "place": 1}]
+          },
+          "gui": {"snapshotHash": "0a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f9", "generation": 2, "cached": true, "elapsedMs": 0.4,
+                  "cli": {"validate": "inspan validate --project /work/app", "edges": "inspan edges --status suggested --project /work/app"}}
+        }
+      }
+    },
+    "edge": {
+      "path": "/api/review/edges/{id}",
+      "opaque": ["result.edge.from.content", "result.edge.to.content"],
+      "samples": {
+        "an Edge whose ChangeSet cites a document part and a code file": {
+          "result": {
+            "edge": {
+              "id": "e_intake_outbound", "revision": 1, "type": "depends_on", "status": "suggested", "origin": "ai",
+              "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft",
+                       "revision": 1, "summary": "A shipper hands goods back", "content": {"description": "The shipper registers a return.", "acceptanceCriteria": ["A return has a reason."]}, "standing": "draft"},
+              "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "process", "lifecycle": "approved",
+                     "revision": 2, "summary": null, "content": {}, "standing": "confirmed"},
+              "reason": "The whole reason, however long it is",
+              "reasonTruncated": false,
+              "gain": 3, "fillsEmpty": true, "closesCycle": false,
+              "reverse": null, "reverseOthers": [],
+              "hub": "n_biz_outbound", "lane": "L2-L1-depends_on"
+            },
+            "changeSet": {"id": "chg_0001", "appliedAt": "2026-11-09T12:09:17Z", "createdAt": "2026-11-09T12:09:15Z", "summary": "b_001: modelled the returns", "operationId": "op_edge_005"},
+            "sourceRefs": ["sec_508714eaf8a15091 the rule", "scan:f_26d9fea4dce63be5", "spoken in a meeting"],
+            "evidence": {
+              "ledger": true, "fallback": false, "batchId": "b_001",
+              "sections": [
+                {"id": "sec_508714eaf8a15091", "path": "docs/requirements.md", "anchor": "returns", "headingPath": ["Requirements", "Returns"],
+                 "wholeFile": false, "artifactId": null, "units": [], "unitTotal": 0},
+                {"id": "sec_77aa00bb11cc22dd", "path": "src/returns/intake.ts", "anchor": null, "headingPath": [],
+                 "wholeFile": true, "artifactId": "a_0175f410da4e566b8d14816a4e67a4a3", "units": ["createReturn", "cancelReturn"], "unitTotal": 2}
+              ],
+              "sectionTotal": 2,
+              "unresolved": ["spoken in a meeting"],
+              "error": null
+            }
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1,
+                  "cli": {"history": "inspan log --entity edge --target e_intake_outbound --project /work/app", "changeSet": "inspan trace chg_0001 --project /work/app"}}
+        },
+        "an Edge that no ChangeSet created, on a server without a ledger": {
+          "result": {
+            "edge": {
+              "id": "e_screen_intake", "revision": 2, "type": "related_to", "status": "suggested", "origin": "import",
+              "from": {"id": "n_ux_picking", "key": "UX-001", "title": "Picking screen", "layer": "L3", "type": "user_flow", "lifecycle": "draft",
+                       "revision": 1, "summary": null, "content": {"steps": ["Scan", "Pick"]}, "standing": "draft"},
+              "to": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft",
+                     "revision": 1, "summary": "A shipper hands goods back", "content": {"description": "The shipper registers a return."}, "standing": "draft"},
+              "reason": "The whole reason, however long it is",
+              "reasonTruncated": false,
+              "gain": 0, "fillsEmpty": false, "closesCycle": false,
+              "reverse": {"id": "e_intake_screen", "type": "constrained_by", "status": "confirmed", "cycle": false},
+              "reverseOthers": [{"id": "e_intake_screen_too", "type": "related_to", "status": "suggested", "cycle": false}],
+              "hub": "n_req_intake", "lane": "L3-L2-related_to"
+            },
+            "changeSet": null,
+            "sourceRefs": [],
+            "evidence": {"ledger": false, "fallback": false, "batchId": null, "sections": [], "sectionTotal": 0, "unresolved": [], "error": null}
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1,
+                  "cli": {"history": "inspan log --entity edge --target e_screen_intake --project /work/app"}}
+        },
+        "a ChangeSet record that says little, and a ledger that cannot be read": {
+          "result": {
+            "edge": {
+              "id": "e_intake_outbound", "revision": 1, "type": "depends_on", "status": "rejected", "origin": "ai",
+              "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2", "type": "requirement", "lifecycle": "draft",
+                       "revision": 1, "summary": null, "content": {}, "standing": "draft"},
+              "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "process", "lifecycle": "approved",
+                     "revision": 2, "summary": null, "content": {}, "standing": "confirmed"},
+              "reason": "The whole reason, however long it is",
+              "reasonTruncated": false,
+              "gain": 2, "fillsEmpty": false, "closesCycle": true,
+              "reverse": null, "reverseOthers": [],
+              "hub": "n_biz_outbound", "lane": "L2-L1-depends_on"
+            },
+            "changeSet": {"id": "chg_0002", "appliedAt": null, "createdAt": "2026-01-01T00:00:00Z", "summary": null, "operationId": "op_edge_001"},
+            "sourceRefs": [],
+            "evidence": {"ledger": true, "fallback": false, "batchId": null, "sections": [], "sectionTotal": 0, "unresolved": [],
+                         "error": {"code": "INVALID_INPUT", "message": "input file not found: /work/ledger.json"}}
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1,
+                  "cli": {"history": "inspan log --entity edge --target e_intake_outbound --project /work/app", "changeSet": "inspan trace chg_0002 --project /work/app"}}
+        }
+      }
+    },
+    "sessions": {
+      "path": "/api/review/sessions",
+      "arguments": {"accepted": ["limit", "offset"], "refused": []},
+      "samples": {
+        "sessions of every state, the ones that hold Edges first": {
+          "result": {
+            "items": [
+              {
+                "id": "20261110T013000Z-1a2b3c4d", "state": "open", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+                "folder": "/work/app/design/gui/20261110T013000Z-1a2b3c4d",
+                "proposalId": "prop_guirev_20261110T013000Z-1a2b3c4d", "changeSetId": "chg_1d52e5b8f31d5e71b85814c1d32f55f9",
+                "requestHash": "fa012002bb8261e9dd8c923de24b607e7a8c57c16fc70487e237d7c0087b0c18", "hash8": "fa012002",
+                "counts": {"confirm": 1, "reject": 1, "reopen": 1}, "impactCount": 2, "approvalRequired": true,
+                "commands": {"run": "inspan apply /work/app/design/gui/20261110T013000Z-1a2b3c4d/prepared.json --approve --project /work/app",
+                             "approve": "inspan approve /work/app/design/gui/20261110T013000Z-1a2b3c4d/prepared.json --out /work/app/design/gui/20261110T013000Z-1a2b3c4d/approval.json --by <name>",
+                             "apply": "inspan apply /work/app/design/gui/20261110T013000Z-1a2b3c4d/prepared.json --approval /work/app/design/gui/20261110T013000Z-1a2b3c4d/approval.json --project /work/app",
+                             "approverPlaceholder": "<name>"},
+                "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+                "supersedes": null, "supersededBy": null, "canPrepareAgain": true, "canAbandon": true,
+                "notes": ["precondition_conflict"]
+              },
+              {
+                "id": "20261110T011500Z-2b3c4d5e", "state": "needs_re_prepare", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+                "folder": "/work/app/design/gui/20261110T011500Z-2b3c4d5e",
+                "proposalId": "prop_guirev_20261110T011500Z-2b3c4d5e", "changeSetId": "chg_2d52e5b8f31d5e71b85814c1d32f55f9",
+                "requestHash": "1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a", "hash8": "1b2c3d4e",
+                "counts": {"confirm": 2, "reject": 0, "reopen": 0}, "impactCount": 0, "approvalRequired": true,
+                "commands": {"run": "inspan apply /work/app/design/gui/20261110T011500Z-2b3c4d5e/prepared.json --approve --project /work/app",
+                             "approve": "inspan approve /work/app/design/gui/20261110T011500Z-2b3c4d5e/prepared.json --out /work/app/design/gui/20261110T011500Z-2b3c4d5e/approval.json --by <name>",
+                             "apply": "inspan apply /work/app/design/gui/20261110T011500Z-2b3c4d5e/prepared.json --approval /work/app/design/gui/20261110T011500Z-2b3c4d5e/approval.json --project /work/app",
+                             "approverPlaceholder": "<name>"},
+                "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+                "supersedes": "20261109T220000Z-0f0e0d0c", "supersededBy": null, "canPrepareAgain": true, "canAbandon": true,
+                "notes": []
+              },
+              {
+                "id": "20261110T010000Z-3c4d5e6f", "state": "applied", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+                "folder": "/work/app/design/gui/20261110T010000Z-3c4d5e6f",
+                "proposalId": "prop_guirev_20261110T010000Z-3c4d5e6f", "changeSetId": "chg_3d52e5b8f31d5e71b85814c1d32f55f9",
+                "requestHash": "2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b", "hash8": "2c3d4e5f",
+                "counts": {"confirm": 0, "reject": 1, "reopen": 0}, "impactCount": 0, "approvalRequired": false,
+                "commands": {"run": "inspan apply /work/app/design/gui/20261110T010000Z-3c4d5e6f/prepared.json --project /work/app",
+                             "approve": null,
+                             "apply": "inspan apply /work/app/design/gui/20261110T010000Z-3c4d5e6f/prepared.json --project /work/app",
+                             "approverPlaceholder": "<name>"},
+                "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+                "supersedes": null, "supersededBy": null, "canPrepareAgain": false, "canAbandon": false,
+                "notes": ["no_approval_required"]
+              },
+              {
+                "id": "20261110T004500Z-4d5e6f70", "state": "abandoned", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": "2026-11-10T01:40:00Z",
+                "folder": "/work/app/design/gui/20261110T004500Z-4d5e6f70",
+                "proposalId": "prop_guirev_20261110T004500Z-4d5e6f70", "changeSetId": "chg_4d52e5b8f31d5e71b85814c1d32f55f9",
+                "requestHash": "3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c", "hash8": "3d4e5f60",
+                "counts": {"confirm": 1, "reject": 0, "reopen": 0}, "impactCount": 1, "approvalRequired": true,
+                "commands": {"run": "inspan apply /work/app/design/gui/20261110T004500Z-4d5e6f70/prepared.json --approve --project /work/app",
+                             "approve": "inspan approve /work/app/design/gui/20261110T004500Z-4d5e6f70/prepared.json --out /work/app/design/gui/20261110T004500Z-4d5e6f70/approval.json --by <name>",
+                             "apply": "inspan apply /work/app/design/gui/20261110T004500Z-4d5e6f70/prepared.json --approval /work/app/design/gui/20261110T004500Z-4d5e6f70/approval.json --project /work/app",
+                             "approverPlaceholder": "<name>"},
+                "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+                "supersedes": null, "supersededBy": null, "canPrepareAgain": false, "canAbandon": false,
+                "notes": []
+              },
+              {
+                "id": "20261109T220000Z-0f0e0d0c", "state": "superseded", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+                "folder": "/work/app/design/gui/20261109T220000Z-0f0e0d0c",
+                "proposalId": "prop_guirev_20261109T220000Z-0f0e0d0c", "changeSetId": "chg_77aa5b8f31d5e71b85814c1d32f55f00",
+                "requestHash": "0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d", "hash8": "0c9d8e7f",
+                "counts": {"confirm": 2, "reject": 0, "reopen": 0}, "impactCount": 0, "approvalRequired": true,
+                "commands": {"run": "inspan apply /work/app/design/gui/20261109T220000Z-0f0e0d0c/prepared.json --approve --project /work/app",
+                             "approve": "inspan approve /work/app/design/gui/20261109T220000Z-0f0e0d0c/prepared.json --out /work/app/design/gui/20261109T220000Z-0f0e0d0c/approval.json --by <name>",
+                             "apply": "inspan apply /work/app/design/gui/20261109T220000Z-0f0e0d0c/prepared.json --approval /work/app/design/gui/20261109T220000Z-0f0e0d0c/approval.json --project /work/app",
+                             "approverPlaceholder": "<name>"},
+                "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+                "supersedes": null, "supersededBy": "20261110T011500Z-2b3c4d5e", "canPrepareAgain": false, "canAbandon": false,
+                "notes": []
+              }
+            ],
+            "total": 5, "limit": 50, "offset": 0,
+            "states": {"open": 1, "needs_re_prepare": 1, "applied": 1, "abandoned": 1, "superseded": 1},
+            "workDir": "/work/app/design/gui", "workDirExists": true, "ignored": 1
+          },
+          "gui": {"edit": true, "workDir": "/work/app/design/gui", "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3}
+        },
+        "no session yet, on a server started with --read-only": {
+          "result": {"items": [], "total": 0, "limit": 50, "offset": 0,
+                     "states": {"open": 0, "needs_re_prepare": 0, "applied": 0, "abandoned": 0, "superseded": 0},
+                     "workDir": "/work/app/design/gui", "workDirExists": false, "ignored": 0},
+          "gui": {"edit": false, "workDir": "/work/app/design/gui", "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1}
+        }
+      }
+    },
+    "session": {
+      "path": "/api/review/sessions/{id}",
+      "opaque": ["result.approvalRequirement"],
+      "samples": {
+        "an open batch that needs an approval":
+        {
+          "result": {
+            "id": "20261110T013000Z-1a2b3c4d", "state": "open", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+            "folder": "/work/app/design/gui/20261110T013000Z-1a2b3c4d",
+            "proposalId": "prop_guirev_20261110T013000Z-1a2b3c4d", "changeSetId": "chg_1d52e5b8f31d5e71b85814c1d32f55f9",
+            "requestHash": "fa012002bb8261e9dd8c923de24b607e7a8c57c16fc70487e237d7c0087b0c18", "hash8": "fa012002",
+            "counts": {"confirm": 1, "reject": 1, "reopen": 1}, "impactCount": 2, "approvalRequired": true,
+            "approvalRequirement": {
+              "required": true, "effectiveMode": "balanced", "layerModes": {"L1": "balanced", "L2": "balanced", "L3": "balanced"},
+              "nodeIds": ["n_biz_outbound", "n_req_intake", "n_ux_picking"], "riskFlags": [], "explicitRiskFlags": [],
+              "balancedReviewReasons": ["confirmed_relationship", "non_draft_node", "relationship_update"],
+              "requiredBy": [
+                {"rule": "balanced_review", "reason": "confirmed_relationship", "operationIds": ["op_r001"], "message": "Balanced: creates or confirms a confirmed relation"},
+                {"rule": "balanced_review", "reason": "non_draft_node", "nodeIds": ["n_biz_outbound"], "message": "Balanced: touches a Node that is not draft (before or after)"},
+                {"rule": "balanced_review", "reason": "relationship_update", "operationIds": ["op_r001", "op_r002", "op_r003"], "message": "Balanced: changes an existing Edge"}
+              ]
+            },
+            "decisions": [
+              {"edgeId": "e_intake_outbound", "operationId": "op_r001", "decision": "confirm", "revision": 1, "note": "checked against the spec", "type": "depends_on",
+               "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1"},
+               "statusBefore": "suggested", "statusAfter": "confirmed", "current": {"revision": 1, "status": "suggested"}},
+              {"edgeId": "e_screen_intake", "operationId": "op_r002", "decision": "reject", "revision": 2, "note": null, "type": "related_to",
+               "from": {"id": "n_ux_picking", "key": "UX-001", "title": "Picking screen", "layer": "L3"},
+               "to": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "statusBefore": "suggested", "statusAfter": "rejected", "current": {"revision": 2, "status": "suggested"}},
+              {"edgeId": "e_old_rule", "operationId": "op_r003", "decision": "reopen", "revision": 3, "note": null, "type": "constrained_by",
+               "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1"},
+               "statusBefore": "rejected", "statusAfter": "suggested", "current": {"revision": 3, "status": "rejected"}}
+            ],
+            "commands": {"run": "inspan apply /work/app/design/gui/20261110T013000Z-1a2b3c4d/prepared.json --approve --project /work/app",
+                         "approve": "inspan approve /work/app/design/gui/20261110T013000Z-1a2b3c4d/prepared.json --out /work/app/design/gui/20261110T013000Z-1a2b3c4d/approval.json --by <name>",
+                         "apply": "inspan apply /work/app/design/gui/20261110T013000Z-1a2b3c4d/prepared.json --approval /work/app/design/gui/20261110T013000Z-1a2b3c4d/approval.json --project /work/app",
+                         "approverPlaceholder": "<name>"},
+            "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+            "supersedes": null, "supersededBy": null, "canPrepareAgain": true, "canAbandon": true,
+            "notes": ["precondition_conflict"]
+          },
+          "gui": {"edit": true, "workDir": "/work/app/design/gui", "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3}
+        },
+        "a batch that needed no approval and replaced another, applied; one of its Edges is gone since":
+        {
+          "result": {
+            "id": "20261110T010000Z-3c4d5e6f", "state": "applied", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+            "folder": "/work/app/design/gui/20261110T010000Z-3c4d5e6f",
+            "proposalId": "prop_guirev_20261110T010000Z-3c4d5e6f", "changeSetId": "chg_3d52e5b8f31d5e71b85814c1d32f55f9",
+            "requestHash": "2c3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b", "hash8": "2c3d4e5f",
+            "counts": {"confirm": 1, "reject": 1, "reopen": 0}, "impactCount": 0, "approvalRequired": false,
+            "approvalRequirement": {"required": false, "effectiveMode": "autonomous", "layerModes": {"L1": "autonomous", "L2": "autonomous"},
+                                    "nodeIds": ["n_biz_outbound", "n_req_intake"], "riskFlags": [], "explicitRiskFlags": [], "requiredBy": []},
+            "decisions": [
+              {"edgeId": "e_intake_outbound", "operationId": "op_r001", "decision": "confirm", "revision": 1, "note": "checked against the spec", "type": "depends_on",
+               "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1"},
+               "statusBefore": "suggested", "statusAfter": "confirmed", "current": {"revision": 2, "status": "confirmed"}},
+              {"edgeId": "e_screen_intake", "operationId": "op_r002", "decision": "reject", "revision": 2, "note": null, "type": "related_to",
+               "from": {"id": "n_ux_picking", "key": "UX-001", "title": "Picking screen", "layer": "L3"},
+               "to": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "statusBefore": "suggested", "statusAfter": "rejected", "current": null}
+            ],
+            "commands": {"run": "inspan apply /work/app/design/gui/20261110T010000Z-3c4d5e6f/prepared.json --project /work/app",
+                         "approve": null,
+                         "apply": "inspan apply /work/app/design/gui/20261110T010000Z-3c4d5e6f/prepared.json --project /work/app",
+                         "approverPlaceholder": "<name>"},
+            "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+            "supersedes": "20261109T220000Z-0f0e0d0c", "supersededBy": null, "canPrepareAgain": false, "canAbandon": false,
+            "notes": ["no_approval_required"]
+          },
+          "gui": {"edit": true, "workDir": "/work/app/design/gui", "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3}
+        },
+        "a batch that was replaced":
+        {
+          "result": {
+            "id": "20261109T220000Z-0f0e0d0c", "state": "superseded", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": null,
+            "folder": "/work/app/design/gui/20261109T220000Z-0f0e0d0c",
+            "proposalId": "prop_guirev_20261109T220000Z-0f0e0d0c", "changeSetId": "chg_77aa5b8f31d5e71b85814c1d32f55f00",
+            "requestHash": "0c9d8e7f6a5b4c3d2e1f0a9b8c7d6e5f4a3b2c1d0e9f8a7b6c5d4e3f2a1b0c9d", "hash8": "0c9d8e7f",
+            "counts": {"confirm": 1, "reject": 0, "reopen": 0}, "impactCount": 0, "approvalRequired": true,
+            "approvalRequirement": {
+              "required": true, "effectiveMode": "balanced", "layerModes": {"L1": "balanced", "L2": "balanced", "L3": "balanced"},
+              "nodeIds": ["n_biz_outbound", "n_req_intake", "n_ux_picking"], "riskFlags": [], "explicitRiskFlags": [],
+              "balancedReviewReasons": ["confirmed_relationship", "non_draft_node", "relationship_update"],
+              "requiredBy": [
+                {"rule": "balanced_review", "reason": "confirmed_relationship", "operationIds": ["op_r001"], "message": "Balanced: creates or confirms a confirmed relation"},
+                {"rule": "balanced_review", "reason": "non_draft_node", "nodeIds": ["n_biz_outbound"], "message": "Balanced: touches a Node that is not draft (before or after)"},
+                {"rule": "balanced_review", "reason": "relationship_update", "operationIds": ["op_r001", "op_r002", "op_r003"], "message": "Balanced: changes an existing Edge"}
+              ]
+            },
+            "decisions": [
+              {"edgeId": "e_intake_outbound", "operationId": "op_r001", "decision": "confirm", "revision": 1, "note": "checked against the spec", "type": "depends_on",
+               "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1"},
+               "statusBefore": "suggested", "statusAfter": "confirmed", "current": {"revision": 1, "status": "suggested"}}
+            ],
+            "commands": {"run": "inspan apply /work/app/design/gui/20261109T220000Z-0f0e0d0c/prepared.json --approve --project /work/app",
+                         "approve": "inspan approve /work/app/design/gui/20261109T220000Z-0f0e0d0c/prepared.json --out /work/app/design/gui/20261109T220000Z-0f0e0d0c/approval.json --by <name>",
+                         "apply": "inspan apply /work/app/design/gui/20261109T220000Z-0f0e0d0c/prepared.json --approval /work/app/design/gui/20261109T220000Z-0f0e0d0c/approval.json --project /work/app",
+                         "approverPlaceholder": "<name>"},
+            "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+            "supersedes": null, "supersededBy": "20261110T011500Z-2b3c4d5e", "canPrepareAgain": false, "canAbandon": false,
+            "notes": []
+          },
+          "gui": {"edit": true, "workDir": "/work/app/design/gui", "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3}
+        },
+        "a batch that was abandoned":
+        {
+          "result": {
+            "id": "20261110T004500Z-4d5e6f70", "state": "abandoned", "createdAt": "2026-11-10T01:30:00Z", "abandonedAt": "2026-11-10T01:40:00Z",
+            "folder": "/work/app/design/gui/20261110T004500Z-4d5e6f70",
+            "proposalId": "prop_guirev_20261110T004500Z-4d5e6f70", "changeSetId": "chg_4d52e5b8f31d5e71b85814c1d32f55f9",
+            "requestHash": "3d4e5f60718293a4b5c6d7e8f90a1b2c3d4e5f60718293a4b5c6d7e8f90a1b2c", "hash8": "3d4e5f60",
+            "counts": {"confirm": 1, "reject": 0, "reopen": 0}, "impactCount": 1, "approvalRequired": true,
+            "approvalRequirement": {
+              "required": true, "effectiveMode": "balanced", "layerModes": {"L1": "balanced", "L2": "balanced", "L3": "balanced"},
+              "nodeIds": ["n_biz_outbound", "n_req_intake", "n_ux_picking"], "riskFlags": [], "explicitRiskFlags": [],
+              "balancedReviewReasons": ["confirmed_relationship", "non_draft_node", "relationship_update"],
+              "requiredBy": [
+                {"rule": "balanced_review", "reason": "confirmed_relationship", "operationIds": ["op_r001"], "message": "Balanced: creates or confirms a confirmed relation"},
+                {"rule": "balanced_review", "reason": "non_draft_node", "nodeIds": ["n_biz_outbound"], "message": "Balanced: touches a Node that is not draft (before or after)"},
+                {"rule": "balanced_review", "reason": "relationship_update", "operationIds": ["op_r001", "op_r002", "op_r003"], "message": "Balanced: changes an existing Edge"}
+              ]
+            },
+            "decisions": [
+              {"edgeId": "e_intake_outbound", "operationId": "op_r001", "decision": "confirm", "revision": 1, "note": "checked against the spec", "type": "depends_on",
+               "from": {"id": "n_req_intake", "key": "PRD-001", "title": "Return intake", "layer": "L2"},
+               "to": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1"},
+               "statusBefore": "suggested", "statusAfter": "confirmed", "current": {"revision": 1, "status": "suggested"}}
+            ],
+            "commands": {"run": "inspan apply /work/app/design/gui/20261110T004500Z-4d5e6f70/prepared.json --approve --project /work/app",
+                         "approve": "inspan approve /work/app/design/gui/20261110T004500Z-4d5e6f70/prepared.json --out /work/app/design/gui/20261110T004500Z-4d5e6f70/approval.json --by <name>",
+                         "apply": "inspan apply /work/app/design/gui/20261110T004500Z-4d5e6f70/prepared.json --approval /work/app/design/gui/20261110T004500Z-4d5e6f70/approval.json --project /work/app",
+                         "approverPlaceholder": "<name>"},
+            "explicitApproval": {"configKey": "approval.requiresExplicitApprovalForOperations", "operationTypes": ["edge.confirm", "edge.update"]},
+            "supersedes": null, "supersededBy": null, "canPrepareAgain": false, "canAbandon": false,
+            "notes": []
+          },
+          "gui": {"edit": true, "workDir": "/work/app/design/gui", "snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3}
+        }
+      }
+    },
+    "prepare": {
+      "path": "/api/review/sessions",
+      "method": "POST",
+      "edit": true,
+      "request": {
+        "samples": {
+          "a batch of three decisions": {
+            "decisions": [
+              {"edgeId": "e_intake_outbound", "decision": "confirm", "revision": 1, "note": "checked against the spec"},
+              {"edgeId": "e_screen_intake", "decision": "reject", "revision": 2, "note": null},
+              {"edgeId": "e_old_rule", "decision": "reopen", "revision": 3}
+            ]
+          },
+          "a batch that replaces a session": {
+            "decisions": [{"edgeId": "e_intake_outbound", "decision": "confirm", "revision": 1}],
+            "supersedes": "20261109T220000Z-0f0e0d0c"
+          },
+          "a batch that replaces none": {
+            "decisions": [{"edgeId": "e_intake_outbound", "decision": "reject", "revision": 1, "note": "the other way round"}],
+            "supersedes": null
+          }
+        }
+      },
+      "answer": "session",
+      "samples": {}
+    },
+    "abandon": {
+      "path": "/api/review/sessions/{id}/abandon",
+      "method": "POST",
+      "edit": true,
+      "request": {"samples": {"no field": {}}},
+      "answer": "session",
+      "samples": {}
+    },
+    "defers": {
+      "path": "/api/review/defers",
+      "method": "POST",
+      "edit": true,
+      "request": {
+        "samples": {
+          "a defer with a note and an undefer": {
+            "items": [
+              {"edgeId": "e_screen_rule", "revision": 2, "action": "defer", "note": "ask the UX team"},
+              {"edgeId": "e_screen_rule_two", "revision": 1, "action": "undefer", "note": null},
+              {"edgeId": "e_screen_intake", "revision": 2, "action": "defer"}
+            ]
+          }
+        }
+      },
+      "samples": {
+        "the defers were saved": {
+          "result": {"file": "20261110T013000123456Z-9f8e7d6c.json", "recordedAt": "2026-11-10T01:30:00.123456Z", "defer": 2, "undefer": 1,
+                     "inForce": [
+                       {"edgeId": "e_screen_rule", "revision": 2, "deferred": true},
+                       {"edgeId": "e_screen_rule_two", "revision": 1, "deferred": false},
+                       {"edgeId": "e_screen_intake", "revision": 2, "deferred": true}
+                     ]},
+          "gui": {"edit": true, "workDir": "/work/app/design/gui"}
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "schemaVersion": "0.0.1",
+  "layers": {
+    "L0": {"name": {"en": "Foundation", "ko": "원칙"}, "light": "#8f75cd", "dark": "#b9a3f5", "text": {"light": "#6b50a4", "dark": "#b9a3f5"}},
+    "L1": {"name": {"en": "Domain", "ko": "도메인"}, "light": "#009b9f", "dark": "#38c9ce", "text": {"light": "#007275", "dark": "#38c9ce"}},
+    "L2": {"name": {"en": "Product", "ko": "제품"}, "light": "#259f6c", "dark": "#68ca99", "text": {"light": "#00764c", "dark": "#68ca99"}},
+    "L3": {"name": {"en": "UX", "ko": "UX"}, "light": "#779431", "dark": "#a3bf68", "text": {"light": "#556e00", "dark": "#a3bf68"}},
+    "L4": {"name": {"en": "System Design", "ko": "시스템 설계"}, "light": "#ac8000", "dark": "#d6ac53", "text": {"light": "#7f5d00", "dark": "#d6ac53"}},
+    "L5": {"name": {"en": "Engineering", "ko": "엔지니어링"}, "light": "#ca6469", "dark": "#f49396", "text": {"light": "#a03e46", "dark": "#f49396"}},
+    "L6": {"name": {"en": "Features", "ko": "기능"}, "light": "#bc659e", "dark": "#e694c8", "text": {"light": "#934078", "dark": "#e694c8"}}
+  },
+  "status": {
+    "ok": {"light": "#049544", "dark": "#5cc678", "text": {"light": "#007634", "dark": "#62cd7e"}},
+    "warn": {"light": "#be8400", "dark": "#f2b036", "text": {"light": "#895e00", "dark": "#f2b036"}},
+    "err": {"light": "#c94c4b", "dark": "#fd837d", "text": {"light": "#aa2e31", "dark": "#ff8d87"}},
+    "conflict": {"light": "#925ec7", "dark": "#c392f8", "text": {"light": "#7843a9", "dark": "#c998ff"}}
+  },
+  "accent": {"light": "#0070b5", "dark": "#57aff7"},
+  "accentText": {"light": "#006bac", "dark": "#69b8fc"},
+  "onAccent": {"light": "#ffffff", "dark": "#0f1318"},
+  "action": {"light": "#c25200", "dark": "#f88041"},
+  "actionText": {"light": "#ac4700", "dark": "#fa8950"},
+  "onAction": {"light": "#ffffff", "dark": "#0f1318"},
+  "neutral": {
+    "bg": {"light": "#f2f5f8", "dark": "#0f1318"},
+    "surface": {"light": "#ffffff", "dark": "#151a20"},
+    "surface2": {"light": "#f8fafc", "dark": "#1b2128"},
+    "line": {"light": "#e3e7ec", "dark": "#272d36"},
+    "line2": {"light": "#cdd3db", "dark": "#363e48"},
+    "fg": {"light": "#171f2e", "dark": "#dfe3eb"},
+    "fg2": {"light": "#495365", "dark": "#b0b6c2"},
+    "fg3": {"light": "#646c7b", "dark": "#9299a5"}
+  },
+  "glass": {
+    "bg": {"light": "rgba(255,255,255,.9)", "dark": "rgba(21,26,32,.9)"},
+    "line": {"light": "rgba(20,32,60,.08)", "dark": "rgba(255,255,255,.08)"},
+    "shadow": {"light": "rgba(20,32,60,.14)", "dark": "rgba(0,0,0,.45)"},
+    "hi": {"light": "rgba(255,255,255,.9)", "dark": "rgba(255,255,255,.1)"}
+  },
+  "holo": {
+    "a": {"light": "#1f74cf", "dark": "#85bbfd"},
+    "b": {"light": "#8557c8", "dark": "#c3a5f9"},
+    "c": {"light": "#008681", "dark": "#51cec7"}
+  }
+}

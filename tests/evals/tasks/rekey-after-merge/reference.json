@@ -1,0 +1,26 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "validate",
+      "allowFailure": true
+    },
+    {
+      "run": "repair --check",
+      "allowFailure": true
+    },
+    {
+      "run": "repair --draft-out design/rekey.proposal.json --all"
+    },
+    {
+      "run": "validate-proposal design/rekey.proposal.json"
+    },
+    {
+      "compile": "design/rekey.proposal.json",
+      "name": "rekey"
+    }
+  ],
+  "message": "Both branches created PRD-002 (Return window and Gift wrapping). Core keeps PRD-002 on Return window, which was created first, and the prepared repair gives Gift wrapping a new key with PRD-002 kept as its former key (keyAliases). Nothing else changes. A repair is always approved by a person at a terminal."
+}

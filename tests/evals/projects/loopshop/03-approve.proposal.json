@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_loopshop_approved",
+  "status": "ready",
+  "summary": "Eval fixture: both requirements approved.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_approved_prd_001",
+      "action": "transition_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "fromLifecycle": "review",
+      "toLifecycle": "approved"
+    },
+    {
+      "opId": "op_approved_prd_002",
+      "action": "transition_node",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-002}}",
+      "expectedRevision": "{{rev:PRD-002}}",
+      "fromLifecycle": "review",
+      "toLifecycle": "approved"
+    }
+  ]
+}

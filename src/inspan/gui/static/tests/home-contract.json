@@ -1,0 +1,2295 @@
+{
+  "about": [
+    "What GET /api/home and the lists of GET /api/find answer and what the page may ask of them, held on both sides by a test.",
+    "tests/test_gui_home.py (ContractTests) asks the real routes and fails when an answer has a field, a JSON type or a null that no sample of its route shows, or lacks one a sample shows.",
+    "home-contract.mjs gives the page's stand-in server these samples and faults a request, an argument, a value or a read of a field that is not named here.",
+    "To change an answer: change the sample, then the side that fails. The samples of one route show, between them, every case a field can be in (null, absent, an empty list).",
+    "The matrix: `rows` are the 8 heads (L0 to L6, then `broken`), `columns` the 12 keys, `cells` the 96 cells in row-major order. A number that is null is not counted in that cell (neutral: nothing is drawn, nothing can be pressed); 0 is a count. `none` is a number only where Core expects the relation (`matrix.expects`), there the three numbers of the cell add up to the row's `nodes`. The 12 cells of row `broken` are all null: its head carries `records`.",
+    "Direction: a layer cell (row Lx, column Ly) counts the Nodes of Lx that are the `from` of an Edge whose `to` is in Ly (the row rests on the column), confirmed when one such Edge is confirmed, suggested when all are suggested. Edge types of `matrix.excludedTypes` are not looked at; rejected Edges, Edges from a Node to itself, detached and broken records are no connection.",
+    "A row's `bar` is a partition of its Nodes: `none` are isolated, `suggested` are suggested only, `confirmed` are connected and not isolated, `rest` are the others; the four add up to `nodes`.",
+    "What a number opens: a cell's number opens kind `nodes` with `row`, `col` and `mark`; a bar number `nodes` with `row` and `mark` (`rest` opens nothing); a row's `nodes` opens `nodes` with `row`; `records` opens `broken`; a launcher's `number` opens `opens` and its `of` opens `ofOpens`: the arguments of a list (the launchers `documents` and `changes` open the lists of source-contract.json). The `total` of the list is the number.",
+    "A cell's `review` is null or {suggested, related, address}: `Review K suggested` with K = `suggested`, the Edges of the review queue from the row's layer to the column's of the types the cell counts; `address` is the Review tab's address for the pair, where the queue also lists `related` Edges of the left-out types.",
+    "A list: `rows` are at most `values.page` of `total`, from `offset`; `query` echoes the arguments of the kind (null: not given); `head.title` is one of `values.titles`; `head.cli` is the one command that prints `total` at `head.field` of its JSON output (a list there counts by its length), or both are null: no command prints that number. `head.subject` names what the list is a list of where its arguments name that by an ID alone: {kind: node, id, key, title, layer} for `files` (the Node of `rule`), {kind: document, id, path} for `ids` with item `document` (the file of `file`), null for every other list (a ChangeSet is named by its ID in `query.change`, a cell by `query.row`, `col` and `mark`); its title and path are cut as the rows' are. `cut` is null, or {chars} when every title, path, unit name and glob of the page was cut to that many characters to stay within `values.listBytes`: a page of any kind but `broken` can be cut, and a cut page has the rows and the numbers of the whole one.",
+    "Rows: kinds `files` and `broken` have rows of their own (a file, a record); every other kind has Node rows {id, key, title, layer, type, lifecycle, marks, why}. `why` says what put the row into the list; its `kind` is one of `values.whyKinds` and the page turns it into words. Order: Node rows by layer, key, id; file rows by path, id; record rows by path; strings compare by Unicode code point.",
+    "A key or a Node type has at most `values.keyChars` characters, a path `values.pathChars` (cut at its start), a unit name `values.unitChars`, a glob `values.patternChars`, the ID of a broken record `values.idChars` (its file may name any text; its path is whole); a cut text carries `values.ellipsis`.",
+    "kind `suggested_edges` of GET /api/find is the review queue: review-contract.json holds it, not this file.",
+    "`items` holds the cases the server's lists `noTests`, `noRun`, `badRuns`, `runsUnchecked` of kind `ids` are held to; the Overview shows the count the server makes of each (`items` of /api/overview)."
+  ],
+  "values": {
+    "rows": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "broken"],
+    "columns": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "implements", "verifies", "follows", "deviates", "consumes"],
+    "layers": ["L0", "L1", "L2", "L3", "L4", "L5", "L6"],
+    "codeRelations": ["implements", "verifies", "follows", "deviates", "consumes"],
+    "marks": ["confirmed", "suggested", "none"],
+    "cells": 96,
+    "launchers": [
+      {"key": "features", "opens": {"kind": "features", "code": "unconfirmed"}, "ofOpens": {"kind": "features"}},
+      {"key": "rules", "opens": {"kind": "rules", "judgement": "deviates"}, "ofOpens": {"kind": "rules"}},
+      {"key": "gaps", "opens": {"kind": "gaps"}, "ofOpens": null},
+      {"key": "workflows", "opens": {"kind": "workflows", "breaks": "some"}, "ofOpens": {"kind": "workflows"}},
+      {"key": "documents", "opens": {"kind": "documents"}, "ofOpens": {"kind": "documents", "every": "true"}},
+      {"key": "changes", "opens": {"kind": "changes"}, "ofOpens": null},
+      {"key": "broken", "opens": {"kind": "broken"}, "ofOpens": null}
+    ],
+    "unknown": ["no_ledger", "ledger_unreadable"],
+    "excludedTypes": ["related_to"],
+    "verifiedLayers": ["L6"],
+    "defaultImplementationLayers": ["L3", "L4", "L5", "L6"],
+    "kinds": ["nodes", "features", "rules", "files", "gaps", "workflows", "suggested", "broken", "ids"],
+    "breaks": ["some", "none"],
+    "codes": ["confirmed", "unconfirmed"],
+    "ruleJudgements": ["deviates"],
+    "fileJudgements": ["follows", "deviates", "mixed", "linked", "unjudged", "outside"],
+    "judgements": ["follows", "deviates", "mixed", "linked", "unjudged"],
+    "gaps": ["isolated", "suggested_only", "missing", "disputed"],
+    "items": ["badRuns", "noTests", "noRun", "runsUnchecked", "noCode", "isolated", "disputed", "quality", "findings", "withoutSchema", "document", "change"],
+    "itemArguments": {"document": {"required": ["file"], "optional": ["row"]}, "change": {"required": ["change"], "optional": []}},
+    "ruleStatuses": ["scoped", "invalid_scope"],
+    "whyKinds": ["layer", "marks", "edges", "bindings", "expected", "scope", "glob", "bound", "record", "item", "finding", "source", "change", "breaks"],
+    "titles": [
+      "nodes.all",
+      "nodes.layer",
+      "nodes.bar",
+      "nodes.cell",
+      "features.all",
+      "features.confirmed",
+      "features.unconfirmed",
+      "rules.all",
+      "rules.deviates",
+      "files.all",
+      "files.follows",
+      "files.deviates",
+      "files.mixed",
+      "files.linked",
+      "files.unjudged",
+      "files.outside",
+      "gaps.all",
+      "gaps.isolated",
+      "gaps.suggested_only",
+      "gaps.missing",
+      "gaps.disputed",
+      "workflows.all",
+      "workflows.some",
+      "workflows.none",
+      "suggested.all",
+      "suggested.layer",
+      "suggested.cell",
+      "broken.all",
+      "ids.badRuns",
+      "ids.noTests",
+      "ids.noRun",
+      "ids.runsUnchecked",
+      "ids.noCode",
+      "ids.isolated",
+      "ids.disputed",
+      "ids.quality",
+      "ids.findings",
+      "ids.withoutSchema",
+      "ids.document",
+      "ids.change"
+    ],
+    "expectations": ["implements", "verifies"],
+    "statuses": ["confirmed", "suggested"],
+    "conditions": ["dead", "stale"],
+    "lifecycles": ["draft", "review", "approved", "deprecated"],
+    "edgeTypes": ["depends_on", "implements", "verifies", "constrained_by", "related_to"],
+    "entities": ["node", "edge", "view", "artifact", "trash"],
+    "page": 50,
+    "homeBytes": 16384,
+    "listBytes": 65536,
+    "keyChars": 40,
+    "idChars": 80,
+    "pathChars": 240,
+    "unitChars": 80,
+    "patternChars": 120,
+    "cutChars": [48, 32, 24, 20, 16],
+    "ellipsis": "…",
+    "bindingsMax": 6,
+    "matchedMax": 3,
+    "addresses": {"pair": "#review/pair/{from}-{to}", "node": "#review/node/{id}"}
+  },
+  "error": {
+    "error": {
+      "code": "INVALID_INPUT",
+      "message": "kind must be one of: suggested_edges, nodes, features, rules, files, gaps, workflows, suggested, broken, ids, reach, documents, batches, questions, changes", "action": "fix_input", "retryable": false
+    }
+  },
+  "errors": {
+    "a kind the route does not have": {
+      "status": 400,
+      "body": {
+        "error": {
+          "code": "INVALID_INPUT",
+          "message": "kind must be one of: suggested_edges, nodes, features, rules, files, gaps, workflows, suggested, broken, ids, reach, documents, batches, questions, changes", "action": "fix_input", "retryable": false
+        }
+      }
+    },
+    "an argument of another kind": {"status": 400, "body": {"error": {"code": "INVALID_INPUT", "message": "kind features does not take row; it takes: code, offset, limit", "action": "fix_input", "retryable": false}}},
+    "a value outside its list": {"status": 400, "body": {"error": {"code": "INVALID_INPUT", "message": "mark must be one of: confirmed, suggested, none", "action": "fix_input", "retryable": false}}},
+    "a none number the cell does not have": {
+      "status": 400,
+      "body": {"error": {"code": "INVALID_INPUT", "message": "mark none is counted only where Core expects the relation: no cell L1/implements has it", "action": "fix_input", "retryable": false}}
+    },
+    "a rule the model does not have": {"status": 404, "body": {"error": {"code": "NOT_FOUND", "message": "unknown node n_nobody_here", "action": "inspect", "retryable": false}}},
+    "a ChangeSet the store does not have": {"status": 400, "body": {"error": {"code": "UNKNOWN_CHANGESET", "message": "unknown ChangeSet: cs_nobody_here", "action": "inspect", "retryable": false}}},
+    "a request without the token or from another origin": {"status": 403, "body": {"error": {"code": "FORBIDDEN_ORIGIN", "message": "cross-site request or missing GUI token", "action": "inspect", "retryable": false}}},
+    "the store is being written": {"status": 423, "body": {"error": {"code": "STORE_BUSY", "message": "project is locked by another Inspan process; retry", "action": "retry", "retryable": true}}}
+  },
+  "routes": {
+    "home": {
+      "path": "/api/home",
+      "arguments": {"accepted": [], "required": []},
+      "samples": {
+        "a model with code, rules and broken records on a server with a ledger": {
+          "result": {
+            "matrix": {
+              "rows": [
+                {"key": "L0", "nodes": 3, "bar": {"confirmed": 3, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L1", "nodes": 5, "bar": {"confirmed": 4, "suggested": 0, "none": 1, "rest": 0}, "records": null},
+                {"key": "L2", "nodes": 8, "bar": {"confirmed": 6, "suggested": 1, "none": 1, "rest": 0}, "records": null},
+                {"key": "L3", "nodes": 9, "bar": {"confirmed": 6, "suggested": 1, "none": 1, "rest": 1}, "records": null},
+                {"key": "L4", "nodes": 12, "bar": {"confirmed": 9, "suggested": 1, "none": 1, "rest": 1}, "records": null},
+                {"key": "L5", "nodes": 6, "bar": {"confirmed": 4, "suggested": 1, "none": 1, "rest": 0}, "records": null},
+                {"key": "L6", "nodes": 10, "bar": {"confirmed": 7, "suggested": 1, "none": 1, "rest": 1}, "records": null},
+                {"key": "broken", "nodes": null, "bar": null, "records": 2}
+              ],
+              "columns": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "implements", "verifies", "follows", "deviates", "consumes"],
+              "cells": [
+                {"row": "L0", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "implements", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "verifies", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L1",
+                  "col": "L0",
+                  "confirmed": 2,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 2, "related": 1, "address": "#review/pair/L1-L0"}
+                },
+                {"row": "L1", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "implements", "confirmed": 2, "suggested": 1, "none": null, "review": null},
+                {"row": "L1", "col": "verifies", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "follows", "confirmed": 1, "suggested": 1, "none": null, "review": null},
+                {"row": "L1", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L0", "confirmed": 3, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L2",
+                  "col": "L1",
+                  "confirmed": 4,
+                  "suggested": 1,
+                  "none": null,
+                  "review": {"suggested": 3, "related": 3, "address": "#review/pair/L2-L1"}
+                },
+                {"row": "L2", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "implements", "confirmed": 4, "suggested": 1, "none": null, "review": null},
+                {"row": "L2", "col": "verifies", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "follows", "confirmed": 2, "suggested": 1, "none": null, "review": null},
+                {"row": "L2", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "consumes", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L3",
+                  "col": "L0",
+                  "confirmed": 2,
+                  "suggested": 1,
+                  "none": null,
+                  "review": {"suggested": 4, "related": 3, "address": "#review/pair/L3-L0"}
+                },
+                {"row": "L3", "col": "L1", "confirmed": 3, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L3",
+                  "col": "L2",
+                  "confirmed": 4,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 4, "related": 1, "address": "#review/pair/L3-L2"}
+                },
+                {"row": "L3", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "implements", "confirmed": 4, "suggested": 1, "none": 4, "review": null},
+                {"row": "L3", "col": "verifies", "confirmed": 3, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "follows", "confirmed": 2, "suggested": 1, "none": null, "review": null},
+                {"row": "L3", "col": "deviates", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "consumes", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L0", "confirmed": 3, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L4",
+                  "col": "L1",
+                  "confirmed": 4,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 5, "related": 1, "address": "#review/pair/L4-L1"}
+                },
+                {"row": "L4", "col": "L2", "confirmed": 5, "suggested": 1, "none": null, "review": null},
+                {
+                  "row": "L4",
+                  "col": "L3",
+                  "confirmed": 6,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 5, "related": 3, "address": "#review/pair/L4-L3"}
+                },
+                {"row": "L4", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "implements", "confirmed": 6, "suggested": 1, "none": 5, "review": null},
+                {"row": "L4", "col": "verifies", "confirmed": 4, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "follows", "confirmed": 3, "suggested": 1, "none": null, "review": null},
+                {"row": "L4", "col": "deviates", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "consumes", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L5",
+                  "col": "L0",
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 6, "related": 1, "address": "#review/pair/L5-L0"}
+                },
+                {"row": "L5", "col": "L1", "confirmed": 0, "suggested": 1, "none": null, "review": null},
+                {
+                  "row": "L5",
+                  "col": "L2",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 6, "related": 3, "address": "#review/pair/L5-L2"}
+                },
+                {"row": "L5", "col": "L3", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L5",
+                  "col": "L4",
+                  "confirmed": 3,
+                  "suggested": 1,
+                  "none": null,
+                  "review": {"suggested": 6, "related": 1, "address": "#review/pair/L5-L4"}
+                },
+                {"row": "L5", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "implements", "confirmed": 3, "suggested": 1, "none": 2, "review": null},
+                {"row": "L5", "col": "verifies", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "follows", "confirmed": 1, "suggested": 1, "none": null, "review": null},
+                {"row": "L5", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "consumes", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L0", "confirmed": 0, "suggested": 1, "none": null, "review": null},
+                {
+                  "row": "L6",
+                  "col": "L1",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 7, "related": 3, "address": "#review/pair/L6-L1"}
+                },
+                {"row": "L6", "col": "L2", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L6",
+                  "col": "L3",
+                  "confirmed": 3,
+                  "suggested": 1,
+                  "none": null,
+                  "review": {"suggested": 7, "related": 1, "address": "#review/pair/L6-L3"}
+                },
+                {"row": "L6", "col": "L4", "confirmed": 4, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L6",
+                  "col": "L5",
+                  "confirmed": 5,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 7, "related": 3, "address": "#review/pair/L6-L5"}
+                },
+                {"row": "L6", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "implements", "confirmed": 5, "suggested": 1, "none": 4, "review": null},
+                {"row": "L6", "col": "verifies", "confirmed": 3, "suggested": 0, "none": 7, "review": null},
+                {"row": "L6", "col": "follows", "confirmed": 2, "suggested": 1, "none": null, "review": null},
+                {"row": "L6", "col": "deviates", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "consumes", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "broken", "col": "L0", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L1", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L2", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L3", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L4", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L5", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L6", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "implements", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "verifies", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "follows", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "deviates", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "consumes", "confirmed": null, "suggested": null, "none": null, "review": null}
+              ],
+              "excludedTypes": ["related_to"],
+              "expects": {"implements": ["L3", "L4", "L5", "L6"], "verifies": ["L6"]},
+              "unreadableFiles": 1
+            },
+            "launchers": [
+              {
+                "key": "features",
+                "number": 5,
+                "of": 10,
+                "opens": {"kind": "features", "code": "unconfirmed"},
+                "ofOpens": {"kind": "features"},
+                "unknown": null
+              },
+              {
+                "key": "rules",
+                "number": 1,
+                "of": 4,
+                "opens": {"kind": "rules", "judgement": "deviates"},
+                "ofOpens": {"kind": "rules"},
+                "unknown": null
+              },
+              {"key": "gaps", "number": 11, "of": null, "opens": {"kind": "gaps"}, "ofOpens": null, "unknown": null},
+              {"key": "workflows", "number": 2, "of": 5, "opens": {"kind": "workflows", "breaks": "some"}, "ofOpens": {"kind": "workflows"}, "unknown": null},
+              {"key": "documents", "number": 14, "of": 120, "opens": {"kind": "documents"}, "ofOpens": {"kind": "documents", "every": "true"}, "unknown": null},
+              {"key": "changes", "number": 37, "of": null, "opens": {"kind": "changes"}, "ofOpens": null, "unknown": null},
+              {"key": "broken", "number": 2, "of": null, "opens": {"kind": "broken"}, "ofOpens": null, "unknown": null}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "an empty model on a server without a ledger": {
+          "result": {
+            "matrix": {
+              "rows": [
+                {"key": "L0", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L1", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L2", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L3", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L4", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L5", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L6", "nodes": 0, "bar": {"confirmed": 0, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "broken", "nodes": null, "bar": null, "records": 0}
+              ],
+              "columns": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "implements", "verifies", "follows", "deviates", "consumes"],
+              "cells": [
+                {"row": "L0", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "implements", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "implements", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "implements", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "implements", "confirmed": 0, "suggested": 0, "none": 0, "review": null},
+                {"row": "L3", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "implements", "confirmed": 0, "suggested": 0, "none": 0, "review": null},
+                {"row": "L4", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "implements", "confirmed": 0, "suggested": 0, "none": 0, "review": null},
+                {"row": "L5", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "implements", "confirmed": 0, "suggested": 0, "none": 0, "review": null},
+                {"row": "L6", "col": "verifies", "confirmed": 0, "suggested": 0, "none": 0, "review": null},
+                {"row": "L6", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "broken", "col": "L0", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L1", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L2", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L3", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L4", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L5", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L6", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "implements", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "verifies", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "follows", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "deviates", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "consumes", "confirmed": null, "suggested": null, "none": null, "review": null}
+              ],
+              "excludedTypes": ["related_to"],
+              "expects": {"implements": ["L3", "L4", "L5", "L6"], "verifies": ["L6"]},
+              "unreadableFiles": 0
+            },
+            "launchers": [
+              {
+                "key": "features",
+                "number": 0,
+                "of": 0,
+                "opens": {"kind": "features", "code": "unconfirmed"},
+                "ofOpens": {"kind": "features"},
+                "unknown": null
+              },
+              {
+                "key": "rules",
+                "number": 0,
+                "of": 0,
+                "opens": {"kind": "rules", "judgement": "deviates"},
+                "ofOpens": {"kind": "rules"},
+                "unknown": null
+              },
+              {"key": "gaps", "number": 0, "of": null, "opens": {"kind": "gaps"}, "ofOpens": null, "unknown": null},
+              {"key": "workflows", "number": 0, "of": 0, "opens": {"kind": "workflows", "breaks": "some"}, "ofOpens": {"kind": "workflows"}, "unknown": null},
+              {"key": "documents", "number": null, "of": null, "opens": {"kind": "documents"}, "ofOpens": {"kind": "documents", "every": "true"}, "unknown": "no_ledger"},
+              {"key": "changes", "number": 0, "of": null, "opens": {"kind": "changes"}, "ofOpens": null, "unknown": null},
+              {"key": "broken", "number": 0, "of": null, "opens": {"kind": "broken"}, "ofOpens": null, "unknown": null}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": false, "elapsedMs": 1.9}
+        },
+        "a project whose Config expects code of L6 only, and a ledger that cannot be read": {
+          "result": {
+            "matrix": {
+              "rows": [
+                {"key": "L0", "nodes": 1, "bar": {"confirmed": 1, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L1", "nodes": 2, "bar": {"confirmed": 2, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L2", "nodes": 2, "bar": {"confirmed": 2, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L3", "nodes": 4, "bar": {"confirmed": 3, "suggested": 0, "none": 1, "rest": 0}, "records": null},
+                {"key": "L4", "nodes": 4, "bar": {"confirmed": 3, "suggested": 0, "none": 1, "rest": 0}, "records": null},
+                {"key": "L5", "nodes": 2, "bar": {"confirmed": 2, "suggested": 0, "none": 0, "rest": 0}, "records": null},
+                {"key": "L6", "nodes": 6, "bar": {"confirmed": 4, "suggested": 1, "none": 1, "rest": 0}, "records": null},
+                {"key": "broken", "nodes": null, "bar": null, "records": 0}
+              ],
+              "columns": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "implements", "verifies", "follows", "deviates", "consumes"],
+              "cells": [
+                {"row": "L0", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "implements", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L0", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L1",
+                  "col": "L0",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 2, "related": 1, "address": "#review/pair/L1-L0"}
+                },
+                {"row": "L1", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "implements", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L1", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L2",
+                  "col": "L1",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 3, "related": 3, "address": "#review/pair/L2-L1"}
+                },
+                {"row": "L2", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "implements", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L2", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L3",
+                  "col": "L0",
+                  "confirmed": 0,
+                  "suggested": 1,
+                  "none": null,
+                  "review": {"suggested": 4, "related": 3, "address": "#review/pair/L3-L0"}
+                },
+                {"row": "L3", "col": "L1", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L3",
+                  "col": "L2",
+                  "confirmed": 2,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 4, "related": 1, "address": "#review/pair/L3-L2"}
+                },
+                {"row": "L3", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "implements", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "verifies", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "follows", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L3", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L0", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L4",
+                  "col": "L1",
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 5, "related": 1, "address": "#review/pair/L4-L1"}
+                },
+                {"row": "L4", "col": "L2", "confirmed": 1, "suggested": 1, "none": null, "review": null},
+                {
+                  "row": "L4",
+                  "col": "L3",
+                  "confirmed": 2,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 5, "related": 3, "address": "#review/pair/L4-L3"}
+                },
+                {"row": "L4", "col": "L4", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "implements", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "verifies", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "follows", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L4", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L5",
+                  "col": "L0",
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 6, "related": 1, "address": "#review/pair/L5-L0"}
+                },
+                {"row": "L5", "col": "L1", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L5",
+                  "col": "L2",
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 6, "related": 3, "address": "#review/pair/L5-L2"}
+                },
+                {"row": "L5", "col": "L3", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L5",
+                  "col": "L4",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 6, "related": 1, "address": "#review/pair/L5-L4"}
+                },
+                {"row": "L5", "col": "L5", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "implements", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "verifies", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "follows", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L5", "col": "consumes", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "L0", "confirmed": 0, "suggested": 1, "none": null, "review": null},
+                {
+                  "row": "L6",
+                  "col": "L1",
+                  "confirmed": 0,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 7, "related": 3, "address": "#review/pair/L6-L1"}
+                },
+                {"row": "L6", "col": "L2", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L6",
+                  "col": "L3",
+                  "confirmed": 1,
+                  "suggested": 1,
+                  "none": null,
+                  "review": {"suggested": 7, "related": 1, "address": "#review/pair/L6-L3"}
+                },
+                {"row": "L6", "col": "L4", "confirmed": 2, "suggested": 0, "none": null, "review": null},
+                {
+                  "row": "L6",
+                  "col": "L5",
+                  "confirmed": 3,
+                  "suggested": 0,
+                  "none": null,
+                  "review": {"suggested": 7, "related": 3, "address": "#review/pair/L6-L5"}
+                },
+                {"row": "L6", "col": "L6", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "implements", "confirmed": 3, "suggested": 1, "none": 2, "review": null},
+                {"row": "L6", "col": "verifies", "confirmed": 2, "suggested": 0, "none": 4, "review": null},
+                {"row": "L6", "col": "follows", "confirmed": 1, "suggested": 1, "none": null, "review": null},
+                {"row": "L6", "col": "deviates", "confirmed": 0, "suggested": 0, "none": null, "review": null},
+                {"row": "L6", "col": "consumes", "confirmed": 1, "suggested": 0, "none": null, "review": null},
+                {"row": "broken", "col": "L0", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L1", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L2", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L3", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L4", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L5", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "L6", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "implements", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "verifies", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "follows", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "deviates", "confirmed": null, "suggested": null, "none": null, "review": null},
+                {"row": "broken", "col": "consumes", "confirmed": null, "suggested": null, "none": null, "review": null}
+              ],
+              "excludedTypes": ["related_to"],
+              "expects": {"implements": ["L6"], "verifies": ["L6"]},
+              "unreadableFiles": 0
+            },
+            "launchers": [
+              {
+                "key": "features",
+                "number": 2,
+                "of": 6,
+                "opens": {"kind": "features", "code": "unconfirmed"},
+                "ofOpens": {"kind": "features"},
+                "unknown": null
+              },
+              {
+                "key": "rules",
+                "number": 0,
+                "of": 1,
+                "opens": {"kind": "rules", "judgement": "deviates"},
+                "ofOpens": {"kind": "rules"},
+                "unknown": null
+              },
+              {"key": "gaps", "number": 3, "of": null, "opens": {"kind": "gaps"}, "ofOpens": null, "unknown": null},
+              {"key": "workflows", "number": 1, "of": 2, "opens": {"kind": "workflows", "breaks": "some"}, "ofOpens": {"kind": "workflows"}, "unknown": null},
+              {"key": "documents", "number": null, "of": null, "opens": {"kind": "documents"}, "ofOpens": {"kind": "documents", "every": "true"}, "unknown": "ledger_unreadable"},
+              {"key": "changes", "number": 4, "of": null, "opens": {"kind": "changes"}, "ofOpens": null, "unknown": null},
+              {"key": "broken", "number": 0, "of": null, "opens": {"kind": "broken"}, "ofOpens": null, "unknown": null}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "nodes": {
+      "path": "/api/find",
+      "kind": "nodes",
+      "arguments": {"accepted": ["kind", "row", "col", "mark", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "every Node, the first page": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": null, "col": null, "mark": null},
+            "total": 53,
+            "offset": 0,
+            "limit": 4,
+            "cut": null,
+            "head": {"title": "nodes.all", "cli": "inspan list --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "layer"}, "standing": "draft"
+              },
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "layer"}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "layer"}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "layer"}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes of one layer": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L1", "col": null, "mark": null},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "nodes.layer", "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "layer"}, "standing": "draft"
+              },
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "layer"}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a part of a row's bar": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L1", "col": null, "mark": "suggested"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "nodes.bar", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "marks"}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes of a layer cell": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L6", "col": "L2", "mark": "confirmed"},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "nodes.cell", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {
+                  "kind": "edges",
+                  "confirmed": 2,
+                  "suggested": 1,
+                  "via": {"edgeId": "e_cart_prd", "type": "depends_on", "status": "confirmed", "node": {"id": "n_prd_cart", "key": "PRD-004", "layer": "L2"}}
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {
+                  "kind": "edges",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "via": {"edgeId": "e_pay_prd", "type": "implements", "status": "confirmed", "node": {"id": "n_prd_pay", "key": "PRD-009", "layer": "L2"}}
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes of a code cell": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L6", "col": "implements", "mark": "confirmed"},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "nodes.cell", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 3,
+                  "suggested": 1,
+                  "conditioned": 1,
+                  "via": {"id": "a_cart_api", "path": "frontend/src/cart/api/client.ts", "unit": "addItem", "status": "confirmed"}
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_feat_search",
+                "key": "FEAT-004",
+                "title": "Search",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 1,
+                  "suggested": 0,
+                  "conditioned": 0,
+                  "via": {"id": "a_search", "path": "frontend/src/search/SearchBox.tsx", "unit": null, "status": "confirmed"}
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes a cell expects code of and has none": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L6", "col": "verifies", "mark": "none"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "nodes.cell", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "expected", "relation": "verifies", "conditioned": 1}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page past the end": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L0", "col": null, "mark": null},
+            "total": 3,
+            "offset": 50,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "nodes.layer", "cli": "inspan list --layer L0 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "nodes",
+            "query": {"row": "L6", "col": null, "mark": null},
+            "total": 400,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "nodes.layer", "cli": "inspan list --layer L6 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "layer"}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "features": {
+      "path": "/api/find",
+      "kind": "features",
+      "arguments": {"accepted": ["kind", "code", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "every feature": {
+          "result": {
+            "kind": "features",
+            "query": {"code": null},
+            "total": 3,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "features.all", "cli": "inspan list --layer L6 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 3,
+                  "suggested": 1,
+                  "conditioned": 1,
+                  "via": {"id": "a_cart_api", "path": "frontend/src/cart/api/client.ts", "unit": "addItem", "status": "confirmed"}
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 0,
+                  "suggested": 1,
+                  "conditioned": 0,
+                  "via": {"id": "a_pay", "path": "backend/src/main/java/com/example/shop/pay/PayService.java", "unit": null, "status": "suggested"}
+                }, "standing": "draft"
+              },
+              {
+                "id": "n_feat_old",
+                "key": "FEAT-003",
+                "title": "Gift wrapping",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "deprecated",
+                "marks": {"isolated": true, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "bindings", "relation": "implements", "confirmed": 0, "suggested": 0, "conditioned": 0, "via": null}, "standing": "deprecated"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the features without confirmed code": {
+          "result": {
+            "kind": "features",
+            "query": {"code": "unconfirmed"},
+            "total": 5,
+            "offset": 0,
+            "limit": 1,
+            "cut": null,
+            "head": {"title": "features.unconfirmed", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 0,
+                  "suggested": 1,
+                  "conditioned": 0,
+                  "via": {"id": "a_pay", "path": "backend/src/main/java/com/example/shop/pay/PayService.java", "unit": null, "status": "suggested"}
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a model without features": {
+          "result": {
+            "kind": "features",
+            "query": {"code": "confirmed"},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "features.confirmed", "cli": null, "field": null, "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": false, "elapsedMs": 41.2}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "features",
+            "query": {"code": null},
+            "total": 400,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "features.all", "cli": "inspan list --layer L6 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 3,
+                  "suggested": 1,
+                  "conditioned": 1,
+                  "via": {
+                    "id": "a_cart_api",
+                    "path": "…i/a/long/way/down/the/tree/of/folders/client.ts",
+                    "unit": "addItemToTheCartAndRecountEveryCouponOfTheOrder…",
+                    "status": "confirmed"
+                  }
+                }, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "rules": {
+      "path": "/api/find",
+      "kind": "rules",
+      "arguments": {"accepted": ["kind", "judgement", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "every rule": {
+          "result": {
+            "kind": "rules",
+            "query": {"judgement": null},
+            "total": 3,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "rules.all", "cli": "inspan rules --project /work/app", "field": "summary.rules", "subject": null},
+            "rows": [
+              {
+                "id": "n_rule_prose",
+                "key": "RULE-002",
+                "title": "Name things after the domain",
+                "layer": "L3",
+                "type": "coding_rule",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "scope", "patterns": 0, "issues": 1, "deviating": 0},
+                "status": "invalid_scope",
+                "coverage": {"inScope": 0, "judged": 0, "follows": 0, "deviates": 0, "mixed": 0, "linked": 0, "unjudged": 0, "boundOutsideScope": 0}, "standing": "draft"
+              },
+              {
+                "id": "n_rule_api",
+                "key": "RULE-001",
+                "title": "API 호출은 api 폴더에서만",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements"]},
+                "why": {"kind": "scope", "patterns": 2, "issues": 0, "deviating": 1},
+                "status": "scoped",
+                "coverage": {"inScope": 46, "judged": 14, "follows": 12, "deviates": 1, "mixed": 1, "linked": 2, "unjudged": 30, "boundOutsideScope": 1}, "standing": "draft"
+              },
+              {
+                "id": "n_rule_old",
+                "key": "RULE-003",
+                "title": "Old layout rule",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "deprecated",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "scope", "patterns": 1, "issues": 0, "deviating": 1},
+                "status": "scoped",
+                "coverage": {"inScope": 0, "judged": 0, "follows": 0, "deviates": 0, "mixed": 0, "linked": 0, "unjudged": 0, "boundOutsideScope": 3}, "standing": "deprecated"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the rules a file deviates from": {
+          "result": {
+            "kind": "rules",
+            "query": {"judgement": "deviates"},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "rules.deviates", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_rule_api",
+                "key": "RULE-001",
+                "title": "API 호출은 api 폴더에서만",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements"]},
+                "why": {"kind": "scope", "patterns": 2, "issues": 0, "deviating": 1},
+                "status": "scoped",
+                "coverage": {"inScope": 46, "judged": 14, "follows": 12, "deviates": 1, "mixed": 1, "linked": 2, "unjudged": 30, "boundOutsideScope": 1}, "standing": "draft"
+              },
+              {
+                "id": "n_rule_old",
+                "key": "RULE-003",
+                "title": "Old layout rule",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "deprecated",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "scope", "patterns": 1, "issues": 0, "deviating": 1},
+                "status": "scoped",
+                "coverage": {"inScope": 0, "judged": 0, "follows": 0, "deviates": 0, "mixed": 0, "linked": 0, "unjudged": 0, "boundOutsideScope": 3}, "standing": "deprecated"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a model without rules": {
+          "result": {
+            "kind": "rules",
+            "query": {"judgement": null},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "rules.all", "cli": "inspan rules --project /work/app", "field": "summary.rules", "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "every rule of a model Core refuses": {
+          "result": {
+            "kind": "rules",
+            "query": {"judgement": null},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "rules.all", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_rule_api",
+                "key": "RULE-001",
+                "title": "API 호출은 api 폴더에서만",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements"]},
+                "why": {"kind": "scope", "patterns": 2, "issues": 0, "deviating": 1},
+                "status": "scoped",
+                "coverage": {"inScope": 46, "judged": 14, "follows": 12, "deviates": 1, "mixed": 1, "linked": 2, "unjudged": 30, "boundOutsideScope": 1}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "rules",
+            "query": {"judgement": null},
+            "total": 120,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "rules.all", "cli": "inspan rules --project /work/app", "field": "summary.rules", "subject": null},
+            "rows": [
+              {
+                "id": "n_rule_api",
+                "key": "RULE-001",
+                "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…",
+                "layer": "L5",
+                "type": "coding_rule",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements"]},
+                "why": {"kind": "scope", "patterns": 2, "issues": 0, "deviating": 1},
+                "status": "scoped",
+                "coverage": {"inScope": 46, "judged": 14, "follows": 12, "deviates": 1, "mixed": 1, "linked": 2, "unjudged": 30, "boundOutsideScope": 1}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "files": {
+      "path": "/api/find",
+      "kind": "files",
+      "arguments": {"accepted": ["kind", "rule", "judgement", "offset", "limit"], "required": ["kind", "rule"]},
+      "samples": {
+        "the files in the scope of a rule": {
+          "result": {
+            "kind": "files",
+            "query": {"rule": "n_rule_api", "judgement": null},
+            "total": 46,
+            "offset": 0,
+            "limit": 4,
+            "cut": null,
+            "head": {"title": "files.all", "cli": "inspan rules n_rule_api --project /work/app", "field": "coverage.inScope", "subject": {"kind": "node", "id": "n_rule_api", "key": "RULE-001", "title": "API 호출은 api 폴더에서만", "layer": "L5"}},
+            "rows": [
+              {
+                "id": "a_cart_api",
+                "path": "frontend/src/cart/api/client.ts",
+                "judgement": "follows",
+                "condition": null,
+                "bindings": [{"relation": "follows", "status": "confirmed", "unit": null}],
+                "bindingTotal": 1,
+                "why": {"kind": "glob", "matched": ["frontend/src/**/{api,hooks}/**"], "matchedTotal": 1}
+              },
+              {
+                "id": "a_cart_hook",
+                "path": "frontend/src/cart/hooks/useCart.ts",
+                "judgement": "mixed",
+                "condition": null,
+                "bindings": [{"relation": "deviates", "status": "confirmed", "unit": null}, {"relation": "follows", "status": "suggested", "unit": "useCart"}],
+                "bindingTotal": 2,
+                "why": {"kind": "glob", "matched": ["frontend/src/**/{api,hooks}/**", "frontend/**/*.ts"], "matchedTotal": 2}
+              },
+              {
+                "id": "a_order_api",
+                "path": "frontend/src/order/api/orders.ts",
+                "judgement": "unjudged",
+                "condition": "stale",
+                "bindings": [],
+                "bindingTotal": 0,
+                "why": {"kind": "glob", "matched": ["frontend/src/**/{api,hooks}/**"], "matchedTotal": 1}
+              },
+              {
+                "id": "a_pay_api",
+                "path": "frontend/src/pay/api/pay.ts",
+                "judgement": "linked",
+                "condition": null,
+                "bindings": [{"relation": "implements", "status": "confirmed", "unit": "charge"}],
+                "bindingTotal": 1,
+                "why": {"kind": "glob", "matched": ["frontend/src/**/{api,hooks}/**"], "matchedTotal": 1}
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the files that deviate": {
+          "result": {
+            "kind": "files",
+            "query": {"rule": "n_rule_api", "judgement": "deviates"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "files.deviates", "cli": "inspan rules n_rule_api --project /work/app", "field": "coverage.deviates", "subject": {"kind": "node", "id": "n_rule_api", "key": "RULE-001", "title": "API 호출은 api 폴더에서만", "layer": "L5"}},
+            "rows": [
+              {
+                "id": "a_legacy",
+                "path": "frontend/src/legacy/api/old.ts",
+                "judgement": "deviates",
+                "condition": "dead",
+                "bindings": [{"relation": "deviates", "status": "confirmed", "unit": null}],
+                "bindingTotal": 1,
+                "why": {"kind": "glob", "matched": ["frontend/src/**/{api,hooks}/**"], "matchedTotal": 1}
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the files bound outside the scope": {
+          "result": {
+            "kind": "files",
+            "query": {"rule": "n_rule_api", "judgement": "outside"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "files.outside", "cli": "inspan rules n_rule_api --project /work/app", "field": "coverage.boundOutsideScope", "subject": {"kind": "node", "id": "n_rule_api", "key": "RULE-001", "title": "API 호출은 api 폴더에서만", "layer": "L5"}},
+            "rows": [
+              {
+                "id": "a_tool",
+                "path": "tools/fetch.py",
+                "judgement": "follows",
+                "condition": null,
+                "bindings": [{"relation": "follows", "status": "confirmed", "unit": null}],
+                "bindingTotal": 1,
+                "why": {"kind": "bound"}
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a rule that governs no registered file, on a model Core refuses": {
+          "result": {
+            "kind": "files",
+            "query": {"rule": "n_rule_prose", "judgement": "mixed"},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "files.mixed", "cli": null, "field": null, "subject": {"kind": "node", "id": "n_rule_prose", "key": "RULE-002", "title": "Name things after the domain", "layer": "L3"}},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "files",
+            "query": {"rule": "n_rule_api", "judgement": null},
+            "total": 46,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "files.all", "cli": "inspan rules n_rule_api --project /work/app", "field": "coverage.inScope", "subject": {"kind": "node", "id": "n_rule_api", "key": "RULE-001", "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…", "layer": "L5"}},
+            "rows": [
+              {
+                "id": "a_cart_api",
+                "path": "…i/a/long/way/down/the/tree/of/folders/client.ts",
+                "judgement": "mixed",
+                "condition": null,
+                "bindings": [
+                  {"relation": "follows", "status": "confirmed", "unit": "addItemToTheCartAndRecountEveryCouponOfTheOrder…"},
+                  {"relation": "deviates", "status": "suggested", "unit": null}
+                ],
+                "bindingTotal": 2,
+                "why": {"kind": "glob", "matched": ["frontend/src/**/{api,hooks,services,adapters,ga…", "frontend/**/*.ts"], "matchedTotal": 2}
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "gaps": {
+      "path": "/api/find",
+      "kind": "gaps",
+      "arguments": {"accepted": ["kind", "gap", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "every Node with a gap": {
+          "result": {
+            "kind": "gaps",
+            "query": {"gap": null},
+            "total": 11,
+            "offset": 0,
+            "limit": 3,
+            "cut": null,
+            "head": {"title": "gaps.all", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "marks"}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "marks"}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_old",
+                "key": "FEAT-003",
+                "title": "Gift wrapping",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "deprecated",
+                "marks": {"isolated": true, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "marks"}, "standing": "deprecated"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the isolated Nodes": {
+          "result": {
+            "kind": "gaps",
+            "query": {"gap": "isolated"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "gaps.isolated", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_old",
+                "key": "FEAT-003",
+                "title": "Gift wrapping",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "deprecated",
+                "marks": {"isolated": true, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "marks"}, "standing": "deprecated"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a model without gaps": {
+          "result": {
+            "kind": "gaps",
+            "query": {"gap": "missing"},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "gaps.missing", "cli": null, "field": null, "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "gaps",
+            "query": {"gap": null},
+            "total": 300,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "gaps.all", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "marks"}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "workflows": {
+      "path": "/api/find",
+      "kind": "workflows",
+      "arguments": {"accepted": ["kind", "breaks", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "the workflows": {
+          "result": {
+            "kind": "workflows",
+            "query": {"breaks": null},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "workflows.all", "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "layer"},
+                "reach": {"confirmed": 4, "suggested": 1, "files": 10, "breaks": 3}, "standing": "draft"
+              },
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "layer"},
+                "reach": {"confirmed": 0, "suggested": 0, "files": 0, "breaks": 0}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the workflows with a break": {
+          "result": {
+            "kind": "workflows",
+            "query": {"breaks": "some"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "workflows.some", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "breaks"},
+                "reach": {"confirmed": 4, "suggested": 1, "files": 10, "breaks": 3}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the workflows without a break": {
+          "result": {
+            "kind": "workflows",
+            "query": {"breaks": "none"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "workflows.none", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "breaks"},
+                "reach": {"confirmed": 0, "suggested": 0, "files": 0, "breaks": 0}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a model without workflows": {
+          "result": {
+            "kind": "workflows",
+            "query": {"breaks": null},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "workflows.all", "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "workflows",
+            "query": {"breaks": null},
+            "total": 60,
+            "offset": 59,
+            "limit": 50,
+            "cut": {"chars": 48},
+            "head": {"title": "workflows.all", "cli": "inspan list --layer L1 --summary --limit 1 --project /work/app", "field": "total", "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가가…",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "layer"},
+                "reach": {"confirmed": 0, "suggested": 0, "files": 0, "breaks": 0}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "suggested": {
+      "path": "/api/find",
+      "kind": "suggested",
+      "arguments": {"accepted": ["kind", "row", "col", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "every Node with suggested connections only": {
+          "result": {
+            "kind": "suggested",
+            "query": {"row": null, "col": null},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "suggested.all", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "marks"},
+                "review": {"address": "#review/node/n_dom_return", "suggested": 2}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "those of one layer": {
+          "result": {
+            "kind": "suggested",
+            "query": {"row": "L1", "col": null},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "suggested.layer", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "marks"},
+                "review": {"address": "#review/node/n_dom_return", "suggested": 2}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the suggested number of a layer cell": {
+          "result": {
+            "kind": "suggested",
+            "query": {"row": "L1", "col": "L0"},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "suggested.cell", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {
+                  "kind": "edges",
+                  "confirmed": 0,
+                  "suggested": 2,
+                  "via": {
+                    "edgeId": "e_return_goal",
+                    "type": "depends_on",
+                    "status": "suggested",
+                    "node": {"id": "n_goal_trust", "key": "GOAL-002", "layer": "L0"}
+                  }
+                },
+                "review": {"address": "#review/node/n_dom_return", "suggested": 2}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the suggested number of a code cell": {
+          "result": {
+            "kind": "suggested",
+            "query": {"row": "L6", "col": "implements"},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "suggested.cell", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 0,
+                  "suggested": 1,
+                  "conditioned": 0,
+                  "via": {"id": "a_pay", "path": "backend/src/main/java/com/example/shop/pay/PayService.java", "unit": "charge", "status": "suggested"}
+                },
+                "review": {"address": "#review/node/n_feat_pay", "suggested": 0}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_wish",
+                "key": "FEAT-005",
+                "title": "Wish list",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {
+                  "kind": "bindings",
+                  "relation": "implements",
+                  "confirmed": 0,
+                  "suggested": 2,
+                  "conditioned": 0,
+                  "via": {"id": "a_wish", "path": "frontend/src/wish/WishList.tsx", "unit": null, "status": "suggested"}
+                },
+                "review": {"address": "#review/node/n_feat_wish", "suggested": 1}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "no Node is suggested only": {
+          "result": {
+            "kind": "suggested",
+            "query": {"row": "L0", "col": null},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "suggested.layer", "cli": null, "field": null, "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "suggested",
+            "query": {"row": null, "col": null},
+            "total": 70,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "suggested.all", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "marks"},
+                "review": {"address": "#review/node/n_dom_return", "suggested": 2}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "broken": {
+      "path": "/api/find",
+      "kind": "broken",
+      "arguments": {"accepted": ["kind", "offset", "limit"], "required": ["kind"]},
+      "samples": {
+        "the broken records": {
+          "result": {
+            "kind": "broken",
+            "query": {},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "broken.all", "cli": "inspan repair --check --project /work/app", "field": "records", "subject": null},
+            "rows": [
+              {
+                "entity": "edge",
+                "id": "e_half",
+                "path": "model/edges/e_half.json",
+                "cause": "invalid_json",
+                "key": null,
+                "layer": null,
+                "why": {"kind": "record", "errors": 1}
+              },
+              {
+                "entity": "node",
+                "id": "n_api_order",
+                "path": "model/nodes/n_api_order.json",
+                "cause": "schema",
+                "key": "API-001",
+                "layer": "L4",
+                "why": {"kind": "record", "errors": 2}
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a store without broken records": {
+          "result": {
+            "kind": "broken",
+            "query": {},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "broken.all", "cli": null, "field": null, "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "broken records the repair check counts differently": {
+          "result": {
+            "kind": "broken",
+            "query": {},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "broken.all", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "entity": "artifact",
+                "id": "a_cart_api",
+                "path": "model/artifacts/a_cart_api.json",
+                "cause": "schema",
+                "key": null,
+                "layer": null,
+                "why": {"kind": "record", "errors": 1}
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    },
+    "ids": {
+      "path": "/api/find",
+      "kind": "ids",
+      "arguments": {"accepted": ["kind", "item", "file", "row", "change", "offset", "limit"], "required": ["kind", "item"]},
+      "samples": {
+        "the features without test code": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "noTests", "file": null, "row": null, "change": null},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "ids.noTests", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "item"}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_old",
+                "key": "FEAT-003",
+                "title": "Gift wrapping",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "deprecated",
+                "marks": {"isolated": true, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "item"}, "standing": "deprecated"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the quality warnings": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "quality", "file": null, "row": null, "change": null},
+            "total": 3,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "ids.quality", "cli": "inspan quality --project /work/app", "field": "summary.findingCounts.warning", "subject": null},
+            "rows": [
+              {
+                "id": "n_dom_return",
+                "key": "DOM-002",
+                "title": "Returns",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": true, "missing": []},
+                "why": {"kind": "finding", "rule": "node.suggested_only", "nodes": 1}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "finding", "rule": "artifact.binding_overlap", "nodes": 1}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "finding", "rule": "edge.reason_blank", "nodes": 2}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes of a source document": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "document", "file": "f_3b1c9d0e7a2f4c55", "row": null, "change": null},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "ids.document", "cli": null, "field": null, "subject": {"kind": "document", "id": "f_3b1c9d0e7a2f4c55", "path": "docs/spec/주문.md"}},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "source", "exact": true}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "source", "exact": false}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes of one layer of a source document": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "document", "file": "f_3b1c9d0e7a2f4c55", "row": "L1", "change": null},
+            "total": 1,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "ids.document", "cli": null, "field": null, "subject": {"kind": "document", "id": "f_3b1c9d0e7a2f4c55", "path": "docs/spec/주문.md"}},
+            "rows": [
+              {
+                "id": "n_dom_order",
+                "key": "DOM-001",
+                "title": "주문 접수에서 출고까지",
+                "layer": "L1",
+                "type": "workflow",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "source", "exact": true}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "the Nodes a ChangeSet wrote": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "change", "file": null, "row": null, "change": "cs_20261110_cart"},
+            "total": 2,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "ids.change", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_cart",
+                "key": "FEAT-001",
+                "title": "장바구니에 상품 담기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": []},
+                "why": {"kind": "change", "trigger": true}, "standing": "draft"
+              },
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "결제 수단 고르기",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "change", "trigger": false}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "an item nothing is in": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "badRuns", "file": null, "row": null, "change": null},
+            "total": 0,
+            "offset": 0,
+            "limit": 50,
+            "cut": null,
+            "head": {"title": "ids.badRuns", "cli": null, "field": null, "subject": null},
+            "rows": []
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        },
+        "a page whose texts were cut to stay within the cap": {
+          "result": {
+            "kind": "ids",
+            "query": {"item": "noCode", "file": null, "row": null, "change": null},
+            "total": 140,
+            "offset": 0,
+            "limit": 1,
+            "cut": {"chars": 48},
+            "head": {"title": "ids.noCode", "cli": null, "field": null, "subject": null},
+            "rows": [
+              {
+                "id": "n_feat_pay",
+                "key": "FEAT-002",
+                "title": "장바구니에 상품을 담고 수량을 바꾸며 쿠폰을 적용하는 흐름을 한 화면에서 끝내는 기능…",
+                "layer": "L6",
+                "type": "feature_spec",
+                "lifecycle": "draft",
+                "marks": {"isolated": false, "suggestedOnly": false, "missing": ["implements", "verifies"]},
+                "why": {"kind": "item"}, "standing": "draft"
+              }
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 3, "cached": true, "elapsedMs": 0.4}
+        }
+      }
+    }
+  },
+  "items": {
+    "about": [
+      "What the Overview tab counts beside an item and what the server lists for that item are held to these cases: overview_items, document_nodes and changed_ids of gui/find.py (the page draws the numbers and rows the server sends; `cases` also holds the page's openers). The numbers of the Overview items are counted by overview_items on the server (`items` of /api/overview), the rule their lists are made by.",
+      "`cases`: parts of an Overview answer and the Node IDs of each item (`ids`). `features` are traces.features; `checked` says whether Core could read the test runs (implementation.testRuns is not null); `figures` are the other parts the items read, when the case has them. The two items that list findings give the rule of each finding instead, in the order of the figures (`findings`).",
+      "`documents`: a source map (as /api/bulk answers it), a file of it, the Nodes the file's row lists (`ids`: its exact and approximate Nodes that the map has, each once) with whether each is exact, and the Nodes of each layer pill (`rows`).",
+      "`changes`: a ChangeSet as /api/history lists it, the readable Nodes of the model (`known`), and the Nodes the ChangeSet's row lists (`ids`): its trigger first when that is a Node, then the Nodes of its operations, each once."
+    ],
+    "cases": [
+      {
+        "name": "the test runs were read",
+        "checked": true,
+        "features": [
+          {"id": "n_a", "verifies": [], "latestTestRun": null},
+          {"id": "n_b", "verifies": ["tests/b.test.ts"], "latestTestRun": null},
+          {"id": "n_c", "verifies": ["tests/c.test.ts"], "latestTestRun": {"outcome": "passed", "freshness": "current"}},
+          {"id": "n_d", "verifies": ["tests/d.test.ts"], "latestTestRun": {"outcome": "failed", "freshness": "current"}},
+          {"id": "n_e", "verifies": ["tests/e.test.ts"], "latestTestRun": {"outcome": "passed", "freshness": "stale"}},
+          {"id": "n_f", "verifies": [], "latestTestRun": {"outcome": "passed", "freshness": "current"}}
+        ],
+        "ids": {"noTests": ["n_a", "n_f"], "noRun": ["n_b"], "badRuns": ["n_d", "n_e"], "runsUnchecked": []}
+      },
+      {
+        "name": "the test runs could not be read",
+        "checked": false,
+        "features": [
+          {"id": "n_a", "verifies": [], "latestTestRun": null},
+          {"id": "n_b", "verifies": ["tests/b.test.ts"], "latestTestRun": null},
+          {"id": "n_c", "verifies": ["tests/c.test.ts"], "latestTestRun": {"outcome": "passed", "freshness": "current"}},
+          {"id": "n_d", "verifies": ["tests/d.test.ts"], "latestTestRun": {"outcome": "failed", "freshness": "current"}},
+          {"id": "n_e", "verifies": ["tests/e.test.ts"], "latestTestRun": {"outcome": "passed", "freshness": "stale"}},
+          {"id": "n_f", "verifies": [], "latestTestRun": {"outcome": "passed", "freshness": "current"}}
+        ],
+        "ids": {"noTests": ["n_a", "n_f"], "noRun": [], "badRuns": [], "runsUnchecked": ["n_b", "n_c", "n_d", "n_e"]}
+      },
+      {
+        "name": "the items that are no test runs",
+        "checked": true,
+        "features": [
+          {"id": "n_feat_bound", "verifies": ["tests/bound.test.ts"], "latestTestRun": {"outcome": "passed", "freshness": "current"}},
+          {"id": "n_feat_bare", "verifies": [], "latestTestRun": null}
+        ],
+        "figures": {
+          "implementation": {"nodes": [
+            {"id": "n_api_bound", "layer": "L4", "implementationLayer": true, "implements": ["src/api.ts"], "verifies": []},
+            {"id": "n_api_bare", "layer": "L4", "implementationLayer": true, "implements": [], "verifies": []},
+            {"id": "n_feat_bound", "layer": "L6", "implementationLayer": true, "implements": ["src/feature.ts"], "verifies": ["tests/bound.test.ts"]},
+            {"id": "n_feat_bare", "layer": "L6", "implementationLayer": true, "implements": [], "verifies": []},
+            {"id": "n_goal", "layer": "L0", "implementationLayer": false, "implements": [], "verifies": []},
+            {"id": "n_goal_bound", "layer": "L0", "implementationLayer": false, "implements": ["src/goal.ts"], "verifies": []}
+          ]},
+          "relations": {"isolated": [{"id": "n_goal"}, {"id": "n_api_bare"}]}, "conflicts": {"nodes": [{"id": "n_feat_bound"}]},
+          "contentSchemas": {"nodes": [{"id": "n_goal"}]},
+          "quality": {"findings": [
+            {"ruleId": "node.suggested_only", "severity": "warning", "nodeIds": ["n_api_bare"]},
+            {"ruleId": "edge.reason_blank", "severity": "info", "nodeIds": ["n_feat_bare", "n_goal"]},
+            {"ruleId": "node.unknown_type", "severity": "warning", "nodeIds": ["n_goal"]}
+          ]}
+        },
+        "ids": {"noTests": ["n_feat_bare"], "noRun": [], "badRuns": [], "runsUnchecked": [], "noCode": ["n_api_bare", "n_feat_bare"],
+          "isolated": ["n_goal", "n_api_bare"], "disputed": ["n_feat_bound"], "withoutSchema": ["n_goal"]},
+        "findings": {"quality": ["node.suggested_only", "node.unknown_type"], "findings": ["node.suggested_only", "edge.reason_blank", "node.unknown_type"]}
+      }
+    ],
+    "documents": [
+      {
+        "name": "a file whose row lists exact and approximate Nodes; a Node the map no longer has is left out",
+        "map": {
+          "files": [
+            {"fileId": "f_orders", "path": "docs/spec/orders.md", "classification": "design", "sections": 4,
+              "states": {"reflected": 2, "batched": 1, "pending": 1, "reference": 0, "excluded": 0, "deferred": 0},
+              "exactNodeIds": ["n_prd_b", "n_dom_a", "n_gone"], "approxNodeIds": ["n_prd_c"], "questions": 0, "blockingQuestions": 0},
+            {"fileId": "f_notes", "path": "docs/notes.md", "classification": "reference", "sections": 1,
+              "states": {"reflected": 0, "batched": 0, "pending": 0, "reference": 1, "excluded": 0, "deferred": 0},
+              "exactNodeIds": [], "approxNodeIds": [], "questions": 0, "blockingQuestions": 0}
+          ],
+          "nodes": {"n_dom_a": {"key": "DOM-001", "layer": "L1"}, "n_prd_b": {"key": "PRD-002", "layer": "L2"}, "n_prd_c": {"key": "PRD-003", "layer": "L2"}}
+        },
+        "file": "f_orders",
+        "ids": {"n_dom_a": true, "n_prd_b": true, "n_prd_c": false},
+        "rows": {"L1": ["n_dom_a"], "L2": ["n_prd_b", "n_prd_c"]}
+      },
+      {
+        "name": "a file no Node came from",
+        "map": {
+          "files": [
+            {"fileId": "f_notes", "path": "docs/notes.md", "classification": "reference", "sections": 1,
+              "states": {"reflected": 0, "batched": 0, "pending": 0, "reference": 1, "excluded": 0, "deferred": 0},
+              "exactNodeIds": [], "approxNodeIds": [], "questions": 0, "blockingQuestions": 0}
+          ],
+          "nodes": {}
+        },
+        "file": "f_notes",
+        "ids": {},
+        "rows": {}
+      }
+    ],
+    "changes": [
+      {
+        "name": "a ChangeSet whose trigger is a Node: the trigger first, then the Nodes of its operations, each once; a Node the model no longer has is left out",
+        "change": {"changeSetId": "cs_orders_flow", "trigger": {"entity": "node", "targetId": "n_feat_x", "reason": "the order flow"},
+          "operations": [{"entity": "node", "targetId": "n_api_y"}, {"entity": "edge", "targetId": "e_x_y"}, {"entity": "node", "targetId": "n_feat_x"},
+            {"entity": "node", "targetId": "n_deleted"}, {"entity": "node", "targetId": "n_api_y"}]},
+        "known": ["n_api_y", "n_feat_x", "n_other"],
+        "ids": ["n_feat_x", "n_api_y"],
+        "trigger": "n_feat_x"
+      },
+      {
+        "name": "a ChangeSet a Proposal drove: its trigger is no Node, the Nodes are those of its operations",
+        "change": {"changeSetId": "cs_from_proposal", "trigger": {"entity": "external", "targetId": "proposal-7", "reason": "a Proposal"},
+          "operations": [{"entity": "node", "targetId": "n_one"}, {"entity": "node", "targetId": "n_two"}, {"entity": "artifact", "targetId": "a_file"}]},
+        "known": ["n_one", "n_two"],
+        "ids": ["n_one", "n_two"],
+        "trigger": null
+      },
+      {
+        "name": "a ChangeSet that wrote no Node the model still has",
+        "change": {"changeSetId": "cs_edges_only", "trigger": {"entity": "edge", "targetId": "e_only", "reason": "an Edge"},
+          "operations": [{"entity": "edge", "targetId": "e_only"}, {"entity": "node", "targetId": "n_deleted"}]},
+        "known": ["n_one"],
+        "ids": [],
+        "trigger": null
+      }
+    ]
+  }
+}

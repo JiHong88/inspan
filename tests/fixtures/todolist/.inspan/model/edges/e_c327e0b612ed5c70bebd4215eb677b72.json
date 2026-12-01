@@ -1,0 +1,11 @@
+{
+  "from": "n_672d79b7327c50b299fde9d5fb28ab39",
+  "id": "e_c327e0b612ed5c70bebd4215eb677b72",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: change_status implements state_rules",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_1b37e9281997558eba7bd6c20ff49f0c",
+  "type": "implements"
+}

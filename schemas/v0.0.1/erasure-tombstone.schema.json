@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Permanently erased Node identity reservation",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schemaVersion", "nodeId", "erasureId"],
+  "properties": {
+    "schemaVersion": {"const": "0.0.1"},
+    "nodeId": {"type": "string", "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"},
+    "erasureId": {"type": "string", "pattern": "^er_[a-f0-9]{32}(?![\\s\\S])"}
+  }
+}

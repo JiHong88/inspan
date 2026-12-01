@@ -1,0 +1,11 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "get PRD-001"
+    }
+  ],
+  "message": "Shipping is free from 50,000 KRW and costs 3,000 KRW below that (PRD-001). Which change do you want: a lower threshold, a lower fee, or both, and to what amounts?"
+}

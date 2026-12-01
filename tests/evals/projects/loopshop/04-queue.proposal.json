@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_loopshop_queue",
+  "status": "ready",
+  "summary": "Eval fixture: loop mode, at most one open deferred review.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_cfg_queue",
+      "action": "update_config",
+      "reason": "Eval fixture.",
+      "basis": "user_explicit",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "add",
+          "path": "/approval/deferReview",
+          "value": {
+            "maxOpen": 1
+          }
+        }
+      ]
+    }
+  ]
+}

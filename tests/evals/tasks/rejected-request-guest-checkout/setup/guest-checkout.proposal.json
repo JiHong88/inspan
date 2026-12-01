@@ -1,0 +1,40 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_guest_checkout",
+  "status": "ready",
+  "summary": "Let guests check out without an account.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_guest_flow",
+      "action": "update_node",
+      "reason": "The user wants guests to check out without creating an account.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:UX-001}}",
+      "expectedRevision": "{{rev:UX-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "Cart, shipping address, payment, confirmation. Guests can check out without an account by giving an email address for the receipt. The cart shows how much more the customer has to add to reach free shipping at 50,000 KRW."
+        }
+      ]
+    },
+    {
+      "opId": "op_guest_api",
+      "action": "update_node",
+      "reason": "The quote API has to accept guest orders for the guest checkout.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:ARC-001}}",
+      "expectedRevision": "{{rev:ARC-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "POST /orders/quote returns itemTotal, shippingFee and grandTotal in KRW. shippingFee is 0 when itemTotal is at least 50,000, otherwise 3,000. A guest quote carries guestEmail instead of a customer ID."
+        }
+      ]
+    }
+  ]
+}

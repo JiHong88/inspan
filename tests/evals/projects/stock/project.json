@@ -1,0 +1,6 @@
+{
+  "name": "stock",
+  "description": "A small warehouse service whose inventory screen and dashboard alert compute available stock differently; the stock document states one formula. Empty Inspan model (the task setup adds the rule). Balanced in every layer.",
+  "init": {"mode": "balanced"},
+  "proposals": []
+}

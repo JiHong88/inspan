@@ -1,0 +1,20 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "n_arc_008",
+  "key": "ARC-008",
+  "layer": "L4",
+  "type": "api_contract",
+  "title": "사건 상태 변경 API",
+  "revision": 1,
+  "lifecycle": "approved",
+  "content": {
+    "method": "PATCH",
+    "path": "/api/cases/{caseId}/status",
+    "request": {
+      "status": "in_progress"
+    },
+    "response": {
+      "status": "in_progress"
+    }
+  }
+}

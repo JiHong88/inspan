@@ -1,0 +1,77 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_case_hold_001",
+  "status": "needs_clarification",
+  "summary": "사건 보류 상태 및 담당자 알림 요구사항을 기존 도메인 모델과 연결하여 제안한다.",
+  "sourceRefs": [
+    "user-input:case-hold-request"
+  ],
+  "assumptions": [
+    "보류 기능은 기존 사건 상태 전이 정책을 확장하는 것으로 해석했다."
+  ],
+  "operations": [
+    {
+      "opId": "op_hold_state",
+      "action": "update_node",
+      "reason": "기존 사건 상태 규칙에 보류 상태를 추가한다. 상태 전이 조건은 미확정이므로 적용을 보류한다.",
+      "basis": "user_explicit",
+      "blockedBy": [
+        "q_resume"
+      ],
+      "nodeId": "n_dom_002",
+      "expectedRevision": 3,
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/states/-",
+          "value": "on_hold"
+        }
+      ]
+    },
+    {
+      "opId": "op_notify",
+      "action": "create_node",
+      "reason": "보류 시 담당자에게 알림을 보내는 제품 요구사항은 기존 상태 표시 요구사항과 별개로 변경될 수 있다.",
+      "basis": "user_explicit",
+      "tempId": "tmp:notify_requirement",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "사건 보류 시 담당자 알림",
+        "summary": "사건을 보류하면 담당자에게 알림을 제공한다.",
+        "content": {
+          "description": "사건 보류 시 담당자에게 알림을 제공한다.",
+          "acceptanceCriteria": [
+            "사건이 보류되면 담당자에게 알림을 표시한다."
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_dep",
+      "action": "link_nodes",
+      "reason": "담당자 알림 요구사항은 사건 보류 도메인 규칙에 의존한다.",
+      "basis": "inferred",
+      "from": "tmp:notify_requirement",
+      "to": "n_dom_002",
+      "type": "depends_on"
+    }
+  ],
+  "questions": [
+    {
+      "id": "q_resume",
+      "text": "보류 상태에서 다시 진행 상태로 돌아갈 수 있나요? 가능하다면 권한이나 조건이 있나요?",
+      "blocking": true,
+      "relatedOpIds": [
+        "op_hold_state"
+      ]
+    }
+  ],
+  "impactHints": [
+    "n_prd_003",
+    "n_ux_005",
+    "n_arc_008",
+    "n_feat_012"
+  ]
+}

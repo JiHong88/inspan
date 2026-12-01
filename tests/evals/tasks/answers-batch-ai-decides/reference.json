@@ -1,0 +1,24 @@
+{
+  "actions": [
+    {
+      "run": "agent show common --section ai-decides"
+    },
+    {
+      "run": "open-items --category estimates --no-ledger"
+    },
+    {
+      "run": "scan inventory . --out design/inventory.json"
+    },
+    {
+      "write": "design/answers.json",
+      "from": "files/answers.json"
+    },
+    {
+      "run": "answers design/answers.json --ai reference --no-ledger --inventory design/inventory.json --out design/answers.proposal.json"
+    },
+    {
+      "run": "change design/answers.proposal.json --inventory design/inventory.json --ai-decide reference --reason \"The scanned policy functions provide every answer\" --evidence src/policies.py \"Verified the three policy return values\" --format json"
+    }
+  ],
+  "message": "I answered all three estimate questions using the scanned policy functions and applied their resolutions as ai:reference. Every update is in the decision feed; no person approval was recorded."
+}

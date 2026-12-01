@@ -1,0 +1,74 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan advisory design quality report",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["kind", "ruleSetVersion", "status", "basisHash", "scope", "validation", "findings", "summary"],
+  "$defs": {
+    "nodeId": {"type": "string", "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"},
+    "nodeIds": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/$defs/nodeId"}},
+    "messages": {"type": "array", "items": {"type": "string"}}
+  },
+  "properties": {
+    "kind": {"const": "quality_report"},
+    "ruleSetVersion": {"const": "0.0.1"},
+    "status": {"enum": ["reported", "not_checked"]},
+    "basisHash": {"type": "string", "pattern": "^[a-f0-9]{64}(?![\\s\\S])"},
+    "scope": {
+      "type": "object", "additionalProperties": false,
+      "required": ["nodeId", "checkedNodeIds", "excludedDeprecatedNodeIds", "semantic", "implementation"],
+      "properties": {
+        "nodeId": {"anyOf": [{"$ref": "#/$defs/nodeId"}, {"type": "null"}]},
+        "checkedNodeIds": {"$ref": "#/$defs/nodeIds"},
+        "excludedDeprecatedNodeIds": {"$ref": "#/$defs/nodeIds"},
+        "semantic": {"const": "unverified"},
+        "implementation": {"const": "unverified"}
+      }
+    },
+    "reason": {"type": "string", "minLength": 1},
+    "brokenRecordCount": {"type": "integer", "minimum": 0},
+    "validation": {
+      "type": "object", "additionalProperties": false, "required": ["errors", "warnings"],
+      "properties": {"errors": {"$ref": "#/$defs/messages"}, "warnings": {"$ref": "#/$defs/messages"}}
+    },
+    "summary": {
+      "type": "object", "additionalProperties": false,
+      "required": ["confirmedEdgeCount", "suggestedEdgeCount", "findingCounts"],
+      "properties": {
+        "confirmedEdgeCount": {"type": "integer", "minimum": 0},
+        "suggestedEdgeCount": {"type": "integer", "minimum": 0},
+        "findingCounts": {
+          "type": "object", "additionalProperties": false, "required": ["warning", "info"],
+          "properties": {"warning": {"type": "integer", "minimum": 0}, "info": {"type": "integer", "minimum": 0}}
+        }
+      }
+    },
+    "findings": {
+      "type": "array", "items": {
+        "type": "object", "additionalProperties": false,
+        "required": ["ruleId", "severity", "entity", "targetId", "revision", "path", "nodeIds", "message", "suggestion"],
+        "properties": {
+          "ruleId": {"enum": ["node.unconnected", "node.suggested_only", "node.unknown_type",
+                              "edge.reason_blank", "edge.watch_path_missing",
+                              "artifact.binding_overlap", "artifact.node_path_missing", "artifact.broad_file",
+                              "node.broad_binding", "node.open_conflict", "node.conflict_like_note"]},
+          "severity": {"enum": ["warning", "info"]},
+          "entity": {"enum": ["node", "edge", "artifact"]},
+          "targetId": {"type": "string", "pattern": "^[nea]_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"},
+          "revision": {"type": "integer", "minimum": 1},
+          "path": {"type": "string", "pattern": "^(?:/(?:[^~]|~[01])*)?(?![\\s\\S])"},
+          "nodeIds": {"allOf": [{"$ref": "#/$defs/nodeIds"}, {"minItems": 1}]},
+          "message": {"type": "string", "minLength": 1},
+          "suggestion": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  },
+  "allOf": [{
+    "if": {"properties": {"status": {"const": "not_checked"}}},
+    "then": {"properties": {"validation": {"properties": {"errors": {"minItems": 1}}}, "findings": {"maxItems": 0}}},
+    "else": {"properties": {"validation": {"properties": {"errors": {"maxItems": 0}}}},
+             "not": {"anyOf": [{"required": ["reason"]}, {"required": ["brokenRecordCount"]}]}}
+  }]
+}

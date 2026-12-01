@@ -1,0 +1,1091 @@
+{
+ "broken": {
+  "byKind": {},
+  "count": 0,
+  "detached": [
+   {
+    "id": "e_far_1",
+    "nodeIds": [
+     "n_nowhere_000"
+    ],
+    "path": "model/edges/e_far_1.json",
+    "reason": "missing_endpoint"
+   }
+  ],
+  "items": []
+ },
+ "checks": {
+  "cycles": [
+   [
+    "ARC-021",
+    "UX-021",
+    "ARC-021"
+   ],
+   [
+    "FEAT-024",
+    "FEAT-024"
+   ]
+  ],
+  "isolatedNodes": 1,
+  "nodesWithoutContentSchema": 13,
+  "qualityFindings": {
+   "info": 0,
+   "warning": 0
+  },
+  "validationErrors": 2,
+  "validationWarnings": 16
+ },
+ "contentSchemas": {
+  "nodes": [
+   {
+    "id": "n_arc_008",
+    "key": "ARC-008",
+    "layer": "L4",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 변경 API",
+    "type": "api_contract"
+   },
+   {
+    "id": "n_arc_loop",
+    "key": "ARC-021",
+    "layer": "L4",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node ARC-021",
+    "type": "note"
+   },
+   {
+    "id": "n_eng_old",
+    "key": "ENG-023",
+    "layer": "L5",
+    "lifecycle": "deprecated",
+    "revision": 1,
+    "title": "The node ENG-023",
+    "type": "note"
+   },
+   {
+    "id": "n_feat_012",
+    "key": "FEAT-012",
+    "layer": "L6",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 전이 기능",
+    "type": "feature_spec"
+   },
+   {
+    "id": "n_feat_alone",
+    "key": "FEAT-020",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-020",
+    "type": "note"
+   },
+   {
+    "id": "n_feat_loop",
+    "key": "FEAT-021",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-021",
+    "type": "note"
+   },
+   {
+    "id": "n_feat_hint",
+    "key": "FEAT-022",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-022",
+    "type": "note"
+   },
+   {
+    "id": "n_feat_old",
+    "key": "FEAT-023",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-023",
+    "type": "note"
+   },
+   {
+    "id": "n_feat_self",
+    "key": "FEAT-024",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-024",
+    "type": "note"
+   },
+   {
+    "id": "n_feat_far",
+    "key": "FEAT-025",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-025",
+    "type": "note"
+   },
+   {
+    "id": "n_prd_003",
+    "key": "PRD-003",
+    "layer": "L2",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 관리 기능",
+    "type": "product_requirement"
+   },
+   {
+    "id": "n_ux_005",
+    "key": "UX-005",
+    "layer": "L3",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 표시",
+    "type": "user_flow"
+   },
+   {
+    "id": "n_ux_loop",
+    "key": "UX-021",
+    "layer": "L3",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node UX-021",
+    "type": "note"
+   }
+  ],
+  "withoutSchema": 13
+ },
+ "counts": {
+  "artifacts": 2,
+  "edges": 16,
+  "nodes": 14,
+  "trash": 0,
+  "views": 1
+ },
+ "impact": {
+  "basis": "confirmed, non-related_to Edges (suggested excluded)",
+  "items": [
+   {
+    "candidates": 10,
+    "id": "n_dom_002",
+    "key": "DOM-002",
+    "layer": "L1",
+    "lifecycle": "approved",
+    "maxDepth": 3,
+    "revision": 3,
+    "title": "사건 상태 전이",
+    "type": "domain_rule"
+   },
+   {
+    "candidates": 2,
+    "id": "n_arc_008",
+    "key": "ARC-008",
+    "layer": "L4",
+    "lifecycle": "approved",
+    "maxDepth": 2,
+    "revision": 1,
+    "title": "사건 상태 변경 API",
+    "type": "api_contract"
+   },
+   {
+    "candidates": 2,
+    "id": "n_arc_loop",
+    "key": "ARC-021",
+    "layer": "L4",
+    "lifecycle": "draft",
+    "maxDepth": 2,
+    "revision": 1,
+    "title": "The node ARC-021",
+    "type": "note"
+   },
+   {
+    "candidates": 2,
+    "id": "n_feat_loop",
+    "key": "FEAT-021",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "maxDepth": 2,
+    "revision": 1,
+    "title": "The node FEAT-021",
+    "type": "note"
+   },
+   {
+    "candidates": 2,
+    "id": "n_prd_003",
+    "key": "PRD-003",
+    "layer": "L2",
+    "lifecycle": "approved",
+    "maxDepth": 2,
+    "revision": 1,
+    "title": "사건 관리 기능",
+    "type": "product_requirement"
+   },
+   {
+    "candidates": 2,
+    "id": "n_ux_loop",
+    "key": "UX-021",
+    "layer": "L3",
+    "lifecycle": "draft",
+    "maxDepth": 1,
+    "revision": 1,
+    "title": "The node UX-021",
+    "type": "note"
+   },
+   {
+    "candidates": 1,
+    "id": "n_eng_old",
+    "key": "ENG-023",
+    "layer": "L5",
+    "lifecycle": "deprecated",
+    "maxDepth": 1,
+    "revision": 1,
+    "title": "The node ENG-023",
+    "type": "note"
+   },
+   {
+    "candidates": 1,
+    "id": "n_feat_012",
+    "key": "FEAT-012",
+    "layer": "L6",
+    "lifecycle": "approved",
+    "maxDepth": 1,
+    "revision": 1,
+    "title": "사건 상태 전이 기능",
+    "type": "feature_spec"
+   }
+  ],
+  "more": 0,
+  "withCandidates": 8
+ },
+ "implementation": {
+  "artifacts": {
+   "files": 2,
+   "filesWithUnits": 0,
+   "units": 0
+  },
+  "coverage": {
+   "implementationNodes": 12,
+   "specNodes": 7,
+   "specsWithPassingRun": 0,
+   "specsWithVerifies": 2,
+   "withImplements": 2
+  },
+  "drift": {
+   "reason": "disabled by option",
+   "status": "not_checked"
+  },
+  "layers": [
+   "L3",
+   "L4",
+   "L5",
+   "L6"
+  ],
+  "nodes": [
+   {
+    "id": "n_dom_002",
+    "implementationLayer": false,
+    "implements": [],
+    "key": "DOM-002",
+    "layer": "L1",
+    "lifecycle": "approved",
+    "revision": 3,
+    "title": "사건 상태 전이",
+    "type": "domain_rule",
+    "verifies": []
+   },
+   {
+    "id": "n_prd_003",
+    "implementationLayer": false,
+    "implements": [],
+    "key": "PRD-003",
+    "layer": "L2",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 관리 기능",
+    "type": "product_requirement",
+    "verifies": []
+   },
+   {
+    "id": "n_ux_005",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "UX-005",
+    "layer": "L3",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 표시",
+    "type": "user_flow",
+    "verifies": []
+   },
+   {
+    "id": "n_ux_loop",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "UX-021",
+    "layer": "L3",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node UX-021",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_arc_008",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "ARC-008",
+    "layer": "L4",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 변경 API",
+    "type": "api_contract",
+    "verifies": []
+   },
+   {
+    "id": "n_arc_loop",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "ARC-021",
+    "layer": "L4",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node ARC-021",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_eng_old",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "ENG-023",
+    "layer": "L5",
+    "lifecycle": "deprecated",
+    "revision": 1,
+    "title": "The node ENG-023",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_feat_012",
+    "implementationLayer": true,
+    "implements": [
+     "src/one.py"
+    ],
+    "key": "FEAT-012",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 전이 기능",
+    "type": "feature_spec",
+    "verifies": [
+     "tests/test_one.py"
+    ]
+   },
+   {
+    "id": "n_feat_alone",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "FEAT-020",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-020",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_feat_loop",
+    "implementationLayer": true,
+    "implements": [
+     "src/one.py"
+    ],
+    "key": "FEAT-021",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-021",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_feat_hint",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "FEAT-022",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-022",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_feat_old",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "FEAT-023",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-023",
+    "type": "note",
+    "verifies": [
+     "tests/test_one.py"
+    ]
+   },
+   {
+    "id": "n_feat_self",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "FEAT-024",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-024",
+    "type": "note",
+    "verifies": []
+   },
+   {
+    "id": "n_feat_far",
+    "implementationLayer": true,
+    "implements": [],
+    "key": "FEAT-025",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-025",
+    "type": "note",
+    "verifies": []
+   }
+  ],
+  "observations": {
+   "counts": {
+    "missing": 2
+   },
+   "files": [
+    {
+     "artifactId": "a_code_one",
+     "path": "src/one.py",
+     "staleReasons": [
+      "FILE_MISSING"
+     ],
+     "state": "missing",
+     "units": 0
+    },
+    {
+     "artifactId": "a_test_one",
+     "path": "tests/test_one.py",
+     "staleReasons": [
+      "FILE_MISSING"
+     ],
+     "state": "missing",
+     "units": 0
+    }
+   ]
+  },
+  "testRuns": null,
+  "units": {
+   "reason": "disabled by option",
+   "status": "not_checked"
+  }
+ },
+ "layerFlows": [
+  {
+   "confirmed": 1,
+   "from": "L2",
+   "to": "L1"
+  },
+  {
+   "confirmed": 1,
+   "from": "L3",
+   "to": "L1"
+  },
+  {
+   "confirmed": 1,
+   "from": "L3",
+   "to": "L4"
+  },
+  {
+   "confirmed": 2,
+   "from": "L4",
+   "to": "L1"
+  },
+  {
+   "confirmed": 1,
+   "from": "L4",
+   "to": "L3"
+  },
+  {
+   "confirmed": 1,
+   "from": "L4",
+   "to": "L6"
+  },
+  {
+   "confirmed": 1,
+   "from": "L5",
+   "to": "L4"
+  },
+  {
+   "confirmed": 1,
+   "from": "L6",
+   "to": "L1"
+  },
+  {
+   "confirmed": 1,
+   "from": "L6",
+   "to": "L2"
+  },
+  {
+   "confirmed": 1,
+   "from": "L6",
+   "to": "L3"
+  },
+  {
+   "confirmed": 1,
+   "from": "L6",
+   "to": "L5"
+  }
+ ],
+ "layers": [
+  {
+   "count": 0,
+   "incoming": 0,
+   "layer": "L0",
+   "lifecycle": {},
+   "nodes": [],
+   "outgoing": 0
+  },
+  {
+   "count": 1,
+   "incoming": 5,
+   "layer": "L1",
+   "lifecycle": {
+    "approved": 1
+   },
+   "nodes": [
+    {
+     "id": "n_dom_002",
+     "key": "DOM-002",
+     "layer": "L1",
+     "lifecycle": "approved",
+     "revision": 3,
+     "title": "사건 상태 전이",
+     "type": "domain_rule"
+    }
+   ],
+   "outgoing": 0
+  },
+  {
+   "count": 1,
+   "incoming": 1,
+   "layer": "L2",
+   "lifecycle": {
+    "approved": 1
+   },
+   "nodes": [
+    {
+     "id": "n_prd_003",
+     "key": "PRD-003",
+     "layer": "L2",
+     "lifecycle": "approved",
+     "revision": 1,
+     "title": "사건 관리 기능",
+     "type": "product_requirement"
+    }
+   ],
+   "outgoing": 1
+  },
+  {
+   "count": 2,
+   "incoming": 2,
+   "layer": "L3",
+   "lifecycle": {
+    "approved": 1,
+    "draft": 1
+   },
+   "nodes": [
+    {
+     "id": "n_ux_005",
+     "key": "UX-005",
+     "layer": "L3",
+     "lifecycle": "approved",
+     "revision": 1,
+     "title": "사건 상태 표시",
+     "type": "user_flow"
+    },
+    {
+     "id": "n_ux_loop",
+     "key": "UX-021",
+     "layer": "L3",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node UX-021",
+     "type": "note"
+    }
+   ],
+   "outgoing": 2
+  },
+  {
+   "count": 2,
+   "incoming": 2,
+   "layer": "L4",
+   "lifecycle": {
+    "approved": 1,
+    "draft": 1
+   },
+   "nodes": [
+    {
+     "id": "n_arc_008",
+     "key": "ARC-008",
+     "layer": "L4",
+     "lifecycle": "approved",
+     "revision": 1,
+     "title": "사건 상태 변경 API",
+     "type": "api_contract"
+    },
+    {
+     "id": "n_arc_loop",
+     "key": "ARC-021",
+     "layer": "L4",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node ARC-021",
+     "type": "note"
+    }
+   ],
+   "outgoing": 4
+  },
+  {
+   "count": 1,
+   "incoming": 1,
+   "layer": "L5",
+   "lifecycle": {
+    "deprecated": 1
+   },
+   "nodes": [
+    {
+     "id": "n_eng_old",
+     "key": "ENG-023",
+     "layer": "L5",
+     "lifecycle": "deprecated",
+     "revision": 1,
+     "title": "The node ENG-023",
+     "type": "note"
+    }
+   ],
+   "outgoing": 1
+  },
+  {
+   "count": 7,
+   "incoming": 1,
+   "layer": "L6",
+   "lifecycle": {
+    "approved": 1,
+    "draft": 6
+   },
+   "nodes": [
+    {
+     "id": "n_feat_012",
+     "key": "FEAT-012",
+     "layer": "L6",
+     "lifecycle": "approved",
+     "revision": 1,
+     "title": "사건 상태 전이 기능",
+     "type": "feature_spec"
+    },
+    {
+     "id": "n_feat_alone",
+     "key": "FEAT-020",
+     "layer": "L6",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node FEAT-020",
+     "type": "note"
+    },
+    {
+     "id": "n_feat_loop",
+     "key": "FEAT-021",
+     "layer": "L6",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node FEAT-021",
+     "type": "note"
+    },
+    {
+     "id": "n_feat_hint",
+     "key": "FEAT-022",
+     "layer": "L6",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node FEAT-022",
+     "type": "note"
+    },
+    {
+     "id": "n_feat_old",
+     "key": "FEAT-023",
+     "layer": "L6",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node FEAT-023",
+     "type": "note"
+    },
+    {
+     "id": "n_feat_self",
+     "key": "FEAT-024",
+     "layer": "L6",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node FEAT-024",
+     "type": "note"
+    },
+    {
+     "id": "n_feat_far",
+     "key": "FEAT-025",
+     "layer": "L6",
+     "lifecycle": "draft",
+     "revision": 1,
+     "title": "The node FEAT-025",
+     "type": "note"
+    }
+   ],
+   "outgoing": 4
+  }
+ ],
+ "options": {
+  "drift": false,
+  "recentChanges": 20,
+  "topImpact": 10
+ },
+ "project": {
+  "approvalMode": "balanced",
+  "name": "Inspan Sample: Case Management"
+ },
+ "quality": {
+  "brokenRecordCount": 0,
+  "findings": [],
+  "reason": "structural validation failed; run inspan validate",
+  "ruleSetVersion": "0.0.1",
+  "status": "not_checked"
+ },
+ "recentChanges": {
+  "items": [
+   {
+    "approvedBy": null,
+    "changeSetId": "chg_0042",
+    "createdAt": "2026-10-20T07:00:00Z",
+    "executionStatus": "not_recorded",
+    "occurredAt": "2026-10-20T07:00:00Z",
+    "operations": 1,
+    "status": "awaiting_approval",
+    "trigger": {
+     "entity": "node",
+     "reason": "사건 보류 상태 추가",
+     "targetId": "n_dom_002"
+    }
+   }
+  ],
+  "total": 1
+ },
+ "relations": {
+  "byType": {
+   "constrained_by": {
+    "confirmed": 2,
+    "rejected": 0,
+    "suggested": 0
+   },
+   "depends_on": {
+    "confirmed": 8,
+    "rejected": 1,
+    "suggested": 1
+   },
+   "implements": {
+    "confirmed": 2,
+    "rejected": 0,
+    "suggested": 0
+   },
+   "related_to": {
+    "confirmed": 1,
+    "rejected": 0,
+    "suggested": 0
+   },
+   "verifies": {
+    "confirmed": 1,
+    "rejected": 0,
+    "suggested": 0
+   }
+  },
+  "isolated": [
+   {
+    "id": "n_feat_alone",
+    "key": "FEAT-020",
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-020",
+    "type": "note"
+   }
+  ],
+  "suggested": [
+   {
+    "from": "n_feat_hint",
+    "id": "e_hint_1",
+    "reason": "n_feat_hint to n_ux_005",
+    "to": "n_ux_005",
+    "type": "depends_on"
+   }
+  ],
+  "totals": {
+   "confirmed": 14,
+   "rejected": 1,
+   "suggested": 1
+  },
+  "watchPaths": {
+   "total": 16,
+   "withPaths": 3
+  }
+ },
+ "snapshotHash": "f8f1b16a699477b73fce112ee0bd17f2898dc7cabc3a1f83acc67c00464d7837",
+ "traces": {
+  "basis": "confirmed, non-related_to Edges from each L6 Node, transitively",
+  "features": [
+   {
+    "id": "n_feat_012",
+    "implements": [
+     "src/one.py"
+    ],
+    "key": "FEAT-012",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 전이 기능",
+    "type": "feature_spec",
+    "upstream": {
+     "L1": [
+      "n_dom_002"
+     ],
+     "L2": [
+      "n_prd_003"
+     ]
+    },
+    "verifies": [
+     "tests/test_one.py"
+    ]
+   },
+   {
+    "id": "n_feat_alone",
+    "implements": [],
+    "key": "FEAT-020",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-020",
+    "type": "note",
+    "upstream": {},
+    "verifies": []
+   },
+   {
+    "id": "n_feat_loop",
+    "implements": [
+     "src/one.py"
+    ],
+    "key": "FEAT-021",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-021",
+    "type": "note",
+    "upstream": {
+     "L1": [
+      "n_dom_002"
+     ],
+     "L3": [
+      "n_ux_loop"
+     ],
+     "L4": [
+      "n_arc_loop"
+     ]
+    },
+    "verifies": []
+   },
+   {
+    "id": "n_feat_hint",
+    "implements": [],
+    "key": "FEAT-022",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-022",
+    "type": "note",
+    "upstream": {},
+    "verifies": []
+   },
+   {
+    "id": "n_feat_old",
+    "implements": [],
+    "key": "FEAT-023",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-023",
+    "type": "note",
+    "upstream": {
+     "L1": [
+      "n_dom_002"
+     ],
+     "L4": [
+      "n_arc_008"
+     ],
+     "L5": [
+      "n_eng_old"
+     ]
+    },
+    "verifies": [
+     "tests/test_one.py"
+    ]
+   },
+   {
+    "id": "n_feat_self",
+    "implements": [],
+    "key": "FEAT-024",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-024",
+    "type": "note",
+    "upstream": {},
+    "verifies": []
+   },
+   {
+    "id": "n_feat_far",
+    "implements": [],
+    "key": "FEAT-025",
+    "latestTestRun": null,
+    "layer": "L6",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node FEAT-025",
+    "type": "note",
+    "upstream": {
+     "L1": [
+      "n_dom_002"
+     ],
+     "L2": [
+      "n_prd_003"
+     ],
+     "L6": [
+      "n_feat_012"
+     ]
+    },
+    "verifies": []
+   }
+  ],
+  "nodes": {
+   "n_arc_008": {
+    "id": "n_arc_008",
+    "key": "ARC-008",
+    "layer": "L4",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 변경 API",
+    "type": "api_contract"
+   },
+   "n_arc_loop": {
+    "id": "n_arc_loop",
+    "key": "ARC-021",
+    "layer": "L4",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node ARC-021",
+    "type": "note"
+   },
+   "n_dom_002": {
+    "id": "n_dom_002",
+    "key": "DOM-002",
+    "layer": "L1",
+    "lifecycle": "approved",
+    "revision": 3,
+    "title": "사건 상태 전이",
+    "type": "domain_rule"
+   },
+   "n_eng_old": {
+    "id": "n_eng_old",
+    "key": "ENG-023",
+    "layer": "L5",
+    "lifecycle": "deprecated",
+    "revision": 1,
+    "title": "The node ENG-023",
+    "type": "note"
+   },
+   "n_feat_012": {
+    "id": "n_feat_012",
+    "key": "FEAT-012",
+    "layer": "L6",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 상태 전이 기능",
+    "type": "feature_spec"
+   },
+   "n_prd_003": {
+    "id": "n_prd_003",
+    "key": "PRD-003",
+    "layer": "L2",
+    "lifecycle": "approved",
+    "revision": 1,
+    "title": "사건 관리 기능",
+    "type": "product_requirement"
+   },
+   "n_ux_loop": {
+    "id": "n_ux_loop",
+    "key": "UX-021",
+    "layer": "L3",
+    "lifecycle": "draft",
+    "revision": 1,
+    "title": "The node UX-021",
+    "type": "note"
+   }
+  }
+ },
+ "validation": {
+  "errors": [
+   "e_far_1: dangling edge reference n_feat_far -> n_nowhere_000",
+   "e_self_1: self-edge prohibited"
+  ],
+  "status": "failed",
+  "warnings": [
+   "n_arc_008: content schema unavailable; semantic content unverified",
+   "n_arc_loop: content schema unavailable; semantic content unverified",
+   "n_eng_old: content schema unavailable; semantic content unverified",
+   "n_feat_012: content schema unavailable; semantic content unverified",
+   "n_feat_alone: content schema unavailable; semantic content unverified",
+   "n_feat_far: content schema unavailable; semantic content unverified",
+   "n_feat_hint: content schema unavailable; semantic content unverified",
+   "n_feat_loop: content schema unavailable; semantic content unverified",
+   "n_feat_old: content schema unavailable; semantic content unverified",
+   "n_feat_self: content schema unavailable; semantic content unverified",
+   "n_prd_003: content schema unavailable; semantic content unverified",
+   "n_ux_005: content schema unavailable; semantic content unverified",
+   "n_ux_loop: content schema unavailable; semantic content unverified",
+   "e_hint_1: suggested edge is not auto-propagation ground",
+   "cyclic confirmed dependency (requires SCC review): n_arc_loop -> n_ux_loop -> n_arc_loop",
+   "cyclic confirmed dependency (requires SCC review): n_feat_self -> n_feat_self"
+  ]
+ },
+ "warnings": [
+  "test runs are not shown (INVALID_MODEL)"
+ ]
+}

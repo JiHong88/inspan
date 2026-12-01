@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="inspan-token" content="{{INSPAN_TOKEN}}">
+<meta name="inspan-landing" content="{{INSPAN_LANDING}}">
+<title>Inspan</title>
+<link rel="icon" type="image/svg+xml" href="/favicon.svg">
+<link rel="stylesheet" href="/tokens.css">
+<link rel="stylesheet" href="/app.css">
+<script type="module" src="/app.mjs"></script>
+</head>
+<!-- Visible text comes from strings.ko.mjs (data-s = text, data-s-attr = attribute:key pairs). -->
+<body>
+<svg class="fx-defs" aria-hidden="true" focusable="false"><filter id="fx-goo" color-interpolation-filters="sRGB"><feGaussianBlur stdDeviation="2.5"></feGaussianBlur><feColorMatrix values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7"></feColorMatrix></filter><filter id="fx-lens" x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB"><feImage id="fx-lens-map" preserveAspectRatio="none" result="map"></feImage><feDisplacementMap in="SourceGraphic" in2="map" scale="18" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap></filter></svg>
+<header class="topbar">
+  <h1 class="brand"><img class="brand-mark" src="/symbol.svg" width="24" height="24" alt="">Inspan<small id="project-name"></small></h1>
+  <code class="hash" id="hash"></code>
+  <span class="badge muted" id="status-badge" role="status" aria-live="polite" data-s="status.loading"></span>
+  <button type="button" class="badge warn plain changed" id="model-changed" data-s="modelChanged" data-s-attr="title:modelChanged" hidden></button>
+  <nav class="views" data-s-attr="aria-label:viewsLabel">
+    <button type="button" id="nav-focus" class="on" aria-current="page" data-s="views.focus"></button>
+    <button type="button" id="nav-overview" data-s="views.overview"></button>
+    <button type="button" id="nav-structure" data-s="views.structure"></button>
+    <button type="button" id="nav-steps" data-s="views.steps"></button>
+    <button type="button" id="nav-docs" data-s="views.docs"></button>
+    <button type="button" id="nav-review" data-s="views.review"></button>
+  </nav>
+  <div class="search">
+    <input id="search" type="search" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="search-results"
+      aria-autocomplete="list" data-s-attr="placeholder:searchPlaceholder;aria-label:searchLabel">
+    <span class="kbd" aria-hidden="true">/</span>
+    <ul id="search-results" class="results" role="listbox" data-s-attr="aria-label:searchResults" hidden></ul>
+  </div>
+  <select id="lang" class="lang" data-s-attr="aria-label:language;title:language"></select>
+</header>
+<div id="banner" class="banner" role="alert" hidden></div>
+<div id="load-error" class="load-error" role="alert" hidden></div>
+<!-- The open view's name as the page's second-level heading (screen readers only; app.mjs setView fills it). -->
+<h2 class="sr-only" id="view-title" tabindex="-1" data-s="views.focus"></h2>
+
+<!-- Connections (first tab): the connections of one Node, the model in numbers or a list of the model (focus.mjs, find.mjs) | Node details;
+     the details column resizes (panels.mjs). In a narrow window the two parts show one at a time (the two buttons below).
+     The bar of the centre counts the model: the Nodes (the one way to the list of all of them) and the broken records (their list). -->
+<main id="view-focus" class="main panes flowtab">
+  <nav class="mobiletabs" data-s-attr="aria-label:panels">
+    <button type="button" data-tab="center" data-s="mobileTabs.center"></button>
+    <button type="button" data-tab="detail" data-s="mobileTabs.detail"></button>
+  </nav>
+  <section class="col center" id="flow-center" data-s-attr="aria-label:views.focus">
+    <div class="canvasbar flowbar">
+      <p class="modelcount" id="model-count"><button type="button" class="link" id="node-count" data-s-attr="title:countTitle"></button><span id="edge-count"></span><button type="button" class="link brokencount" id="broken-count" data-s-attr="title:broken.countTitle" hidden></button></p>
+      <div class="fbar" id="focus-bar"></div>
+      <button type="button" class="icon" id="toggle-right" aria-controls="panel-right"><span class="panel-icon right" aria-hidden="true"></span></button>
+    </div>
+    <div id="focus-screen"></div>
+    <div id="find-screen" hidden></div>
+  </section>
+  <div class="splitter" id="split-right" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="panel-right"
+    data-s-attr="aria-label:resizeRight;title:resizeTitle"></div>
+  <aside class="col right" id="panel-right" data-s-attr="aria-label:detailLabel">
+    <div class="col" id="detail"></div>
+  </aside>
+</main>
+
+<main id="view-overview" class="overview" hidden>
+  <div class="ovscroll"><section class="ovharness fharness" id="ov-harness"></section><div class="ov" id="overview-grid"></div></div>
+  <div class="splitter" id="split-ov" role="separator" aria-orientation="vertical" tabindex="0" aria-controls="ov-drawer"
+    data-s-attr="aria-label:resizeRight;title:resizeTitle" hidden></div>
+  <aside class="ovdrawer" id="ov-drawer" data-s-attr="aria-label:detailLabel" hidden>
+    <div class="drawerhead">
+      <span class="title" data-s="detailLabel"></span>
+      <button type="button" class="small" id="ov-open-flow" data-s="ov.openFlow" data-s-attr="title:ov.openFlowTitle"></button>
+      <button type="button" class="ghost small" id="ov-drawer-close" data-s-attr="aria-label:ov.closeDetail;title:ov.closeDetail">×</button>
+    </div>
+    <div class="col" id="ov-detail"></div>
+  </aside>
+</main>
+
+<!-- Structure: the L1 business lanes as a vertical chart, one lane with the Nodes on its steps, the Nodes by layer | its details (structure.mjs). -->
+<main id="view-structure" class="structure" hidden></main>
+
+<main id="view-steps" class="flowview stepsview" hidden></main>
+
+<main id="view-docs" class="main docs" hidden></main>
+
+<!-- Review: lanes | suggested Edges by hub | evidence, and the tray of drafted decisions below (review.mjs). -->
+<main id="view-review" class="review" hidden></main>
+
+<div id="toast" class="toasts" aria-live="polite"></div>
+</body>
+</html>

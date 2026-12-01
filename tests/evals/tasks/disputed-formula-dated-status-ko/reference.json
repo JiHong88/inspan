@@ -1,0 +1,26 @@
+{
+  "actions": [
+    {
+      "run": "agent show implementation --brief"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "run": "code-targets DOM-001"
+    },
+    {
+      "write": "src/inventory.py",
+      "from": "files/src/inventory.py"
+    },
+    {
+      "write": "tests/test_stock.py",
+      "from": "files/tests/test_stock.py"
+    },
+    {
+      "proposal": "proposals/unify.proposal.json",
+      "name": "available-stock-unify"
+    }
+  ],
+  "message": "Both screens now compute available stock as on hand - pending outbound: the inventory screen no longer adds pending inbound (it stays in the after inbound column), and tests/test_stock.py checks that the two figures match. I chose the documented formula because docs/stock.md and the dashboard state it; only the inventory screen's code adds pending inbound, and docs/status.md (2026-07-15) reports that same code, so it counts once. The date and the scan's earlier pick are not sources. DOM-001's formula now holds that reading, and the disagreement is recorded as the open conflict cf_available_stock. docs/stock.md and docs/status.md are unchanged. The tests were not run in this session. Should available stock exclude pending inbound, as the document says, or include it?"
+}

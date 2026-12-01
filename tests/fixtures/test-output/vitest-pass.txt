@@ -1,0 +1,14 @@
+
+ RUN  v3.2.4 /work/app/frontend
+
+ ✓ src/__tests__/orderer.test.tsx (3 tests) 37ms
+stderr | src/__tests__/upload.test.tsx > excel upload > sends the chosen platform
+Warning: Missing `Description` or `aria-describedby={undefined}` for {DialogContent}.
+
+ ✓ src/__tests__/upload.test.tsx (3 tests) 68ms
+
+ Test Files  2 passed (2)
+      Tests  6 passed (6)
+   Start at  04:09:05
+   Duration  648ms (transform 93ms, setup 50ms, collect 356ms, tests 106ms, environment 260ms, prepare 79ms)
+

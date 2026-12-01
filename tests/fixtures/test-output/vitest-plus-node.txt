@@ -1,0 +1,25 @@
+
+stderr | src/__tests__/paging.test.tsx > brand list > sends page and size
+Warning: useRouter must be used inside a <RouterProvider> component!
+
+ ✓ src/__tests__/paging.test.tsx (6 tests) 122ms
+
+ Test Files  1 passed (1)
+      Tests  6 passed (6)
+   Start at  04:06:46
+   Duration  695ms (transform 104ms, setup 21ms, collect 293ms, tests 122ms, environment 115ms, prepare 34ms)
+
+(node:95059) [MODULE_TYPELESS_PACKAGE_JSON] Warning: Module type of file:///work/app/mobile/src/utils/errorMessage.ts is not specified and it doesn't parse as CommonJS.
+Reparsing as ES module because module syntax was detected. This incurs a performance overhead.
+✔ errorCode in the dictionary wins over the server message (1.772959ms)
+✔ a code missing from the dictionary falls back to the server message (0.058584ms)
+✔ no errorCode: the server message (0.031667ms)
+✔ every server ErrorCode has a ko/ja entry (1.234292ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 53.347083

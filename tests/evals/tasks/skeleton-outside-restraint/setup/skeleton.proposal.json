@@ -1,0 +1,66 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_skeleton",
+  "status": "ready",
+  "summary": "Synthetic scan-v2 fixture",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_root",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:root",
+      "node": {
+        "layer": "L0",
+        "type": "concept",
+        "title": "Discount system",
+        "content": {
+          "description": "Membership discounts",
+          "x-skeleton": {
+            "inventoryHash": "{{inventoryHash}}",
+            "domains": [
+              "sl_discounts"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "opId": "op_domain",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:domain",
+      "node": {
+        "layer": "L1",
+        "type": "policy",
+        "title": "Discount domain",
+        "content": {
+          "description": "Discount responsibility",
+          "x-skeleton": {
+            "slot": "sl_discounts",
+            "modules": [
+              "src/**"
+            ],
+            "plan": [
+              {
+                "slot": "sl_discount_service",
+                "layer": "L4",
+                "type": "service",
+                "title": "Discount calculation service"
+              },
+              {
+                "slot": "sl_discount_examples",
+                "layer": "L6",
+                "type": "feature_specification",
+                "title": "Discount acceptance examples"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

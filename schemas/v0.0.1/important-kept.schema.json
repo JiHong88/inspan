@@ -1,0 +1,221 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. Stored append-only at .inspan/important-kept/<id>.json; outside the snapshot every requestHash covers. Permanent erasure of the Node deletes its records.",
+  "title": "Inspan important value kept",
+  "description": "A record that a value marked important (a Node's content.x-important entry) was kept instead of changed: by a session or an AI that a request asked to change it (keptByKind ai or session; the person decides it), or by the person (keptByKind person), which resolves the earlier ones. It approves, changes or reverts nothing.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "nodeId",
+    "key",
+    "path",
+    "value",
+    "why",
+    "keptBy",
+    "keptByKind",
+    "keptAt",
+    "recordedVia",
+    "reason"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^ik_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "nodeId": {
+      "type": "string",
+      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "key": {
+      "description": "The Node's key (its ID when it has none) when the record was written.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200
+    },
+    "path": {
+      "description": "The x-important entry's path: a JSON Pointer from the Node root.",
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 1000,
+      "pattern": "^/"
+    },
+    "value": {
+      "description": "The value marked important, as the entry holds it."
+    },
+    "why": {
+      "description": "The entry's why: the words it was marked with.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500
+    },
+    "sourceRefs": {
+      "description": "The entry's sourceRefs, when it has them.",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 50,
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "maxLength": 500
+      }
+    },
+    "keptBy": {
+      "description": "Who kept it: an AI (ai:<name>), a session that named no AI (session), or the person's name.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 200,
+      "pattern": "\\S"
+    },
+    "keptByKind": {
+      "enum": [
+        "ai",
+        "session",
+        "person"
+      ]
+    },
+    "keptAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "recordedVia": {
+      "description": "change: inspan change (or finish or fix) stopped on the important_change at exit 4 and Core wrote it; command: inspan important keep.",
+      "enum": [
+        "change",
+        "command"
+      ]
+    },
+    "terminal": {
+      "description": "A person's record: whether it was typed at a terminal (stdin a TTY).",
+      "type": "boolean"
+    },
+    "asked": {
+      "description": "What the request asked, in the requester's words (inspan change: the Proposal's summary).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 4000,
+      "pattern": "\\S"
+    },
+    "requestedChange": {
+      "description": "What the request would do to the entry: changed (a new value marked) or removed.",
+      "enum": [
+        "changed",
+        "removed"
+      ]
+    },
+    "requestedValue": {
+      "description": "The value the request asked for, when known."
+    },
+    "reason": {
+      "description": "Why it was kept (a person's record: their words).",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000,
+      "pattern": "\\S"
+    },
+    "refs": {
+      "description": "Tickets or requests the record answers (inspan change: the Proposal's externalRefs).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "pattern": "^\\S{1,200}(?![\\s\\S])"
+      }
+    },
+    "changeSetId": {
+      "description": "recordedVia change: the ChangeSet that stopped before apply.",
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "requestHash": {
+      "description": "recordedVia change: the requestHash of the prepared request that stopped.",
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "prepared": {
+      "description": "recordedVia change: the prepared file, relative to the application folder.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 1000
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "keptByKind": {
+            "enum": [
+              "ai",
+              "session"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "asked"
+        ],
+        "properties": {
+          "terminal": false
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "keptByKind": {
+            "const": "person"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "keptBy": {
+            "pattern": "^(?!ai:)(?!session(?![\\s\\S]))"
+          },
+          "recordedVia": {
+            "const": "command"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "keptByKind": {
+            "const": "ai"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "keptBy": {
+            "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "properties": {
+          "keptByKind": {
+            "const": "session"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "keptBy": {
+            "const": "session"
+          }
+        }
+      }
+    }
+  ]
+}

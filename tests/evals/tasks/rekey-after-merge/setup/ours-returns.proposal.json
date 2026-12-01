@@ -1,0 +1,29 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_returns",
+  "status": "ready",
+  "summary": "Returns branch: the return window.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_returns",
+      "action": "create_node",
+      "reason": "Eval setup (returns branch).",
+      "basis": "user_explicit",
+      "tempId": "tmp:returns",
+      "node": {
+        "layer": "L2",
+        "type": "product_requirement",
+        "title": "Return window",
+        "content": {
+          "description": "A customer can return a delivered order within 14 days.",
+          "acceptanceCriteria": [
+            "A return can be requested on day 14 after delivery.",
+            "A return cannot be requested on day 15."
+          ]
+        }
+      }
+    }
+  ]
+}

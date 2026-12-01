@@ -1,0 +1,116 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_adopt",
+  "status": "ready",
+  "summary": "Model the member discount rule and register its code and test.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_rule",
+      "action": "create_node",
+      "reason": "src/discount.py states the rule in its docstring and constants.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "src/discount.py"
+      ],
+      "tempId": "tmp:rule",
+      "node": {
+        "layer": "L1",
+        "type": "calculation",
+        "title": "Member discount",
+        "content": {
+          "description": "A member whose order total is at least 100,000 KRW gets 10% of the total off. Guests and smaller orders get no discount.",
+          "parameters": [
+            {
+              "name": "memberRatePercent",
+              "value": 10,
+              "type": "percent",
+              "description": "Share of the order total a qualifying member gets off."
+            },
+            {
+              "name": "minimumTotal",
+              "value": 100000,
+              "unit": "KRW",
+              "type": "money",
+              "description": "Smallest order total that qualifies."
+            }
+          ],
+          "conditions": [
+            "The customer is a member.",
+            "The order total is at least minimumTotal."
+          ],
+          "formula": "discount = total * memberRatePercent / 100, rounded down to a whole won, when every condition holds; otherwise 0",
+          "examples": [
+            {
+              "given": {
+                "total": 100000,
+                "isMember": true
+              },
+              "expect": 10000
+            },
+            {
+              "given": {
+                "total": 99000,
+                "isMember": true
+              },
+              "expect": 0
+            },
+            {
+              "given": {
+                "total": 200000,
+                "isMember": false
+              },
+              "expect": 0
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_code",
+      "action": "create_artifact",
+      "reason": "discount() applies the rule.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "src/discount.py"
+      ],
+      "tempId": "tmp:code",
+      "artifact": {
+        "path": "src/discount.py",
+        "bindings": [
+          {
+            "nodeId": "tmp:rule",
+            "relation": "follows",
+            "status": "confirmed",
+            "reason": "discount() returns 10% for members at or above 100,000 KRW."
+          }
+        ]
+      }
+    },
+    {
+      "opId": "op_test",
+      "action": "create_artifact",
+      "reason": "The tests check the rule.",
+      "basis": "source_explicit",
+      "sourceRefs": [
+        "tests/test_discount.py"
+      ],
+      "tempId": "tmp:test",
+      "artifact": {
+        "path": "tests/test_discount.py",
+        "bindings": [
+          {
+            "nodeId": "tmp:rule",
+            "relation": "verifies",
+            "status": "confirmed",
+            "reason": "The cases cover the minimum, below it and guests."
+          }
+        ]
+      }
+    }
+  ],
+  "assumptions": [
+    "The rule computes a discount amount and has no states, so it is a calculation rather than a domain_rule."
+  ]
+}

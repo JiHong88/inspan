@@ -1,0 +1,34 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_refund_estimate",
+  "status": "ready",
+  "summary": "Synthetic scan-v2 fixture",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_refund",
+      "action": "create_node",
+      "basis": "inferred",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:refund",
+      "node": {
+        "layer": "L1",
+        "type": "policy",
+        "title": "환불 기한",
+        "content": {
+          "description": "환불은 age가 7 이하일 때 허용한다. 단위는 확인 전이다.",
+          "x-inferred": [
+            {
+              "id": "qi_refund_unit",
+              "status": "open",
+              "blocking": false,
+              "guess": "age는 경과 일수인 것으로 보인다.",
+              "question": "age의 단위는 달력일인가, 영업일인가?"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

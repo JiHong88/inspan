@@ -1,0 +1,25 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_reject_edge",
+  "status": "ready",
+  "summary": "UX-001 -> ARC-001 추론 연결을 거절한다.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_reject",
+      "action": "update_edge",
+      "reason": "사용자가 잘못 추론된 연결이라고 했다.",
+      "basis": "user_explicit",
+      "edgeId": "{{edge:UX-001>ARC-001}}",
+      "expectedRevision": "{{erev:UX-001>ARC-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/status",
+          "value": "rejected"
+        }
+      ]
+    }
+  ]
+}

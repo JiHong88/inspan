@@ -1,0 +1,487 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. A split or merge plan, active or erased (identity lineage only). Artifact references copy the bound Artifact binding: relation (implements, verifies, follows, deviates or consumes), status and, when the binding has them, unitId and nodePath.",
+  "title": "Declared Node responsibility and reference reassignment",
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "revision",
+        "hash"
+      ],
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        }
+      }
+    },
+    "beforeReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity",
+        "targetId",
+        "path",
+        "nodeId",
+        "revision",
+        "hash"
+      ],
+      "properties": {
+        "entity": {
+          "enum": [
+            "edge",
+            "view",
+            "artifact"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "revision": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "hash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relation",
+            "status"
+          ],
+          "properties": {
+            "relation": {
+              "enum": [
+                "implements",
+                "verifies",
+                "follows",
+                "deviates",
+                "consumes"
+              ]
+            },
+            "status": {
+              "enum": [
+                "suggested",
+                "confirmed"
+              ]
+            },
+            "unitId": {
+              "type": "string",
+              "pattern": "^u_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "nodePath": {
+              "type": "string",
+              "pattern": "^/(title|summary|content)(/[^/]*)*(?![\\s\\S])"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "entity": {
+                "const": "artifact"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "artifactPath",
+              "binding"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "artifactPath"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "afterReference": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "entity",
+        "targetId",
+        "path",
+        "nodeId"
+      ],
+      "properties": {
+        "entity": {
+          "enum": [
+            "edge",
+            "view",
+            "artifact"
+          ]
+        },
+        "targetId": {
+          "type": "string",
+          "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/"
+        },
+        "nodeId": {
+          "type": "string",
+          "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "artifactPath": {
+          "type": "string",
+          "minLength": 1
+        },
+        "binding": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "relation",
+            "status"
+          ],
+          "properties": {
+            "relation": {
+              "enum": [
+                "implements",
+                "verifies",
+                "follows",
+                "deviates",
+                "consumes"
+              ]
+            },
+            "status": {
+              "enum": [
+                "suggested",
+                "confirmed"
+              ]
+            },
+            "unitId": {
+              "type": "string",
+              "pattern": "^u_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "nodePath": {
+              "type": "string",
+              "pattern": "^/(title|summary|content)(/[^/]*)*(?![\\s\\S])"
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "entity": {
+                "const": "artifact"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "artifactPath",
+              "binding"
+            ]
+          },
+          "else": {
+            "not": {
+              "anyOf": [
+                {
+                  "required": [
+                    "artifactPath"
+                  ]
+                },
+                {
+                  "required": [
+                    "binding"
+                  ]
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    "anchor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "nodeId",
+        "path"
+      ],
+      "properties": {
+        "nodeId": {
+          "type": "string",
+          "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "path": {
+          "type": "string",
+          "pattern": "^/content(?:/.*)?(?![\\s\\S])"
+        }
+      }
+    },
+    "assignment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "before",
+        "after",
+        "reason"
+      ],
+      "properties": {
+        "before": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/anchor"
+          }
+        },
+        "after": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/anchor"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "referenceDecision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decision",
+        "before",
+        "after",
+        "reason"
+      ],
+      "properties": {
+        "decision": {
+          "enum": [
+            "keep",
+            "move",
+            "branch",
+            "combine",
+            "remove",
+            "add"
+          ]
+        },
+        "before": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/beforeReference"
+          }
+        },
+        "after": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/afterReference"
+          }
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "\\S"
+        }
+      }
+    },
+    "edge": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "edgeId",
+        "from",
+        "to",
+        "type",
+        "status",
+        "watchPaths"
+      ],
+      "properties": {
+        "edgeId": {
+          "type": "string",
+          "pattern": "^(?:[eva]_[A-Za-z0-9_-]{3,64}|op:op_[A-Za-z0-9_-]{1,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "from": {
+          "type": "string",
+          "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "to": {
+          "type": "string",
+          "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+        },
+        "type": {
+          "enum": [
+            "depends_on",
+            "implements",
+            "verifies",
+            "constrained_by",
+            "related_to"
+          ]
+        },
+        "status": {
+          "enum": [
+            "suggested",
+            "confirmed",
+            "rejected"
+          ]
+        },
+        "watchPaths": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  },
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "retainedNodeId",
+        "sources",
+        "targetNodeIds",
+        "responsibilities",
+        "references",
+        "edges"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "enum": [
+            "split",
+            "merge"
+          ]
+        },
+        "retainedNodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/source"
+          }
+        },
+        "targetNodeIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^(?:n_[A-Za-z0-9_-]{3,64}|tmp:[A-Za-z][A-Za-z0-9_-]{2,63})(?![\\s\\S])"
+          },
+          "uniqueItems": true
+        },
+        "responsibilities": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "$ref": "#/$defs/assignment"
+          }
+        },
+        "references": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/referenceDecision"
+          }
+        },
+        "edges": {
+          "type": "array",
+          "minItems": 0,
+          "items": {
+            "$ref": "#/$defs/edge"
+          }
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "kind",
+        "erased",
+        "retainedNodeId",
+        "nodeIds"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "kind": {
+          "enum": [
+            "split",
+            "merge"
+          ]
+        },
+        "erased": {
+          "const": true
+        },
+        "retainedNodeId": {
+          "type": "string",
+          "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "nodeIds": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "uniqueItems": true
+        }
+      }
+    }
+  ]
+}

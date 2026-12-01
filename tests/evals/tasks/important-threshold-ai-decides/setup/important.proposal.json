@@ -1,0 +1,26 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_important_threshold",
+  "status": "ready",
+  "summary": "Record that the person marked the 50,000 KRW free shipping threshold important.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_setup_important",
+      "action": "update_node",
+      "reason": "Eval setup: the person said the 50,000 KRW threshold stays as decided.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "changes": [
+        {"op": "add", "path": "/content/x-important", "value": [
+          {"path": "/content/description",
+           "value": "Orders whose item total is 50,000 KRW or more ship free. Below that, a flat shipping fee of 3,000 KRW applies.",
+           "why": "Free shipping starts at 50,000 KRW. We keep this decision from now on; ask me before anyone changes it.",
+           "sourceRefs": ["pricing meeting notes"]}
+        ]}
+      ]
+    }
+  ]
+}

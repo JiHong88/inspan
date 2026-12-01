@@ -1,0 +1,1230 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. impactHops is present only when Core computed hops. impactAnalysis and approvalRequirement.requiredBy explain the request; Core writes both on every request it prepares.",
+  "title": "Inspan prepared-apply",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "kind",
+    "changeSet",
+    "requestHash",
+    "impacts",
+    "approvalRequirement",
+    "warnings",
+    "projectRoot",
+    "impactAnalysis"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "kind": {
+      "const": "prepared_apply"
+    },
+    "changeSet": {
+      "type": "object"
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "impacts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "decision"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "viaEdgeIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+            },
+            "uniqueItems": true
+          },
+          "decision": {
+            "enum": [
+              "update",
+              "review",
+              "none"
+            ]
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    "impactHops": {
+      "type": "array",
+      "minItems": 1,
+      "$comment": "One step of an impact search tree: Edge edgeId ran from nodeId to toNodeId when Core computed it. Strictly sorted by (nodeId, edgeId, toNodeId), so without duplicates; Core checks the order (impact_paths.order_issue) because uniqueItems over objects is quadratic in jsonschema. A candidate's route is the closure from its Node (impact_paths.edge_ids).",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "edgeId",
+          "toNodeId"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "edgeId": {
+            "type": "string",
+            "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "toNodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    "approvalRequirement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "effectiveMode",
+        "layerModes",
+        "nodeIds",
+        "riskFlags",
+        "explicitRiskFlags",
+        "requiredBy"
+      ],
+      "properties": {
+        "required": {
+          "type": "boolean"
+        },
+        "effectiveMode": {
+          "enum": [
+            "strict",
+            "balanced",
+            "autonomous"
+          ]
+        },
+        "layerModes": {
+          "type": "object",
+          "propertyNames": {
+            "enum": [
+              "L0",
+              "L1",
+              "L2",
+              "L3",
+              "L4",
+              "L5",
+              "L6"
+            ]
+          },
+          "additionalProperties": {
+            "enum": [
+              "strict",
+              "balanced",
+              "autonomous"
+            ]
+          }
+        },
+        "nodeIds": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "uniqueItems": true
+        },
+        "riskFlags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "destructive_change",
+              "weakens_rule",
+              "external_deploy",
+              "schema_migration",
+              "important_change",
+              "resolves_question",
+              "skeleton_change",
+              "last_verifies"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "balancedReviewReasons": {
+          "description": "Core-derived review reasons for Balanced; present when the effective mode is balanced.",
+          "type": "array",
+          "items": {
+            "enum": [
+              "incomplete_context",
+              "risky_change",
+              "non_draft_node",
+              "impact_review",
+              "confirmed_relationship",
+              "unclassified_operation",
+              "lifecycle_transition",
+              "relationship_update",
+              "view_change",
+              "config_change",
+              "rollback",
+              "artifact_change",
+              "node_restore",
+              "repair",
+              "draft_hold"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "explicitRiskFlags": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "destructive_change",
+              "weakens_rule",
+              "external_deploy",
+              "schema_migration",
+              "resolves_question"
+            ]
+          },
+          "uniqueItems": true
+        },
+        "operationReview": {
+          "description": "Core-derived operation policy evidence. Omitted when no additional operation rules are configured.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "detected",
+            "matched",
+            "contextComplete"
+          ],
+          "properties": {
+            "detected": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "artifact.create",
+                  "artifact.delete",
+                  "artifact.repair",
+                  "artifact.update",
+                  "config.repair",
+                  "config.update",
+                  "edge.confirm",
+                  "edge.create",
+                  "edge.delete",
+                  "edge.repair",
+                  "edge.update",
+                  "node.create",
+                  "node.delete",
+                  "node.erase",
+                  "node.merge",
+                  "node.repair",
+                  "node.restore",
+                  "node.split",
+                  "node.transition",
+                  "node.update",
+                  "rollback",
+                  "trash.repair",
+                  "view.create",
+                  "view.delete",
+                  "view.repair",
+                  "view.update",
+                  "node.hold"
+                ]
+              }
+            },
+            "matched": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "artifact.create",
+                  "artifact.delete",
+                  "artifact.repair",
+                  "artifact.update",
+                  "config.repair",
+                  "config.update",
+                  "edge.confirm",
+                  "edge.create",
+                  "edge.delete",
+                  "edge.repair",
+                  "edge.update",
+                  "node.create",
+                  "node.delete",
+                  "node.erase",
+                  "node.merge",
+                  "node.repair",
+                  "node.restore",
+                  "node.split",
+                  "node.transition",
+                  "node.update",
+                  "rollback",
+                  "trash.repair",
+                  "view.create",
+                  "view.delete",
+                  "view.repair",
+                  "view.update",
+                  "node.hold"
+                ]
+              }
+            },
+            "contextComplete": {
+              "type": "boolean"
+            }
+          }
+        },
+        "alwaysExplicit": {
+          "description": "Operation types a human always approves explicitly, whatever the policy (repairs); absent when the request has no repair.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "artifact.repair",
+              "config.repair",
+              "edge.repair",
+              "node.repair",
+              "trash.repair",
+              "view.repair"
+            ]
+          }
+        },
+        "deferral": {
+          "description": "Core-derived, only under config approval.deferReview and only when the policy requires approval: deferred (required is false; the request is applied and reviewed afterwards, requiredBy says why) or blocked (required stays true; blockedBy names the rules that keep the approval before apply).",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "status"
+          ],
+          "properties": {
+            "status": {
+              "enum": [
+                "deferred",
+                "blocked"
+              ]
+            },
+            "blockedBy": {
+              "type": "array",
+              "minItems": 1,
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "strict_mode",
+                  "operation_review",
+                  "external_deploy",
+                  "schema_migration",
+                  "destructive_change",
+                  "weakens_rule",
+                  "important_change",
+                  "skeleton_change",
+                  "repair",
+                  "config_change",
+                  "restructuring",
+                  "queue_full",
+                  "owner_human",
+                  "last_verifies"
+                ]
+              }
+            }
+          }
+        },
+        "requiredBy": {
+          "description": "Core-derived: one entry per rule that asks for a person's review (empty when none does). With deferral.status deferred the request is applied without approval and these rules say what the later review is about.",
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "rule",
+              "message"
+            ],
+            "properties": {
+              "rule": {
+                "enum": [
+                  "strict_mode",
+                  "balanced_review",
+                  "explicit_risk",
+                  "operation_review",
+                  "always_explicit",
+                  "human_terminal",
+                  "important_change",
+                  "owner_human",
+                  "last_verifies",
+                  "skeleton_change"
+                ]
+              },
+              "reason": {
+                "enum": [
+                  "incomplete_context",
+                  "risky_change",
+                  "non_draft_node",
+                  "impact_review",
+                  "confirmed_relationship",
+                  "unclassified_operation",
+                  "lifecycle_transition",
+                  "relationship_update",
+                  "view_change",
+                  "config_change",
+                  "rollback",
+                  "artifact_change",
+                  "node_restore",
+                  "repair",
+                  "draft_hold"
+                ]
+              },
+              "layers": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "L0",
+                    "L1",
+                    "L2",
+                    "L3",
+                    "L4",
+                    "L5",
+                    "L6",
+                    "default"
+                  ]
+                }
+              },
+              "operationIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "nodeIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                }
+              },
+              "risks": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "enum": [
+                    "destructive_change",
+                    "weakens_rule",
+                    "external_deploy",
+                    "schema_migration",
+                    "resolves_question"
+                  ]
+                }
+              },
+              "operationTypes": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "message": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "humanTerminal": {
+          "description": "Settings or ownership changes requiring approval by a person at a terminal: approval policy, inferred-question ownership, skeleton structure, draft allowances, or any migration setting.",
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "enum": [
+              "approval.decider",
+              "approval.deferReview",
+              "approval.important",
+              "approval.policy",
+              "x-inferred.owner",
+              "skeleton",
+              "approval.drafts",
+              "migration",
+              "approval.aiScope"
+            ]
+          }
+        },
+        "importantChanges": {
+          "description": "Core-derived, only when the change breaks an x-important entry of a Node (riskFlags important_change): one item per broken entry, the Node, its key, the entry's path, the words it was marked with (why), the value it marked (value), and change: changed (the Node stays live and still carries an entry with the same path that holds on it; newValue is the value that entry marks) or removed (the entry or its path is gone, the value no longer holds, or the Node is deleted, trashed, deprecated, merged, split or erased). The request is then required in every mode, never deferred, and approved only by a person (never an AI decision).",
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nodeId",
+              "key",
+              "path",
+              "why",
+              "value",
+              "change"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "string",
+                "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "key": {
+                "type": "string",
+                "minLength": 1
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1
+              },
+              "why": {
+                "type": "string"
+              },
+              "value": {},
+              "newValue": {},
+              "change": {
+                "enum": [
+                  "changed",
+                  "removed"
+                ]
+              }
+            }
+          }
+        },
+        "aiDecision": {
+          "description": "Only under AI decision mode (Core counts config approval.decider as ai) and only when the request requires approval (a blocked deferral too): whether an AI decision (approvedVia ai_decision) may approve it. rules: the requiredBy rules (and blockedBy names) it would decide; notDecidable: why it may not (config_change, repair, always_explicit, external_deploy, schema_migration, important_change, incomplete_classification). Absent under the person decider.",
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decidable",
+            "rules",
+            "notDecidable"
+          ],
+          "properties": {
+            "decidable": {
+              "type": "boolean"
+            },
+            "rules": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            },
+            "notDecidable": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "config_change",
+                  "repair",
+                  "always_explicit",
+                  "external_deploy",
+                  "schema_migration",
+                  "important_change",
+                  "incomplete_classification",
+                  "erasure",
+                  "skeleton_change",
+                  "human_terminal",
+                  "owner_human",
+                  "last_verifies"
+                ]
+              }
+            },
+            "scope": {
+              "const": "all"
+            }
+          }
+        },
+        "decider": {
+          "enum": [
+            "person",
+            "ai"
+          ]
+        },
+        "resolvedQuestions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nodeId",
+              "field",
+              "id",
+              "change",
+              "ownerHuman"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "string",
+                "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "field": {
+                "enum": [
+                  "x-inferred",
+                  "x-conflicts"
+                ]
+              },
+              "id": {
+                "type": "string",
+                "pattern": "^(?:qi_|cf_)[A-Za-z0-9_-]{1,64}(?![\\s\\S])"
+              },
+              "change": {
+                "enum": [
+                  "node_deleted",
+                  "node_deprecated",
+                  "restructured",
+                  "removed",
+                  "resolved",
+                  "owner_removed",
+                  "answered_new"
+                ]
+              },
+              "ownerHuman": {
+                "type": "boolean"
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "effectiveMode": {
+                "const": "balanced"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "balancedReviewReasons"
+            ]
+          }
+        }
+      ]
+    },
+    "warnings": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "projectRoot": {
+      "type": "string",
+      "minLength": 1
+    },
+    "lifecycleChanges": {
+      "description": "Core-derived lifecycle effects bound to requestHash; absent when there are none.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "from",
+          "to",
+          "fromRevision",
+          "toRevision",
+          "reason"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "from": {
+            "enum": [
+              "draft",
+              "review",
+              "approved",
+              "deprecated"
+            ]
+          },
+          "to": {
+            "enum": [
+              "draft",
+              "review",
+              "approved",
+              "deprecated"
+            ]
+          },
+          "fromRevision": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "toRevision": {
+            "type": "integer",
+            "minimum": 2
+          },
+          "reason": {
+            "enum": [
+              "explicit_transition",
+              "content_changed",
+              "rollback_restore"
+            ]
+          }
+        }
+      }
+    },
+    "contentValidation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "policyHash",
+        "schemas"
+      ],
+      "properties": {
+        "policyHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "schemas": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "schemaId",
+              "version",
+              "schemaHash",
+              "checks",
+              "validatorVersion"
+            ],
+            "properties": {
+              "schemaId": {
+                "type": "string",
+                "pattern": "^core\\.[a-z][a-z0-9-]*(?![\\s\\S])"
+              },
+              "version": {
+                "type": "string",
+                "minLength": 1
+              },
+              "schemaHash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              "checks": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    {
+                      "id": "state-transition-references",
+                      "version": "0.0.1"
+                    },
+                    {
+                      "id": "unique-parameter-names",
+                      "version": "0.0.1"
+                    },
+                    {
+                      "id": "grant-references",
+                      "version": "0.0.1"
+                    },
+                    {
+                      "id": "unique-statement-ids",
+                      "version": "0.0.1"
+                    }
+                  ]
+                }
+              },
+              "validatorVersion": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "repairs": {
+      "description": "Core-derived summary of each repair operation (the broken file it replaces and the diffs a human approves), bound to requestHash; absent when the request has no repair.",
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "entity",
+          "targetId",
+          "source",
+          "state",
+          "cause",
+          "errors",
+          "errorCount",
+          "byteHash",
+          "size",
+          "headTransactionId",
+          "revision",
+          "changes",
+          "journalChanges"
+        ],
+        "properties": {
+          "path": {
+            "type": "string",
+            "pattern": "^(config\\.json|(model/(nodes|edges|views|artifacts)|trash/nodes)/[^/\\\\]+\\.json)(?![\\s\\S])"
+          },
+          "entity": {
+            "enum": [
+              "node",
+              "edge",
+              "view",
+              "artifact",
+              "trash",
+              "config"
+            ]
+          },
+          "targetId": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source": {
+            "enum": [
+              "journal",
+              "proposal",
+              "discard",
+              "rekey",
+              "merge"
+            ]
+          },
+          "state": {
+            "enum": [
+              "edited",
+              "unrecorded",
+              "ambiguous",
+              "journaled"
+            ]
+          },
+          "cause": {
+            "enum": [
+              "invalid_json",
+              "schema",
+              "duplicate_key",
+              "duplicate_id",
+              "duplicate_path",
+              "edited_outside_core"
+            ]
+          },
+          "errors": {
+            "type": "array",
+            "maxItems": 3,
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "pointer",
+                "message"
+              ],
+              "properties": {
+                "pointer": {
+                  "type": "string"
+                },
+                "message": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "errorCount": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "byteHash": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "size": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "headTransactionId": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "revision": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to"
+            ],
+            "properties": {
+              "from": {
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "to": {
+                "description": "The revision written; null for a discard, which writes no record.",
+                "anyOf": [
+                  {
+                    "type": "integer",
+                    "minimum": 1
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            }
+          },
+          "changes": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "journalChanges": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "droppedEdits": {
+            "description": "JSON Pointers a journal repair changes beyond the record's own errors: outside edits it drops. Present only when nonempty.",
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "recordId": {
+            "description": "The id a discarded file holds (its stem may differ). Optional.",
+            "type": "string",
+            "minLength": 1
+          },
+          "keptPaths": {
+            "description": "The files that keep the id a discard removes. Optional.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "mergedPaths": {
+            "description": "A merge (source merge): the files of the other Artifacts that register the same file; this Artifact takes their bindings and units and the same ChangeSet discards them. Optional.",
+            "type": "array",
+            "minItems": 1,
+            "uniqueItems": true,
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "basisTransactionId": {
+            "type": "string",
+            "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])",
+            "description": "The journaled write a rewrite of an ambiguous record keeps its managed fields from. Optional."
+          },
+          "rekey": {
+            "description": "A rekey (source rekey): the shared key it gives up (kept as a keyAlias), the new key, and the file that keeps the old key (the first-created holder). Optional.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "to",
+              "keptPaths"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]*-(?:[0-9]{3,}|[0-9A-F]{4,64})(?![\\s\\S])"
+              },
+              "to": {
+                "type": "string",
+                "pattern": "^[A-Z][A-Z0-9]*-(?:[0-9]{3,}|[0-9A-F]{4,64})(?![\\s\\S])"
+              },
+              "keptPaths": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "impactAnalysis": {
+      "description": "Core-derived explanation of impacts: the seeds it propagated, the changes it analysed and did not propagate, and the causes of every candidate. status computed: an empty impacts list means none, not unknown.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "seeds",
+        "notPropagated",
+        "causes"
+      ],
+      "properties": {
+        "status": {
+          "const": "computed"
+        },
+        "seeds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "nodeId",
+              "changes"
+            ],
+            "properties": {
+              "nodeId": {
+                "type": "string",
+                "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+              },
+              "changes": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "enum": [
+                    "content",
+                    "lifecycle",
+                    "delete",
+                    "restore",
+                    "repair",
+                    "relation"
+                  ]
+                }
+              },
+              "paths": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^/"
+                }
+              },
+              "edgeIds": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "string",
+                  "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                }
+              }
+            }
+          }
+        },
+        "notPropagated": {
+          "type": "array",
+          "items": {
+            "oneOf": [
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "nodeId",
+                  "paths",
+                  "reason"
+                ],
+                "properties": {
+                  "nodeId": {
+                    "type": "string",
+                    "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                  },
+                  "paths": {
+                    "type": "array",
+                    "minItems": 1,
+                    "items": {
+                      "type": "string",
+                      "pattern": "^/content/x-"
+                    }
+                  },
+                  "reason": {
+                    "const": "annotation_only"
+                  }
+                }
+              },
+              {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "edgeId",
+                  "reason"
+                ],
+                "properties": {
+                  "edgeId": {
+                    "type": "string",
+                    "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                  },
+                  "reason": {
+                    "enum": [
+                      "non_propagating_relation",
+                      "confirmation_only"
+                    ]
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "causes": {
+          "type": "object",
+          "propertyNames": {
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "oneOf": [
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "nodeId",
+                    "edgeId",
+                    "edgeType",
+                    "direction"
+                  ],
+                  "description": "Reached from a seed: edgeId runs from the candidate (direction outgoing) toward nodeId; impactHops holds the whole route.",
+                  "properties": {
+                    "kind": {
+                      "const": "upstream_change"
+                    },
+                    "nodeId": {
+                      "type": "string",
+                      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "edgeId": {
+                      "type": "string",
+                      "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "edgeType": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "direction": {
+                      "const": "outgoing"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind",
+                    "edgeId",
+                    "edgeType",
+                    "direction",
+                    "change",
+                    "toNodeId"
+                  ],
+                  "description": "This request creates, changes or removes a propagating Edge that starts at the candidate.",
+                  "properties": {
+                    "kind": {
+                      "const": "relation_change"
+                    },
+                    "edgeId": {
+                      "type": "string",
+                      "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    },
+                    "edgeType": {
+                      "type": "string",
+                      "minLength": 1
+                    },
+                    "direction": {
+                      "const": "outgoing"
+                    },
+                    "change": {
+                      "enum": [
+                        "create",
+                        "update",
+                        "delete"
+                      ]
+                    },
+                    "toNodeId": {
+                      "type": "string",
+                      "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                    }
+                  }
+                },
+                {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "kind"
+                  ],
+                  "description": "Listed by the plan; Core did not find it again (kept, never dropped).",
+                  "properties": {
+                    "kind": {
+                      "const": "plan_listed"
+                    }
+                  }
+                }
+              ]
+            }
+          }
+        }
+      }
+    }
+  }
+}

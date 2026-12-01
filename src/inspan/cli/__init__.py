@@ -1,0 +1,1 @@
+"""The `inspan` command line."""

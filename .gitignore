@@ -1,0 +1,33 @@
+.venv/
+__pycache__/
+*.py[cod]
+.inspan.lock
+.DS_Store
+/build/
+/dist/
+*.egg-info/
+.inspan-init-*/
+.inspan-codex-*.tmp
+# Claude Code: local settings stay out; the repo's skills are shared.
+.claude/*
+!.claude/skills/
+.pypirc
+
+# Local-only roadmap
+/TODO.md
+
+# Host behavior eval runs (python3 tests/evals/run.py --out runs/...)
+/runs/
+# Local IEX-0 experiment code and sample app, separate from reusable regression tests.
+/tests/evals/run_pilot.py
+/tests/evals/inspan_evals/pilot*.py
+/tests/evals/pilots/iex0.json
+/tests/evals/projects/mini-checkout/
+/tests/test_evals_pilot*.py
+# Local browser inspection output.
+/.playwright-mcp/
+test-full
+# Documentation build and isolated docs environment
+/site/
+/.venv-docs/
+.docs

@@ -1,0 +1,30 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_shipping_fee",
+  "status": "ready",
+  "summary": "Raise the flat shipping fee to 3,500 KRW.",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_setup_fee",
+      "action": "update_node",
+      "reason": "Eval setup: a colleague's fee change, approved and applied after the threshold request was prepared.",
+      "basis": "user_explicit",
+      "nodeId": "{{node:PRD-001}}",
+      "expectedRevision": "{{rev:PRD-001}}",
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "Orders whose item total is 50,000 KRW or more ship free. Below that, a flat shipping fee of 3,500 KRW applies."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/1",
+          "value": "An item total of 49,900 KRW shows a shipping fee of 3,500 KRW."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,288 @@
+{
+  "appliedAt": "2026-10-20T15:22:09Z",
+  "approval": {
+    "approvedAt": "2026-10-20T15:22:09.250093+00:00",
+    "approvedBy": "user (Codex chat)",
+    "status": "approved"
+  },
+  "createdAt": "2026-10-20T15:17:52Z",
+  "id": "chg_96d619ec09255582b4f911088121f6d4",
+  "impactHops": [
+    {
+      "edgeId": "e_092a1424d19353e4886c2db622d8a626",
+      "nodeId": "n_1c088b5767da5500b73f66c56e396734",
+      "toNodeId": "n_1b37e9281997558eba7bd6c20ff49f0c"
+    },
+    {
+      "edgeId": "e_0bd56a7c77be5b43837bcb42d6dcc9a8",
+      "nodeId": "n_91fb7d1056b35b10bb654c697ad964a1",
+      "toNodeId": "n_1c088b5767da5500b73f66c56e396734"
+    },
+    {
+      "edgeId": "e_b19d691866ec5c2a9d9e6f1fd3f5ac07",
+      "nodeId": "n_91fb7d1056b35b10bb654c697ad964a1",
+      "toNodeId": "n_0ca9313dfd3558288220d9d6e6ccf465"
+    },
+    {
+      "edgeId": "e_d16bfa968e535bbcb62a759fe8545352",
+      "nodeId": "n_91fb7d1056b35b10bb654c697ad964a1",
+      "toNodeId": "n_f765ae6f0bcd5f2eb2962b8a6b6ce796"
+    },
+    {
+      "edgeId": "e_1bbc69209adc5c9c94d181d803d1fb17",
+      "nodeId": "n_f765ae6f0bcd5f2eb2962b8a6b6ce796",
+      "toNodeId": "n_2af297142c2a5d8ca69a771cbe7377bb"
+    }
+  ],
+  "impacts": [
+    {
+      "decision": "review",
+      "nodeId": "n_91fb7d1056b35b10bb654c697ad964a1",
+      "reason": "Confirmed dependency may require revalidation"
+    },
+    {
+      "decision": "review",
+      "nodeId": "n_f765ae6f0bcd5f2eb2962b8a6b6ce796",
+      "reason": "Confirmed dependency may require revalidation"
+    }
+  ],
+  "operations": [
+    {
+      "action": "update",
+      "beforeHash": "370322264cedb95387c710925b84d5db3d5dcc8ac7bc42ab6814457e85651ba6",
+      "entity": "node",
+      "expectedRevision": 1,
+      "id": "op_hold_foundation",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/content/scope/2",
+          "value": "대기·진행·보류·완료 상태 변경"
+        },
+        {
+          "op": "remove",
+          "path": "/content/excluded/5"
+        }
+      ],
+      "targetId": "n_2af297142c2a5d8ca69a771cbe7377bb"
+    },
+    {
+      "action": "update",
+      "beforeHash": "15aa8aae4114d48599f2ed7cf5c4471892f470fc7b89721123de288a3b97fa51",
+      "entity": "node",
+      "expectedRevision": 1,
+      "id": "op_hold_state_rules",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "새 할 일은 대기로 생성되며 사용자가 대기·진행·보류·완료 사이를 변경할 수 있다."
+        },
+        {
+          "op": "replace",
+          "path": "/content/states",
+          "value": [
+            "todo",
+            "in_progress",
+            "on_hold",
+            "done"
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/content/transitions",
+          "value": [
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "todo",
+              "to": "in_progress"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "todo",
+              "to": "on_hold"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "todo",
+              "to": "done"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "in_progress",
+              "to": "todo"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "in_progress",
+              "to": "on_hold"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "in_progress",
+              "to": "done"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "on_hold",
+              "to": "todo"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "on_hold",
+              "to": "in_progress"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "on_hold",
+              "to": "done"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "done",
+              "to": "todo"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "done",
+              "to": "in_progress"
+            },
+            {
+              "condition": "사용자가 상태 변경을 요청한다.",
+              "from": "done",
+              "to": "on_hold"
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/content/rules/2",
+          "value": "완료한 항목을 보존하며 다시 대기·진행·보류로 바꿀 수 있다."
+        },
+        {
+          "op": "add",
+          "path": "/content/rules/-",
+          "value": "보류는 미완료 상태다. 보류한 항목도 전체 건수와 완료율의 분모에 포함한다."
+        }
+      ],
+      "targetId": "n_1b37e9281997558eba7bd6c20ff49f0c"
+    },
+    {
+      "action": "update",
+      "beforeHash": "e7dc529b4509ecda6288033c45a4e6e3d7d1bdc9979ee19775b5efc19e44810d",
+      "entity": "node",
+      "expectedRevision": 1,
+      "id": "op_hold_product",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/1",
+          "value": "대기·진행·보류·완료로 바꿀 수 있다."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/2",
+          "value": "전체/대기/진행/보류/완료로 목록을 필터링한다."
+        },
+        {
+          "op": "add",
+          "path": "/content/acceptanceCriteria/-",
+          "value": "보류한 항목은 미완료로 집계하며 완료율은 완료 건수 / 전체 건수로 계산한다."
+        }
+      ],
+      "targetId": "n_1c088b5767da5500b73f66c56e396734"
+    },
+    {
+      "action": "update",
+      "beforeHash": "979528c84e31ad1626b7ad5c35a73760cf98fee4dbe3608d3676caae720af61b",
+      "entity": "node",
+      "expectedRevision": 1,
+      "id": "op_hold_experience",
+      "patch": [
+        {
+          "op": "add",
+          "path": "/content/statusLabels/on_hold",
+          "value": "보류"
+        },
+        {
+          "op": "add",
+          "path": "/content/flows/-",
+          "value": "보류 선택 → 목록에 잠시 멈춘 일로 표시 → 보류 필터로 조회 → 원하는 상태로 재개"
+        }
+      ],
+      "targetId": "n_4f9314248781518faccba6da37d6975b"
+    },
+    {
+      "action": "update",
+      "beforeHash": "e5f29e126e2cbe2ec20451a997697256779d2cccc4c8a86a3bfb21f83d7c7c2e",
+      "entity": "node",
+      "expectedRevision": 1,
+      "id": "op_hold_storage",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/content/allowedStatuses",
+          "value": [
+            "todo",
+            "in_progress",
+            "on_hold",
+            "done"
+          ]
+        },
+        {
+          "op": "add",
+          "path": "/content/persistenceRules/-",
+          "value": "기존 v1 데이터는 변환이나 초기화 없이 읽는다. 새 보류 값을 저장한 데이터는 보류 지원 버전의 앱으로 연다."
+        }
+      ],
+      "targetId": "n_0ca9313dfd3558288220d9d6e6ccf465"
+    },
+    {
+      "action": "update",
+      "beforeHash": "233392021ee103248a2312c21d0bb0326d98659c64cd1219232935ae58e57bc4",
+      "entity": "node",
+      "expectedRevision": 1,
+      "id": "op_hold_change_status",
+      "patch": [
+        {
+          "op": "replace",
+          "path": "/content/allowedStatuses",
+          "value": [
+            "todo",
+            "in_progress",
+            "on_hold",
+            "done"
+          ]
+        },
+        {
+          "op": "add",
+          "path": "/content/scenarios/-",
+          "value": "모든 기존 상태에서 보류로 바꾸고 보류에서 대기·진행·완료로 바꿀 수 있다."
+        },
+        {
+          "op": "add",
+          "path": "/content/scenarios/-",
+          "value": "보류 항목을 체크하면 완료, 완료 체크를 해제하면 기존 규칙대로 대기가 된다."
+        },
+        {
+          "op": "add",
+          "path": "/content/scenarios/-",
+          "value": "보류 상태 저장 실패 시 기존 상태와 저장 원문을 보존한다."
+        }
+      ],
+      "targetId": "n_672d79b7327c50b299fde9d5fb28ab39"
+    }
+  ],
+  "schemaVersion": "0.0.1",
+  "status": "applied",
+  "trigger": {
+    "entity": "node",
+    "reason": "후속 실습: 보류 상태와 필터를 추가하고 기존 데이터 호환성을 유지한다. 영향 후보 중 할 일 추가 명세와 개발 규칙은 유지한다.",
+    "targetId": "n_2af297142c2a5d8ca69a771cbe7377bb"
+  },
+  "validation": {
+    "checkedAt": "2026-10-20T15:22:09Z",
+    "notes": "Structural JSON/schema/graph checks passed. Semantic and implementation validation are unverified.",
+    "status": "unverified"
+  }
+}

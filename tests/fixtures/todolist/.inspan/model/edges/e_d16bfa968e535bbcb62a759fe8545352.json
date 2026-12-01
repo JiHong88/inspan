@@ -1,0 +1,11 @@
+{
+  "from": "n_91fb7d1056b35b10bb654c697ad964a1",
+  "id": "e_d16bfa968e535bbcb62a759fe8545352",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: create_task constrained_by engineering",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_f765ae6f0bcd5f2eb2962b8a6b6ce796",
+  "type": "constrained_by"
+}

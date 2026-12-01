@@ -1,0 +1,88 @@
+{
+  "content": {
+    "description": "새 할 일은 대기로 생성되며 사용자가 대기·진행·보류·완료 사이를 변경할 수 있다.",
+    "rules": [
+      "새 할 일의 기본 상태는 todo다.",
+      "제목은 앞뒤 공백 제거 후 1~120자다.",
+      "완료한 항목을 보존하며 다시 대기·진행·보류로 바꿀 수 있다.",
+      "중복 제목은 허용하며 ID로 항목을 구분한다.",
+      "보류는 미완료 상태다. 보류한 항목도 전체 건수와 완료율의 분모에 포함한다."
+    ],
+    "states": [
+      "todo",
+      "in_progress",
+      "on_hold",
+      "done"
+    ],
+    "transitions": [
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "todo",
+        "to": "in_progress"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "todo",
+        "to": "on_hold"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "todo",
+        "to": "done"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "in_progress",
+        "to": "todo"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "in_progress",
+        "to": "on_hold"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "in_progress",
+        "to": "done"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "on_hold",
+        "to": "todo"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "on_hold",
+        "to": "in_progress"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "on_hold",
+        "to": "done"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "done",
+        "to": "todo"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "done",
+        "to": "in_progress"
+      },
+      {
+        "condition": "사용자가 상태 변경을 요청한다.",
+        "from": "done",
+        "to": "on_hold"
+      }
+    ]
+  },
+  "id": "n_1b37e9281997558eba7bd6c20ff49f0c",
+  "key": "DOM-001",
+  "layer": "L1",
+  "lifecycle": "draft",
+  "revision": 2,
+  "schemaVersion": "0.0.1",
+  "title": "할 일 상태와 전이 규칙",
+  "type": "domain_rule"
+}

@@ -1,0 +1,19 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_stated",
+  "status": "ready",
+  "summary": "FEAT-001 implements PRD-001 (stated by the user).",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_feat_prd",
+      "action": "link_nodes",
+      "reason": "The user stated it.",
+      "basis": "user_explicit",
+      "from": "{{node:FEAT-001}}",
+      "to": "{{node:PRD-001}}",
+      "type": "implements"
+    }
+  ]
+}

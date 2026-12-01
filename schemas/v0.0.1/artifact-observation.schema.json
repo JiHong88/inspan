@@ -1,0 +1,297 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline.",
+  "title": "Inspan Artifact observation",
+  "$ref": "#/$defs/record",
+  "$defs": {
+    "request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "artifactId",
+        "basis",
+        "file",
+        "expectedPreviousRecordId"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "artifactId": {
+          "type": "string",
+          "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+        },
+        "basis": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "artifactRevision",
+            "artifactHash",
+            "contextHash"
+          ],
+          "properties": {
+            "artifactRevision": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "artifactHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "contextHash": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            }
+          }
+        },
+        "file": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "path",
+            "sha256",
+            "size"
+          ],
+          "properties": {
+            "path": {
+              "type": "string",
+              "minLength": 1
+            },
+            "sha256": {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+            },
+            "size": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "expectedPreviousRecordId": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^ao_[a-f0-9]{32}(?![\\s\\S])"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schemaVersion",
+        "id",
+        "recordedAt",
+        "request",
+        "requestHash",
+        "context"
+      ],
+      "properties": {
+        "schemaVersion": {
+          "const": "0.0.1"
+        },
+        "id": {
+          "type": "string",
+          "pattern": "^ao_[a-f0-9]{32}(?![\\s\\S])"
+        },
+        "recordedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "request": {
+          "$ref": "#/$defs/request"
+        },
+        "requestHash": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+        },
+        "context": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "entity",
+              "targetId",
+              "revision",
+              "hash"
+            ],
+            "properties": {
+              "entity": {
+                "enum": [
+                  "node",
+                  "edge"
+                ]
+              },
+              "targetId": {
+                "type": "string",
+                "pattern": "\\S"
+              },
+              "revision": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "hash": {
+                "type": "string",
+                "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+              }
+            },
+            "oneOf": [
+              {
+                "properties": {
+                  "entity": {
+                    "const": "node"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                  }
+                }
+              },
+              {
+                "properties": {
+                  "entity": {
+                    "const": "edge"
+                  },
+                  "targetId": {
+                    "type": "string",
+                    "pattern": "^e_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                  }
+                }
+              }
+            ]
+          }
+        },
+        "designChange": {
+          "$comment": "Why a file was observed again without the caller's own edit standing behind its bytes: after its design context changed while its bytes did not (the latest observation's stale reasons held design_context_changed and not file_changed, whatever happened to its registration), or after a commit made outside the session changed it (outsideCommits). Exactly one of a stored impact review, a stated reason, a passed test run recorded after the change, or an AI decision (aiDecision, only while Core counts the AI decider). Required for such a re-observation, optional otherwise; checked when recorded.",
+          "type": "object",
+          "additionalProperties": false,
+          "minProperties": 1,
+          "maxProperties": 1,
+          "properties": {
+            "impactReview": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "changeSetId",
+                "nodeId"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^ir_[a-f0-9]{32}(?![\\s\\S])"
+                },
+                "changeSetId": {
+                  "type": "string",
+                  "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                },
+                "nodeId": {
+                  "type": "string",
+                  "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                }
+              }
+            },
+            "reason": {
+              "type": "string",
+              "pattern": "\\S",
+              "maxLength": 4000
+            },
+            "testRun": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "nodeIds"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^tr_[a-f0-9]{32}(?![\\s\\S])"
+                },
+                "nodeIds": {
+                  "type": "array",
+                  "minItems": 1,
+                  "uniqueItems": true,
+                  "items": {
+                    "type": "string",
+                    "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+                  }
+                }
+              }
+            },
+            "aiDecision": {
+              "$ref": "#/$defs/aiDecision"
+            }
+          }
+        },
+        "outsideCommits": {
+          "description": "Optional: the short SHAs (newest first, at most 5) of the commits made outside the session that changed the file after its previous observation; present only with designChange, which acknowledges them.",
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 5,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{7,40}(?![\\s\\S])"
+          }
+        }
+      }
+    },
+    "aiDecision": {
+      "description": "An AI's acknowledgement under AI decision mode (Core counts config approval.decider as ai): who decided (decidedBy, ai:<name>), why (reason) and what it rests on (evidence: what was checked and what it showed). Accepted for any file a commit made outside the session changed, or whose design context changed under unchanged bytes; refused (AI_DECIDES_OFF) under the person decider. Listed by inspan decisions as kind observation.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "decidedBy",
+        "reason",
+        "evidence"
+      ],
+      "properties": {
+        "decidedBy": {
+          "type": "string",
+          "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000,
+          "pattern": ".*\\S.*"
+        },
+        "evidence": {
+          "type": "array",
+          "minItems": 1,
+          "maxItems": 20,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "reference",
+              "description"
+            ],
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 500,
+                "pattern": ".*\\S.*"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "pattern": ".*\\S.*"
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

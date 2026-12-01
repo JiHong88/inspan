@@ -1,0 +1,11 @@
+{
+  "from": "n_1c088b5767da5500b73f66c56e396734",
+  "id": "e_b9c5308b7f185d0997dc9c37d09150c9",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: product constrained_by foundation",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_2af297142c2a5d8ca69a771cbe7377bb",
+  "type": "constrained_by"
+}

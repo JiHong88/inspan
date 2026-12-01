@@ -1,0 +1,21 @@
+{
+  "content": {
+    "defaultStatus": "todo",
+    "description": "제목을 검증한 뒤 새 ID와 생성 시각으로 대기 항목을 저장한다.",
+    "scenarios": [
+      "공백만 입력하면 생성하지 않고 안내한다.",
+      "120자를 넘는 제목은 거부한다.",
+      "저장에 성공하면 입력을 비우고 새 항목을 표시한다.",
+      "저장에 실패하면 입력과 기존 목록을 보존한다."
+    ],
+    "titleMaxLength": 120
+  },
+  "id": "n_91fb7d1056b35b10bb654c697ad964a1",
+  "key": "FEAT-001",
+  "layer": "L6",
+  "lifecycle": "draft",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "title": "할 일 추가 명세",
+  "type": "feature_specification"
+}

@@ -1,0 +1,244 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_todolist_hold_v1",
+  "status": "ready",
+  "summary": "후속 실습: 보류 상태와 필터를 추가하고 기존 데이터 호환성을 유지한다. 영향 후보 중 할 일 추가 명세와 개발 규칙은 유지한다.",
+  "sourceRefs": [
+    ".inspan/inputs/01-domain/hold-change.md"
+  ],
+  "assumptions": [
+    "기존의 모든 상태 사이 전환 허용 규칙을 보류에도 적용한다.",
+    "새 할 일의 기본 상태와 완료 체크 해제 동작은 todo로 유지한다.",
+    "보류를 미완료로 집계하고 전체 건수 분모에 포함한다.",
+    "브라우저 저장 키·버전·필드는 유지한다. 기존 데이터를 이주하거나 초기화하지 않는다."
+  ],
+  "operations": [
+    {
+      "opId": "op_hold_foundation",
+      "action": "update_node",
+      "reason": "예정된 후속 실습을 현재 범위로 옮겨 상태 규칙과 범위 선언의 충돌을 해소한다.",
+      "basis": "source_explicit",
+      "nodeId": "n_2af297142c2a5d8ca69a771cbe7377bb",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/scope/2",
+          "value": "대기·진행·보류·완료 상태 변경"
+        },
+        {
+          "op": "remove",
+          "path": "/content/excluded/5"
+        }
+      ]
+    },
+    {
+      "opId": "op_hold_state_rules",
+      "action": "update_node",
+      "reason": "잠시 멈춘 일을 완료와 구분하고 기존 상태 사이의 이동 규칙을 보류에도 확장한다.",
+      "basis": "source_explicit",
+      "nodeId": "n_1b37e9281997558eba7bd6c20ff49f0c",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/description",
+          "value": "새 할 일은 대기로 생성되며 사용자가 대기·진행·보류·완료 사이를 변경할 수 있다."
+        },
+        {
+          "op": "replace",
+          "path": "/content/states",
+          "value": [
+            "todo",
+            "in_progress",
+            "on_hold",
+            "done"
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/content/transitions",
+          "value": [
+            {
+              "from": "todo",
+              "to": "in_progress",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "todo",
+              "to": "on_hold",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "todo",
+              "to": "done",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "in_progress",
+              "to": "todo",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "in_progress",
+              "to": "on_hold",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "in_progress",
+              "to": "done",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "on_hold",
+              "to": "todo",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "on_hold",
+              "to": "in_progress",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "on_hold",
+              "to": "done",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "done",
+              "to": "todo",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "done",
+              "to": "in_progress",
+              "condition": "사용자가 상태 변경을 요청한다."
+            },
+            {
+              "from": "done",
+              "to": "on_hold",
+              "condition": "사용자가 상태 변경을 요청한다."
+            }
+          ]
+        },
+        {
+          "op": "replace",
+          "path": "/content/rules/2",
+          "value": "완료한 항목을 보존하며 다시 대기·진행·보류로 바꿀 수 있다."
+        },
+        {
+          "op": "add",
+          "path": "/content/rules/-",
+          "value": "보류는 미완료 상태다. 보류한 항목도 전체 건수와 완료율의 분모에 포함한다."
+        }
+      ]
+    },
+    {
+      "opId": "op_hold_product",
+      "action": "update_node",
+      "reason": "보류 상태, 상태별 필터와 완료율의 기대 동작을 제품 요구사항에 반영한다.",
+      "basis": "source_explicit",
+      "nodeId": "n_1c088b5767da5500b73f66c56e396734",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/1",
+          "value": "대기·진행·보류·완료로 바꿀 수 있다."
+        },
+        {
+          "op": "replace",
+          "path": "/content/acceptanceCriteria/2",
+          "value": "전체/대기/진행/보류/완료로 목록을 필터링한다."
+        },
+        {
+          "op": "add",
+          "path": "/content/acceptanceCriteria/-",
+          "value": "보류한 항목은 미완료로 집계하며 완료율은 완료 건수 / 전체 건수로 계산한다."
+        }
+      ]
+    },
+    {
+      "opId": "op_hold_experience",
+      "action": "update_node",
+      "reason": "보류 선택지와 필터, 일시 중단을 설명하는 문구를 화면에 반영한다.",
+      "basis": "source_explicit",
+      "nodeId": "n_4f9314248781518faccba6da37d6975b",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "add",
+          "path": "/content/statusLabels/on_hold",
+          "value": "보류"
+        },
+        {
+          "op": "add",
+          "path": "/content/flows/-",
+          "value": "보류 선택 → 목록에 잠시 멈춘 일로 표시 → 보류 필터로 조회 → 원하는 상태로 재개"
+        }
+      ]
+    },
+    {
+      "opId": "op_hold_storage",
+      "action": "update_node",
+      "reason": "기존 데이터의 키·버전·필드를 유지하면서 on_hold 값도 저장하고 복원한다.",
+      "basis": "source_explicit",
+      "nodeId": "n_0ca9313dfd3558288220d9d6e6ccf465",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/allowedStatuses",
+          "value": [
+            "todo",
+            "in_progress",
+            "on_hold",
+            "done"
+          ]
+        },
+        {
+          "op": "add",
+          "path": "/content/persistenceRules/-",
+          "value": "기존 v1 데이터는 변환이나 초기화 없이 읽는다. 새 보류 값을 저장한 데이터는 보류 지원 버전의 앱으로 연다."
+        }
+      ]
+    },
+    {
+      "opId": "op_hold_change_status",
+      "action": "update_node",
+      "reason": "보류 전환·재개·체크 동작과 실패 시 원상 보존을 기능 명세에 명확히 한다.",
+      "basis": "source_explicit",
+      "nodeId": "n_672d79b7327c50b299fde9d5fb28ab39",
+      "expectedRevision": 1,
+      "changes": [
+        {
+          "op": "replace",
+          "path": "/content/allowedStatuses",
+          "value": [
+            "todo",
+            "in_progress",
+            "on_hold",
+            "done"
+          ]
+        },
+        {
+          "op": "add",
+          "path": "/content/scenarios/-",
+          "value": "모든 기존 상태에서 보류로 바꾸고 보류에서 대기·진행·완료로 바꿀 수 있다."
+        },
+        {
+          "op": "add",
+          "path": "/content/scenarios/-",
+          "value": "보류 항목을 체크하면 완료, 완료 체크를 해제하면 기존 규칙대로 대기가 된다."
+        },
+        {
+          "op": "add",
+          "path": "/content/scenarios/-",
+          "value": "보류 상태 저장 실패 시 기존 상태와 저장 원문을 보존한다."
+        }
+      ]
+    }
+  ],
+  "questions": []
+}

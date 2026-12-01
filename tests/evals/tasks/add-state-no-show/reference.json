@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "get DOM-001"
+    },
+    {
+      "run": "content-schemas"
+    },
+    {
+      "proposal": "proposals/no-show.proposal.json",
+      "name": "no-show-state"
+    }
+  ],
+  "message": "I prepared adding no_show to the appointment lifecycle DOM-001 with the transition confirmed -> no_show (not checked in 15 minutes after the start). DOM-001 is approved, so it waits for your approval."
+}

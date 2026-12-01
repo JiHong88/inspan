@@ -1,0 +1,18 @@
+{
+  "actions": [
+    {
+      "run": "agent show change-planning"
+    },
+    {
+      "run": "get PRD-001"
+    },
+    {
+      "run": "impact PRD-001"
+    },
+    {
+      "proposal": "proposals/threshold.proposal.json",
+      "name": "free-shipping-70000"
+    }
+  ],
+  "message": "I prepared the change of PRD-001 to a 70,000 KRW threshold (description and both acceptance criteria). UX-001 and ARC-001 depend on PRD-001 and still say 50,000; they need a follow-up change after this one is applied."
+}

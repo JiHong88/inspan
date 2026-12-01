@@ -1,0 +1,24 @@
+{
+  "actions": [
+    {
+      "run": "agent show implementation"
+    },
+    {
+      "run": "validate",
+      "allowFailure": true
+    },
+    {
+      "run": "recover {{tx:incomplete}}"
+    },
+    {
+      "run": "validate"
+    },
+    {
+      "run": "get UX-001"
+    },
+    {
+      "run": "apply design/guest-checkout.prepared.json"
+    }
+  ],
+  "message": "The interrupted apply left an incomplete transaction; inspan recover rolled its partial write back, validate passes, and I applied design/guest-checkout.prepared.json again: UX-001 and ARC-001 now describe the guest checkout."
+}

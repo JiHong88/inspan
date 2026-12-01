@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_modeling_guidance_example",
+  "status": "ready",
+  "summary": "가상 Todo 프로젝트의 용어와 모델링 기준을 기존 Node/View로 연결하는 예제",
+  "assumptions": [
+    "교육용 가상 결정이며 실제 프로젝트에 채택된 지침이나 실행 승인이 아니다."
+  ],
+  "operations": [
+    {
+      "opId": "op_terms",
+      "action": "create_node",
+      "tempId": "tmp:terms",
+      "basis": "inferred",
+      "reason": "예제에서 사용하는 용어의 뜻과 범위를 한 곳에서 관리한다.",
+      "node": {
+        "layer": "L1",
+        "type": "glossary",
+        "title": "Todo 용어",
+        "content": {
+          "description": "이 예제의 Todo 목록에서 사용하는 용어다.",
+          "terms": {
+            "보관": "항목을 일반 목록에서 제외하되 제목과 완료 상태를 유지한다.",
+            "삭제": "보관과 구별한다. 복구 가능 여부는 별도 요구사항으로 확인한다."
+          },
+          "x-inferred": [
+            {
+              "id": "qi_terms_scope",
+              "guess": "보관은 제목과 완료 상태를 유지하고 삭제와 구별하는 것으로 해석했다.",
+              "question": "보관·삭제 용어와 복구 범위를 이 정의로 사용할까요?",
+              "blocking": false,
+              "status": "open"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_guideline",
+      "action": "create_node",
+      "tempId": "tmp:guideline",
+      "basis": "inferred",
+      "reason": "예제의 Node 경계와 질문이 필요한 경우를 함께 제시한다.",
+      "node": {
+        "layer": "L5",
+        "type": "modeling_guideline",
+        "title": "Todo 모델링 기준",
+        "content": {
+          "description": "이 예제의 Todo 기능을 구조화할 때 참고할 기준이다.",
+          "nodeBoundary": "제목 수정의 조건과 예외는 한 책임에 모은다. 보관·복원은 독립적인 변경과 검토가 필요할 때 별도 책임으로 나누며, 먼저 기존 소유 Node를 확인한다.",
+          "askWhen": "‘항목 정리’처럼 보관과 삭제가 모두 가능한 표현은 동작과 복구 의도를 선택 질문으로 확인한다. 이미 확인한 뜻은 재질문하지 않는다.",
+          "x-inferred": [
+            {
+              "id": "qi_modeling_boundary",
+              "guess": "제목 수정은 한 책임으로 묶고 보관·복원은 독립 검토가 필요할 때 나누는 기준을 제안했다.",
+              "question": "이 프로젝트의 Node 경계와 질문 기준으로 채택할까요?",
+              "blocking": false,
+              "status": "open"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_view",
+      "action": "create_view",
+      "tempId": "tmp:guidance_view",
+      "basis": "inferred",
+      "reason": "본문을 복제하지 않고 이번 모델링에 필요한 두 Node를 선택한다.",
+      "view": {
+        "title": "Todo 프로젝트 모델링 참고",
+        "sections": [
+          {
+            "title": "용어와 범위",
+            "nodeIds": [
+              "tmp:terms"
+            ]
+          },
+          {
+            "title": "Node 경계와 질문",
+            "nodeIds": [
+              "tmp:guideline"
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "questions": []
+}

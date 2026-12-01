@@ -1,0 +1,23 @@
+{
+  "schemaVersion": "0.0.1",
+  "project": {
+    "name": "Inspan Sample: Case Management"
+  },
+  "approval": {
+    "defaultMode": "balanced",
+    "layerModes": {
+      "L0": "strict",
+      "L1": "strict",
+      "L6": "autonomous"
+    },
+    "requiresExplicitApprovalFor": [
+      "destructive_change",
+      "external_deploy",
+      "schema_migration"
+    ]
+  },
+  "ai": {
+    "adapter": "auto"
+  },
+  "revision": 1
+}

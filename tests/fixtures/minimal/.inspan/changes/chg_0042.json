@@ -1,0 +1,68 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "chg_0042",
+  "status": "awaiting_approval",
+  "trigger": {
+    "entity": "node",
+    "targetId": "n_dom_002",
+    "reason": "사건 보류 상태 추가"
+  },
+  "operations": [
+    {
+      "id": "op_001",
+      "entity": "node",
+      "action": "update",
+      "targetId": "n_dom_002",
+      "expectedRevision": 3,
+      "patch": [
+        {
+          "op": "add",
+          "path": "/content/states/2",
+          "value": "on_hold"
+        }
+      ]
+    }
+  ],
+  "impacts": [
+    {
+      "nodeId": "n_prd_003",
+      "viaEdgeIds": [
+        "e_001"
+      ],
+      "decision": "review",
+      "reason": "제품 상태 목록 확인"
+    },
+    {
+      "nodeId": "n_ux_005",
+      "viaEdgeIds": [
+        "e_002"
+      ],
+      "decision": "review",
+      "reason": "새 상태의 UX 표시 검토"
+    },
+    {
+      "nodeId": "n_arc_008",
+      "viaEdgeIds": [
+        "e_003"
+      ],
+      "decision": "review",
+      "reason": "API 상태 제한 검토"
+    },
+    {
+      "nodeId": "n_feat_012",
+      "viaEdgeIds": [
+        "e_001",
+        "e_004"
+      ],
+      "decision": "review",
+      "reason": "제품 기능 갱신 시 구현 영향 분석"
+    }
+  ],
+  "approval": {
+    "status": "pending"
+  },
+  "validation": {
+    "status": "unverified"
+  },
+  "createdAt": "2026-10-20T07:00:00Z"
+}

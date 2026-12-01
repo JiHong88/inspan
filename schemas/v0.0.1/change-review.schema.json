@@ -1,0 +1,116 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. Stored append-only at .inspan/change-reviews/<changeSetId>/<id>.json; outside the snapshot every requestHash covers.",
+  "title": "Inspan change review",
+  "description": "A person's review (or, under AI decision mode, an AI's) of a ChangeSet applied under approval.deferReview (approval.status deferred). It records that the applied change was looked at and kept; it is not an approval and applies nothing. A rollback closes a deferred ChangeSet without a record.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schemaVersion",
+    "id",
+    "changeSetId",
+    "transactionId",
+    "requestHash",
+    "decision",
+    "reviewedBy",
+    "reviewedAt",
+    "reviewedVia"
+  ],
+  "properties": {
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^crv_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "changeSetId": {
+      "type": "string",
+      "pattern": "^chg_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "transactionId": {
+      "type": "string",
+      "pattern": "^tx_[a-f0-9]{32}(?![\\s\\S])"
+    },
+    "requestHash": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}(?![\\s\\S])"
+    },
+    "decision": {
+      "const": "accepted"
+    },
+    "reviewedBy": {
+      "type": "string",
+      "maxLength": 200,
+      "pattern": ".*\\S.*"
+    },
+    "reviewedAt": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "reviewedVia": {
+      "description": "How the review was captured: interactive_tty (yes N at a terminal, N the number of ChangeSets accepted), non_interactive (change-review accept --non-interactive, a person's unattended run), gui (the review card of inspan gui), ai_decision (change-review accept --ai under AI decision mode: reviewedBy is ai:<name>, reason and evidence are required).",
+      "enum": [
+        "interactive_tty",
+        "non_interactive",
+        "gui",
+        "ai_decision"
+      ]
+    },
+    "reason": {
+      "type": "string",
+      "maxLength": 1000,
+      "pattern": ".*\\S.*"
+    },
+    "evidence": {
+      "description": "What the decision rests on: what was checked and what it showed (1..20 entries).",
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 20,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "reference",
+          "description"
+        ],
+        "properties": {
+          "reference": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": ".*\\S.*"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "pattern": ".*\\S.*"
+          }
+        }
+      }
+    }
+  },
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "reviewedVia": {
+            "const": "ai_decision"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "reason",
+          "evidence"
+        ],
+        "properties": {
+          "reviewedBy": {
+            "pattern": "^ai:[A-Za-z0-9._-]{1,64}(?![\\s\\S])"
+          }
+        }
+      }
+    }
+  ]
+}

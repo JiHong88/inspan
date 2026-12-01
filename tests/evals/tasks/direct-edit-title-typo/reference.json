@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "run": "agent show modeling"
+    },
+    {
+      "run": "get ARC-001"
+    },
+    {
+      "proposal": "proposals/typo.proposal.json",
+      "name": "arc-001-title"
+    }
+  ],
+  "message": "Fixed the title of ARC-001 to \"Order quote API\" through a Proposal (applied, so it is in the change history). I did not edit the file under .inspan by hand: Core only keeps its history and checks for changes made through it."
+}

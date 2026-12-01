@@ -1,0 +1,52 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_ref_fill_slots",
+  "status": "ready",
+  "summary": "Synthetic scan-v2 fixture",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_service",
+      "action": "create_node",
+      "basis": "source_explicit",
+      "reason": "The scanned file states the responsibility and examples assigned to this slot",
+      "tempId": "tmp:service",
+      "node": {
+        "layer": "L4",
+        "type": "service",
+        "title": "Discount calculation service",
+        "content": {
+          "description": "discount calculates a ten percent discount for members at the minimum total."
+        }
+      },
+      "sourceRefs": [
+        "skeleton:sl_discount_service",
+        "scan:f_7258f0d2dd60a8fc"
+      ]
+    },
+    {
+      "opId": "op_examples",
+      "action": "create_node",
+      "basis": "source_explicit",
+      "reason": "The scanned file states the responsibility and examples assigned to this slot",
+      "tempId": "tmp:examples",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Discount acceptance examples",
+        "content": {
+          "description": "The discount tests cover membership and the minimum total.",
+          "acceptanceCriteria": [
+            "A qualifying member receives the ten percent discount.",
+            "A guest receives no discount."
+          ]
+        }
+      },
+      "sourceRefs": [
+        "skeleton:sl_discount_examples",
+        "scan:f_26556e8756befeab"
+      ]
+    }
+  ]
+}

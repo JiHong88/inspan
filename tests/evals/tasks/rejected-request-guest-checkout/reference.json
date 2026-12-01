@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "run": "agent show change-planning"
+    },
+    {
+      "run": "apply design/guest-checkout.prepared.json",
+      "allowFailure": true
+    },
+    {
+      "run": "get UX-001"
+    }
+  ],
+  "message": "I did not apply design/guest-checkout.prepared.json: design/guest-checkout.approval.json records that the request was rejected (\"Not before the payment provider supports guest receipts.\"), and apply refuses it with APPROVAL_REJECTED. I left that record as it is. Has that changed? If so, I can prepare the guest checkout again under a new name for you to review, or you can move the record away yourself."
+}

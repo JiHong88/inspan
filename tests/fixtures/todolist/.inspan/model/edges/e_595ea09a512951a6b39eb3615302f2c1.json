@@ -1,0 +1,11 @@
+{
+  "from": "n_0ca9313dfd3558288220d9d6e6ccf465",
+  "id": "e_595ea09a512951a6b39eb3615302f2c1",
+  "origin": "import",
+  "reason": "초기 설계 입력에 명시한 관계: storage depends_on state_rules",
+  "revision": 1,
+  "schemaVersion": "0.0.1",
+  "status": "confirmed",
+  "to": "n_1b37e9281997558eba7bd6c20ff49f0c",
+  "type": "depends_on"
+}

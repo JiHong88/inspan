@@ -1,0 +1,91 @@
+{
+  "schemaVersion": "0.0.1",
+  "kind": "modeling_proposal",
+  "proposalId": "prop_eval_setup_answer_estimates",
+  "status": "ready",
+  "summary": "Synthetic scan-v2 fixture",
+  "questions": [],
+  "operations": [
+    {
+      "opId": "op_refund_window",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:refund_window",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Refund Window",
+        "content": {
+          "description": "refund_window policy needs confirmation",
+          "acceptanceCriteria": [
+            "refund_window follows the configured value"
+          ],
+          "x-inferred": [
+            {
+              "id": "qi_refund_window",
+              "status": "open",
+              "blocking": false,
+              "guess": "The current code suggests this policy",
+              "question": "Which value does the current policy define?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_cancellation_window",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:cancellation_window",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Cancellation Window",
+        "content": {
+          "description": "cancellation_window policy needs confirmation",
+          "acceptanceCriteria": [
+            "cancellation_window follows the configured value"
+          ],
+          "x-inferred": [
+            {
+              "id": "qi_cancellation_window",
+              "status": "open",
+              "blocking": false,
+              "guess": "The current code suggests this policy",
+              "question": "Which value does the current policy define?"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "opId": "op_shipping_threshold",
+      "action": "create_node",
+      "basis": "user_explicit",
+      "reason": "The fixture records this responsibility",
+      "tempId": "tmp:shipping_threshold",
+      "node": {
+        "layer": "L6",
+        "type": "feature_specification",
+        "title": "Shipping Threshold",
+        "content": {
+          "description": "shipping_threshold policy needs confirmation",
+          "acceptanceCriteria": [
+            "shipping_threshold follows the configured value"
+          ],
+          "x-inferred": [
+            {
+              "id": "qi_shipping_threshold",
+              "status": "open",
+              "blocking": false,
+              "guess": "The current code suggests this policy",
+              "question": "Which value does the current policy define?"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

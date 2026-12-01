@@ -1,0 +1,15 @@
+{
+  "schemaVersion": "0.0.1",
+  "id": "e_003",
+  "revision": 1,
+  "from": "n_arc_008",
+  "to": "n_dom_002",
+  "type": "constrained_by",
+  "status": "confirmed",
+  "origin": "human",
+  "reason": "API는 허용된 도메인 상태만 수락한다.",
+  "watchPaths": [
+    "/content/states",
+    "/content/transitions"
+  ]
+}

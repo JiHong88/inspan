@@ -1,0 +1,194 @@
+{
+  "$comment": "Patterns end with (?![\\s\\S]) instead of $: Python re lets $ match before a trailing newline. Units are optional leaves inside the file. A binding links the file to a Node by implements, verifies, follows, deviates or consumes; unitId narrows it to one unit and nodePath to one part of the Node. The optional condition records a known state of the file (dead or stale).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "path",
+    "bindings",
+    "schemaVersion",
+    "id",
+    "revision"
+  ],
+  "properties": {
+    "path": {
+      "type": "string",
+      "minLength": 1
+    },
+    "description": {
+      "type": "string"
+    },
+    "units": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^u_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "kind": {
+            "enum": [
+              "api",
+              "component",
+              "store",
+              "test",
+              "symbol"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 400
+          },
+          "locator": {
+            "type": "string",
+            "pattern": "\\S",
+            "maxLength": 400
+          }
+        }
+      }
+    },
+    "bindings": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "nodeId",
+          "relation",
+          "status",
+          "reason"
+        ],
+        "properties": {
+          "nodeId": {
+            "type": "string",
+            "pattern": "^n_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "relation": {
+            "enum": [
+              "implements",
+              "verifies",
+              "follows",
+              "deviates",
+              "consumes"
+            ]
+          },
+          "status": {
+            "enum": [
+              "suggested",
+              "confirmed"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "pattern": "\\S"
+          },
+          "unitId": {
+            "type": "string",
+            "pattern": "^u_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+          },
+          "nodePath": {
+            "type": "string",
+            "pattern": "^/(title|summary|content)(/[^/]*)*(?![\\s\\S])"
+          },
+          "gap": {
+            "$comment": "How far the file falls short of the Node it implements or consumes: partial (part of it is built; detail names what is missing), mismatch (the file and the Node's contract disagree), broken (the code is there but does not work). evidence says whether it was judged by reading the code or by running it. Only on implements and consumes bindings.",
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kind",
+              "detail"
+            ],
+            "properties": {
+              "kind": {
+                "enum": [
+                  "partial",
+                  "mismatch",
+                  "broken"
+                ]
+              },
+              "evidence": {
+                "enum": [
+                  "read",
+                  "executed"
+                ]
+              },
+              "detail": {
+                "type": "string",
+                "pattern": "\\S",
+                "maxLength": 4000
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": {
+              "required": [
+                "relation"
+              ],
+              "properties": {
+                "relation": {
+                  "enum": [
+                    "verifies",
+                    "follows",
+                    "deviates"
+                  ]
+                }
+              }
+            },
+            "then": {
+              "not": {
+                "required": [
+                  "gap"
+                ]
+              }
+            }
+          }
+        ]
+      },
+      "uniqueItems": true
+    },
+    "schemaVersion": {
+      "const": "0.0.1"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^a_[A-Za-z0-9_-]{3,64}(?![\\s\\S])"
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "condition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "state",
+        "reason"
+      ],
+      "properties": {
+        "state": {
+          "enum": [
+            "dead",
+            "stale"
+          ]
+        },
+        "reason": {
+          "type": "string",
+          "pattern": "\\S",
+          "maxLength": 4000
+        }
+      },
+      "$comment": "A known state of the file itself, not a link: dead (unused, kept registered until removed) or stale (out of date against the Nodes it binds, such as an outdated test)."
+    }
+  },
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Inspan Implementation Artifact"
+}

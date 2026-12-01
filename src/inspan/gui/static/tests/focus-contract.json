@@ -1,0 +1,431 @@
+{
+  "about": [
+    "What the two Focus routes answer and what the page may ask of them, held on both sides by a test.",
+    "tests/test_gui_focus.py (ContractTests) asks the real routes and fails when an answer has a field, a JSON type or a null that no sample of its route shows, or lacks one a sample shows.",
+    "focus-contract.mjs gives the page's stand-in server these samples and faults a request, an argument, a value or a read of a field that is not named here.",
+    "To change an answer: change the sample, then the side that fails. The samples of one route show, between them, every case a field can be in (null, absent, an empty list).",
+    "Direction: for depends_on, implements, verifies and constrained_by the Edge's `from` rests on its `to`. Side `up` of a Node holds the Edges it is the `from` of (what it rests on), side `down` the Edges it is the `to` of (what rests on it) and its code groups. Every related_to Edge of the Node is in the one group `related_to` on side `up`.",
+    "A group is `kind: nodes` (one row is one Edge; `rows`, `types`, `review`) or `kind: files` (one row of the group route is one binding; the first answer carries `folders`, which hold every file of the group). Rejected Edges, Edges from a Node to itself, detached and broken records are in no group: `result.left` counts them.",
+    "Order of rows, the same in both routes: confirmed before suggested; Node rows then by the neighbour's key, its id, the Edge's type and id; file rows then by path, unit name (a binding of the whole file first), Artifact id, `nodePath` (a binding of the whole Node first) and the binding's place in the record. Strings compare by Unicode code point.",
+    "A file row of the group route is one binding, and a binding is one (Node, relation, unit, nodePath) of its file. `unit` is the name of the unit it names (null: the whole file), `nodePath` the JSON pointer into the Node it names (null: the whole Node). Two bindings of one file and one unit are two rows that differ in `nodePath` alone.",
+    "The body of GET /api/focus/node/{id} is at most `values.bytes` bytes. `result.cut` is null, or {rows, chars}: the most rows a group carries and the most characters of a row's title or a folder row's path (null: whole). A cut title ends with `values.ellipsis`, a cut path starts with it. Both routes end a key or a Node type longer than `values.keyChars` characters with `values.ellipsis`; the group route keeps the end of a file row's `nodePath` longer than `values.nodePathChars` characters and starts it with `values.ellipsis`. A page of the group route is at most `values.listBytes` bytes: when the whole texts do not fit, it cuts a title or a unit to keep its start and a path or a `nodePath` to keep its end, all to the step `result.cut.chars` of `values.cutChars` (`result.cut` null: nothing cut). The rows keep the order of their whole texts.",
+    "A sample shows the fields of an answer, not its size: the two samples of a cut answer are short. The field names of `types` are Edge types (`values.edgeTypes`), so the shape of `types` is not taken from the samples (`opaque`).",
+    "The entry `Review ›` belongs to a group whose `review` is above 0 and opens `result.review.address` (the Review tab's queue narrowed to this Node, every group of it).",
+    "`folders` is the fixture the server's gui_focus.folder_groups and the page's groups.mjs are both held to: each case gives bindings {path, status}, the most rows (`max`) and the rows that must come out, in order."
+  ],
+  "values": {
+    "sides": ["up", "down"],
+    "layers": ["L0", "L1", "L2", "L3", "L4", "L5", "L6"],
+    "groups": {
+      "up": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "related_to"],
+      "down": ["L0", "L1", "L2", "L3", "L4", "L5", "L6", "deviates", "implements", "verifies", "follows", "consumes"]
+    },
+    "kinds": ["nodes", "files"],
+    "codeRelations": ["deviates", "implements", "verifies", "follows", "consumes"],
+    "verdictRelations": ["implements", "verifies", "follows", "deviates"],
+    "expectations": ["implements", "verifies"],
+    "edgeTypes": ["depends_on", "implements", "verifies", "constrained_by", "related_to"],
+    "statuses": ["confirmed", "suggested"],
+    "lines": ["solid", "dotted"],
+    "conditions": ["dead", "stale"],
+    "lifecycles": ["draft", "review", "approved", "deprecated"],
+    "bytes": 16384,
+    "groupsMax": 20,
+    "rows": 6,
+    "page": 50,
+    "keyChars": 40,
+    "nodePathChars": 120,
+    "cutChars": [48, 32, 24, 20, 16],
+    "listBytes": 65536,
+    "ellipsis": "…",
+    "folderMax": {"focus": 6, "page": 40},
+    "landing": ["overview", "focus"],
+    "addresses": {"tab": "#focus", "node": "#focus/node/{id}", "review": "#review/node/{id}"}
+  },
+  "error": {"error": {"code": "NOT_FOUND", "message": "unknown node n_nobody_here", "action": "inspect", "retryable": false}},
+  "errors": {
+    "a Node the model does not have": {
+      "status": 404,
+      "body": {"error": {"code": "NOT_FOUND", "message": "unknown node n_nobody_here", "action": "inspect", "retryable": false}}
+    },
+    "a Node whose record is broken": {
+      "status": 400,
+      "body": {"error": {
+        "code": "BROKEN_RECORD",
+        "message": "node n_ux_outbound is broken (schema) in model/nodes/n_ux_outbound.json: /: 'title' is a required property; run inspan validate", "action": "inspect", "retryable": false,
+        "entity": "node", "id": "n_ux_outbound", "path": "model/nodes/n_ux_outbound.json", "cause": "schema",
+        "errors": [{"pointer": "/", "message": "'title' is a required property"}]
+      }}
+    },
+    "an argument that is not valid": {
+      "status": 400,
+      "body": {"error": {"code": "INVALID_INPUT", "message": "group must be one of: L0, L1, L2, L3, L4, L5, L6, related_to", "action": "fix_input", "retryable": false}}
+    },
+    "a request without the token or from another origin": {
+      "status": 403,
+      "body": {"error": {"code": "FORBIDDEN_ORIGIN", "message": "cross-site request or missing GUI token", "action": "inspect", "retryable": false}}
+    },
+    "the store is being written": {
+      "status": 423,
+      "body": {"error": {"code": "STORE_BUSY", "message": "project is locked by another Inspan process; retry", "action": "retry", "retryable": true}}
+    }
+  },
+  "routes": {
+    "node": {
+      "path": "/api/focus/node/{id}",
+      "arguments": {"accepted": [], "required": []},
+      "opaque": ["result.up[].types", "result.down[].types"],
+      "samples": {
+        "a Node with neighbours on both sides and code": {
+          "result": {
+            "target": {"id": "n_ux_outbound", "key": "UX-011", "title": "출고 지시 화면", "layer": "L3", "type": "screen_flow", "lifecycle": "draft", "standing": "draft"},
+            "verdict": {
+              "bindings": {"implements": {"confirmed": 7, "suggested": 2}, "verifies": {"confirmed": 0, "suggested": 2},
+                           "follows": {"confirmed": 0, "suggested": 0}, "deviates": {"confirmed": 0, "suggested": 0}},
+              "suggestedOnly": false, "isolated": false,
+              "expects": {"implements": true, "verifies": false}, "missing": [], "conditioned": 1, "disputed": 2
+            },
+            "up": [
+              {"key": "L1", "kind": "nodes", "total": 2, "confirmed": 1, "suggested": 1, "line": "solid", "types": {"depends_on": 2}, "review": 1,
+               "rows": [
+                 {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_biz_returns", "key": "BIZ-002", "title": "Return rules", "layer": "L1", "type": "depends_on", "status": "suggested"}
+               ]},
+              {"key": "L2", "kind": "nodes", "total": 1, "confirmed": 1, "suggested": 0, "line": "solid", "types": {"implements": 1}, "review": 0,
+               "rows": [
+                 {"id": "n_req_wave", "key": "PRD-003", "title": "Wave picking", "layer": "L2", "type": "implements", "status": "confirmed"}
+               ]},
+              {"key": "related_to", "kind": "nodes", "total": 2, "confirmed": 0, "suggested": 2, "line": "dotted", "types": {"related_to": 2}, "review": 2,
+               "rows": [
+                 {"id": "n_glo_wave", "key": "GLO-001", "title": "용어: 웨이브", "layer": "L0", "type": "related_to", "status": "suggested"},
+                 {"id": "n_ux_packing", "key": "UX-012", "title": "Packing screen", "layer": "L3", "type": "related_to", "status": "suggested"}
+               ]}
+            ],
+            "down": [
+              {"key": "L4", "kind": "nodes", "total": 7, "confirmed": 5, "suggested": 2, "line": "solid", "types": {"constrained_by": 1, "depends_on": 6}, "review": 2,
+               "rows": [
+                 {"id": "n_api_order", "key": "API-001", "title": "출고 지시 API", "layer": "L4", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_api_wave", "key": "API-002", "title": "Wave API", "layer": "L4", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_api_policy", "key": "API-003", "title": "Allocation policy", "layer": "L4", "type": "constrained_by", "status": "confirmed"},
+                 {"id": "n_api_pick", "key": "API-005", "title": "Pick list API", "layer": "L4", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_api_label", "key": "API-007", "title": "Label API", "layer": "L4", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_api_stock", "key": "API-004", "title": "Stock API", "layer": "L4", "type": "depends_on", "status": "suggested"}
+               ]},
+              {"key": "L6", "kind": "nodes", "total": 1, "confirmed": 0, "suggested": 1, "line": "dotted", "types": {"depends_on": 1}, "review": 1,
+               "rows": [
+                 {"id": "n_feat_outbound", "key": "FEAT-014", "title": "출고 지시 기능", "layer": "L6", "type": "depends_on", "status": "suggested"}
+               ]},
+              {"key": "implements", "kind": "files", "total": 9, "files": 8, "confirmed": 7, "suggested": 2, "line": "solid",
+               "folders": [
+                 {"path": "frontend/src/features/outbound/hooks", "files": 2, "confirmed": 2, "suggested": 0, "rest": false},
+                 {"path": "mobile/app/outbound", "files": 2, "confirmed": 1, "suggested": 1, "rest": false},
+                 {"path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                 {"path": "frontend/src/features/outbound/OutboundPage.tsx", "files": 1, "confirmed": 1, "suggested": 1, "rest": false},
+                 {"path": "frontend/src/features/outbound/api.ts", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                 {"path": "frontend/src/features/outbound/store.ts", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}
+               ]},
+              {"key": "verifies", "kind": "files", "total": 2, "files": 2, "confirmed": 0, "suggested": 2, "line": "dotted",
+               "folders": [
+                 {"path": "frontend/src/features/outbound/__tests__/OutboundPage.test.tsx", "files": 1, "confirmed": 0, "suggested": 1, "rest": false},
+                 {"path": "frontend/src/features/outbound/__tests__/api.test.ts", "files": 1, "confirmed": 0, "suggested": 1, "rest": false}
+               ]}
+            ],
+            "review": {"address": "#review/node/n_ux_outbound", "suggested": 6},
+            "left": {"rejected": 1, "selfEdges": 0, "detached": 0, "brokenEdges": 0, "unreadableFiles": 0},
+            "cut": null
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.6}
+        },
+        "a Node that nothing touches": {
+          "result": {
+            "target": {"id": "n_feat_relabel", "key": "FEAT-020", "title": "반품 라벨 재출력", "layer": "L6", "type": "feature_spec", "lifecycle": "review", "standing": "confirmed"},
+            "verdict": {
+              "bindings": {"implements": {"confirmed": 0, "suggested": 0}, "verifies": {"confirmed": 0, "suggested": 0},
+                           "follows": {"confirmed": 0, "suggested": 0}, "deviates": {"confirmed": 0, "suggested": 0}},
+              "suggestedOnly": false, "isolated": true,
+              "expects": {"implements": true, "verifies": true}, "missing": ["implements", "verifies"], "conditioned": 0
+            },
+            "up": [],
+            "down": [],
+            "review": {"address": "#review/node/n_feat_relabel", "suggested": 0},
+            "left": {"rejected": 0, "selfEdges": 0, "detached": 1, "brokenEdges": 1, "unreadableFiles": 2},
+            "cut": null
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": false, "elapsedMs": 3.1}
+        },
+        "a Node that has suggested connections only and code on a stale file": {
+          "result": {
+            "target": {"id": "n_api_stock", "key": "API-004", "title": "Stock API", "layer": "L4", "type": "api_contract", "lifecycle": "draft", "standing": "draft"},
+            "verdict": {
+              "bindings": {"implements": {"confirmed": 0, "suggested": 1}, "verifies": {"confirmed": 0, "suggested": 0},
+                           "follows": {"confirmed": 0, "suggested": 0}, "deviates": {"confirmed": 0, "suggested": 0}},
+              "suggestedOnly": true, "isolated": false,
+              "expects": {"implements": true, "verifies": false}, "missing": ["implements"], "conditioned": 1
+            },
+            "up": [
+              {"key": "L3", "kind": "nodes", "total": 1, "confirmed": 0, "suggested": 1, "line": "dotted", "types": {"depends_on": 1}, "review": 1,
+               "rows": [
+                 {"id": "n_ux_outbound", "key": "UX-011", "title": "출고 지시 화면", "layer": "L3", "type": "depends_on", "status": "suggested"}
+               ]}
+            ],
+            "down": [
+              {"key": "implements", "kind": "files", "total": 1, "files": 1, "confirmed": 0, "suggested": 1, "line": "dotted",
+               "folders": [
+                 {"path": "backend/src/main/java/com/whs/stock/StockController.java", "files": 1, "confirmed": 0, "suggested": 1, "rest": false}
+               ]}
+            ],
+            "review": {"address": "#review/node/n_api_stock", "suggested": 1},
+            "left": {"rejected": 0, "selfEdges": 1, "detached": 0, "brokenEdges": 0, "unreadableFiles": 0},
+            "cut": null
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 2, "cached": true, "elapsedMs": 0.3}
+        },
+        "an answer that was cut to stay within the cap": {
+          "result": {
+            "target": {"id": "n_biz_outbound", "key": "BIZ-001", "title": "Outbound flow", "layer": "L1", "type": "business_flow", "lifecycle": "approved", "standing": "confirmed"},
+            "verdict": {
+              "bindings": {"implements": {"confirmed": 293, "suggested": 20}, "verifies": {"confirmed": 0, "suggested": 0},
+                           "follows": {"confirmed": 0, "suggested": 0}, "deviates": {"confirmed": 0, "suggested": 0}},
+              "suggestedOnly": false, "isolated": false,
+              "expects": {"implements": false, "verifies": false}, "missing": [], "conditioned": 0
+            },
+            "up": [],
+            "down": [
+              {"key": "L2", "kind": "nodes", "total": 60, "confirmed": 40, "suggested": 20, "line": "solid", "types": {"depends_on": 60}, "review": 20,
+               "rows": [
+                 {"id": "n_req_001", "key": "PRD-001", "title": "Requirement 001 of …", "layer": "L2", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_req_002", "key": "PRD-002", "title": "Requirement 002 of …", "layer": "L2", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_req_003", "key": "PRD-003", "title": "Requirement 003 of …", "layer": "L2", "type": "depends_on", "status": "confirmed"},
+                 {"id": "n_req_004", "key": "PRD-004", "title": "Label print", "layer": "L2", "type": "depends_on", "status": "confirmed"}
+               ]},
+              {"key": "implements", "kind": "files", "total": 313, "files": 300, "confirmed": 293, "suggested": 20, "line": "solid",
+               "folders": [
+                 {"path": "…va/com/whs/outbound", "files": 210, "confirmed": 205, "suggested": 15, "rest": false},
+                 {"path": "…c/features/outbound", "files": 60, "confirmed": 58, "suggested": 5, "rest": false},
+                 {"path": "…a/com/whs/inventory", "files": 12, "confirmed": 12, "suggested": 0, "rest": false},
+                 {"path": "…c/main/java/com/whs", "files": 18, "confirmed": 18, "suggested": 0, "rest": true}
+               ]}
+            ],
+            "review": {"address": "#review/node/n_biz_outbound", "suggested": 20},
+            "left": {"rejected": 0, "selfEdges": 0, "detached": 0, "brokenEdges": 0, "unreadableFiles": 0},
+            "cut": {"rows": 4, "chars": 20}
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 2, "cached": true, "elapsedMs": 1.8}
+        },
+        "an answer that kept every text and gave up rows": {
+          "result": {
+            "target": {"id": "n_glo_wave", "key": "GLO-001", "title": "용어: 웨이브", "layer": "L0", "type": "glossary", "lifecycle": "deprecated", "standing": "deprecated"},
+            "verdict": {
+              "bindings": {"implements": {"confirmed": 0, "suggested": 0}, "verifies": {"confirmed": 0, "suggested": 0},
+                           "follows": {"confirmed": 0, "suggested": 0}, "deviates": {"confirmed": 0, "suggested": 0}},
+              "suggestedOnly": false, "isolated": false,
+              "expects": {"implements": false, "verifies": false}, "missing": [], "conditioned": 0
+            },
+            "up": [],
+            "down": [
+              {"key": "L3", "kind": "nodes", "total": 80, "confirmed": 80, "suggested": 0, "line": "solid", "types": {"depends_on": 80}, "review": 0, "rows": []}
+            ],
+            "review": {"address": "#review/node/n_glo_wave", "suggested": 0},
+            "left": {"rejected": 0, "selfEdges": 0, "detached": 0, "brokenEdges": 0, "unreadableFiles": 0},
+            "cut": {"rows": 0, "chars": null}
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 2, "cached": true, "elapsedMs": 2.4}
+        }
+      }
+    },
+    "group": {
+      "path": "/api/focus/node/{id}/group",
+      "arguments": {"accepted": ["side", "group", "offset", "limit"], "required": ["side", "group"]},
+      "samples": {
+        "the rows of a layer group": {
+          "result": {
+            "id": "n_ux_outbound", "side": "down", "group": "L4", "kind": "nodes", "total": 7, "offset": 0, "limit": 50, "cut": null,
+            "rows": [
+              {"id": "n_api_order", "key": "API-001", "title": "출고 지시 API", "layer": "L4", "type": "depends_on", "status": "confirmed", "edgeId": "e_order_ux"},
+              {"id": "n_api_wave", "key": "API-002", "title": "Wave API", "layer": "L4", "type": "depends_on", "status": "confirmed", "edgeId": "e_wave_ux"},
+              {"id": "n_api_policy", "key": "API-003", "title": "Allocation policy", "layer": "L4", "type": "constrained_by", "status": "confirmed", "edgeId": "e_policy_ux"},
+              {"id": "n_api_pick", "key": "API-005", "title": "Pick list API", "layer": "L4", "type": "depends_on", "status": "confirmed", "edgeId": "e_pick_ux"},
+              {"id": "n_api_label", "key": "API-007", "title": "Label API", "layer": "L4", "type": "depends_on", "status": "confirmed", "edgeId": "e_label_ux"},
+              {"id": "n_api_stock", "key": "API-004", "title": "Stock API", "layer": "L4", "type": "depends_on", "status": "suggested", "edgeId": "e_stock_ux"},
+              {"id": "n_api_return", "key": "API-006", "title": "Return API", "layer": "L4", "type": "depends_on", "status": "suggested", "edgeId": "e_return_ux"}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.2}
+        },
+        "the rows of a layer group, their texts cut to fit": {
+          "result": {
+            "id": "n_ux_outbound", "side": "up", "group": "L2", "kind": "nodes", "total": 2, "offset": 0, "limit": 50, "cut": {"chars": 16},
+            "rows": [
+              {"id": "n_uc_outbound", "key": "UC-001", "title": "출고 지시를 받은 창고가 웨…", "layer": "L2", "type": "depends_on", "status": "confirmed", "edgeId": "e_ux_uc_outbound"},
+              {"id": "n_uc_pick", "key": "UC-002", "title": "Pick the alloca…", "layer": "L2", "type": "depends_on", "status": "suggested", "edgeId": "e_ux_uc_pick"}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.3}
+        },
+        "the bindings of a code group": {
+          "result": {
+            "id": "n_ux_outbound", "side": "down", "group": "implements", "kind": "files", "total": 9, "offset": 0, "limit": 50, "cut": null,
+            "files": [
+              {"id": "a_outbound_controller", "path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "unit": "createOutboundOrder", "relation": "implements", "status": "confirmed", "condition": null, "nodePath": "/content/steps/2"},
+              {"id": "a_outbound_page", "path": "frontend/src/features/outbound/OutboundPage.tsx", "unit": null, "relation": "implements", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_outbound_api", "path": "frontend/src/features/outbound/api.ts", "unit": null, "relation": "implements", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_use_pick", "path": "frontend/src/features/outbound/hooks/usePick.ts", "unit": null, "relation": "implements", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_use_wave", "path": "frontend/src/features/outbound/hooks/useWave.ts", "unit": null, "relation": "implements", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_outbound_store", "path": "frontend/src/features/outbound/store.ts", "unit": null, "relation": "implements", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_mobile_detail", "path": "mobile/app/outbound/detail.tsx", "unit": null, "relation": "implements", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_outbound_page", "path": "frontend/src/features/outbound/OutboundPage.tsx", "unit": "OutboundTable", "relation": "implements", "status": "suggested", "condition": null, "nodePath": null},
+              {"id": "a_mobile_index", "path": "mobile/app/outbound/index.tsx", "unit": null, "relation": "implements", "status": "suggested", "condition": "stale", "nodePath": null}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.2}
+        },
+        "the bindings of a file bound to two parts of the Node": {
+          "result": {
+            "id": "n_api_order", "side": "down", "group": "consumes", "kind": "files", "total": 4, "offset": 0, "limit": 50, "cut": null,
+            "files": [
+              {"id": "a_order_client", "path": "frontend/src/features/order/client.ts", "unit": "postOrder", "relation": "consumes", "status": "confirmed", "condition": null, "nodePath": null},
+              {"id": "a_order_client", "path": "frontend/src/features/order/client.ts", "unit": "postOrder", "relation": "consumes", "status": "confirmed", "condition": null, "nodePath": "/content/endpoints/0"},
+              {"id": "a_order_client", "path": "frontend/src/features/order/client.ts", "unit": "postOrder", "relation": "consumes", "status": "confirmed", "condition": null, "nodePath": "/content/endpoints/1"},
+              {"id": "a_order_client", "path": "frontend/src/features/order/client.ts", "unit": "postOrder", "relation": "consumes", "status": "confirmed", "condition": null, "nodePath": "…allocated_quantity_by_warehouse_zone_and_storage_condition_after_wave_planning_and_before_pick_confirmation/description"}
+            ]
+          },
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.2}
+        },
+        "a group the Node has nothing in": {
+          "result": {"id": "n_ux_outbound", "side": "up", "group": "L5", "kind": "nodes", "total": 0, "offset": 0, "limit": 50, "cut": null, "rows": []},
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": false, "elapsedMs": 2.9}
+        },
+        "a code group the Node has nothing in": {
+          "result": {"id": "n_ux_outbound", "side": "down", "group": "deviates", "kind": "files", "total": 0, "offset": 0, "limit": 50, "cut": null, "files": []},
+          "gui": {"snapshotHash": "5f2b9d7c0a1e4b3c8d6f7a9e0b1c2d3e4f5a6b7c8d9e0f1a2b3c4d5e6f7a8b9c", "generation": 1, "cached": true, "elapsedMs": 0.1}
+        }
+      }
+    }
+  },
+  "folders": {
+    "about": [
+      "Each case: `items` are bindings {path, status}, `max` the most rows, `groups` the rows that must come out, in order.",
+      "The rule is section 4 of the stage's contract text and the docstring of gui_focus.folder_groups: split at / only; a chain of single children is one row (so a row of one file is the file); open the row with the most files while rows are fewer than max; when the children do not fit, keep the children that hold 2 or more files, largest first, beside one rest row; rows that are not rest by files descending then path, rest rows last by path; paths compare by Unicode code point."
+    ],
+    "cases": [
+      {"name": "no binding", "max": 6, "items": [], "groups": []},
+      {"name": "one file is named by its own path", "max": 6,
+       "items": [{"path": "src/app/main.py", "status": "confirmed"}],
+       "groups": [{"path": "src/app/main.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}]},
+      {"name": "a file bound twice is one file and two bindings", "max": 6,
+       "items": [{"path": "src/app/main.py", "status": "confirmed"}, {"path": "src/app/main.py", "status": "suggested"}],
+       "groups": [{"path": "src/app/main.py", "files": 1, "confirmed": 1, "suggested": 1, "rest": false}]},
+      {"name": "a file at the top of the application and one below", "max": 6,
+       "items": [{"path": "src/a.py", "status": "suggested"}, {"path": "README.md", "status": "confirmed"}],
+       "groups": [{"path": "README.md", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "src/a.py", "files": 1, "confirmed": 0, "suggested": 1, "rest": false}]},
+      {"name": "one row for everything is the application folder", "max": 1,
+       "items": [{"path": "src/a.py", "status": "suggested"}, {"path": "README.md", "status": "confirmed"}],
+       "groups": [{"path": "", "files": 2, "confirmed": 1, "suggested": 1, "rest": false}]},
+      {"name": "a chain of single-child folders is one row", "max": 1,
+       "items": [{"path": "a/b/c/d/one.py", "status": "confirmed"}, {"path": "a/b/c/d/two.py", "status": "confirmed"}, {"path": "a/b/c/e/three.py", "status": "suggested"}],
+       "groups": [{"path": "a/b/c", "files": 3, "confirmed": 2, "suggested": 1, "rest": false}]},
+      {"name": "the chain is followed to the file", "max": 2,
+       "items": [{"path": "a/b/c/d/one.py", "status": "confirmed"}, {"path": "a/b/c/d/two.py", "status": "confirmed"}, {"path": "a/b/c/e/three.py", "status": "suggested"}],
+       "groups": [{"path": "a/b/c/d", "files": 2, "confirmed": 2, "suggested": 0, "rest": false},
+                  {"path": "a/b/c/e/three.py", "files": 1, "confirmed": 0, "suggested": 1, "rest": false}]},
+      {"name": "with room for every file each file is a row", "max": 6,
+       "items": [{"path": "a/b/c/d/one.py", "status": "confirmed"}, {"path": "a/b/c/d/two.py", "status": "confirmed"}, {"path": "a/b/c/e/three.py", "status": "suggested"}],
+       "groups": [{"path": "a/b/c/d/one.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "a/b/c/d/two.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "a/b/c/e/three.py", "files": 1, "confirmed": 0, "suggested": 1, "rest": false}]},
+      {"name": "the sample's implements group at 6 rows", "max": 6, "items": "outbound",
+       "groups": [{"path": "frontend/src/features/outbound/hooks", "files": 2, "confirmed": 2, "suggested": 0, "rest": false},
+                  {"path": "mobile/app/outbound", "files": 2, "confirmed": 1, "suggested": 1, "rest": false},
+                  {"path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "frontend/src/features/outbound/OutboundPage.tsx", "files": 1, "confirmed": 1, "suggested": 1, "rest": false},
+                  {"path": "frontend/src/features/outbound/api.ts", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "frontend/src/features/outbound/store.ts", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}]},
+      {"name": "the same at 5 rows: the files of a kept folder are opened after a rest row was made", "max": 5, "items": "outbound",
+       "groups": [{"path": "mobile/app/outbound", "files": 2, "confirmed": 1, "suggested": 1, "rest": false},
+                  {"path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "frontend/src/features/outbound/hooks/usePick.ts", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "frontend/src/features/outbound/hooks/useWave.ts", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "frontend/src/features/outbound", "files": 3, "confirmed": 3, "suggested": 1, "rest": true}]},
+      {"name": "the same at 4 rows: single files go to the rest row of their folder", "max": 4, "items": "outbound",
+       "groups": [{"path": "frontend/src/features/outbound/hooks", "files": 2, "confirmed": 2, "suggested": 0, "rest": false},
+                  {"path": "mobile/app/outbound", "files": 2, "confirmed": 1, "suggested": 1, "rest": false},
+                  {"path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "frontend/src/features/outbound", "files": 3, "confirmed": 3, "suggested": 1, "rest": true}]},
+      {"name": "the same at 3 rows: the three parts of the application folder", "max": 3, "items": "outbound",
+       "groups": [{"path": "frontend/src/features/outbound", "files": 5, "confirmed": 5, "suggested": 1, "rest": false},
+                  {"path": "mobile/app/outbound", "files": 2, "confirmed": 1, "suggested": 1, "rest": false},
+                  {"path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}]},
+      {"name": "the same at 2 rows: the largest part and the rest of the application folder", "max": 2, "items": "outbound",
+       "groups": [{"path": "frontend/src/features/outbound", "files": 5, "confirmed": 5, "suggested": 1, "rest": false},
+                  {"path": "", "files": 3, "confirmed": 2, "suggested": 1, "rest": true}]},
+      {"name": "a folder of many single files stays whole when they do not all fit", "max": 6, "items": "flat",
+       "groups": [{"path": "lib", "files": 10, "confirmed": 10, "suggested": 0, "rest": false},
+                  {"path": "bin/run.sh", "files": 1, "confirmed": 0, "suggested": 1, "rest": false}]},
+      {"name": "and is opened when they all fit", "max": 12, "items": "flat",
+       "groups": [{"path": "bin/run.sh", "files": 1, "confirmed": 0, "suggested": 1, "rest": false},
+                  {"path": "lib/f00.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f01.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f02.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f03.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f04.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f05.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f06.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f07.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f08.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "lib/f09.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}]},
+      {"name": "the overflow of the application folder goes to its rest row", "max": 4, "items": "wide",
+       "groups": [{"path": "a", "files": 5, "confirmed": 5, "suggested": 0, "rest": false},
+                  {"path": "b", "files": 4, "confirmed": 4, "suggested": 0, "rest": false},
+                  {"path": "c", "files": 3, "confirmed": 0, "suggested": 3, "rest": false},
+                  {"path": "", "files": 7, "confirmed": 7, "suggested": 0, "rest": true}]},
+      {"name": "paths compare by code point, not by UTF-16 code unit", "max": 2,
+       "items": [{"path": "😀/one.py", "status": "confirmed"}, {"path": "😀/two.py", "status": "confirmed"},
+                 {"path": "ａ/one.py", "status": "confirmed"}, {"path": "ａ/two.py", "status": "confirmed"}],
+       "groups": [{"path": "ａ", "files": 2, "confirmed": 2, "suggested": 0, "rest": false},
+                  {"path": "😀", "files": 2, "confirmed": 2, "suggested": 0, "rest": false}]},
+      {"name": "the order by code point also decides which folder is kept", "max": 2,
+       "items": [{"path": "😀/one.py", "status": "confirmed"}, {"path": "😀/two.py", "status": "confirmed"},
+                 {"path": "𝒜/one.py", "status": "confirmed"}, {"path": "𝒜/two.py", "status": "confirmed"},
+                 {"path": "ａ/one.py", "status": "confirmed"}, {"path": "ａ/two.py", "status": "confirmed"}],
+       "groups": [{"path": "ａ", "files": 2, "confirmed": 2, "suggested": 0, "rest": false},
+                  {"path": "", "files": 4, "confirmed": 4, "suggested": 0, "rest": true}]},
+      {"name": "a backslash is part of a name, not a separator", "max": 6,
+       "items": [{"path": "a\\b.py", "status": "confirmed"}, {"path": "a/c.py", "status": "confirmed"}],
+       "groups": [{"path": "a/c.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false},
+                  {"path": "a\\b.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}]},
+      {"name": "a file and a folder of one name are two children", "max": 6,
+       "items": [{"path": "pkg/mod.py", "status": "confirmed"}, {"path": "pkg", "status": "suggested"}],
+       "groups": [{"path": "pkg", "files": 1, "confirmed": 0, "suggested": 1, "rest": false},
+                  {"path": "pkg/mod.py", "files": 1, "confirmed": 1, "suggested": 0, "rest": false}]}
+    ],
+    "items": {
+      "outbound": [
+        {"path": "frontend/src/features/outbound/OutboundPage.tsx", "status": "confirmed"},
+        {"path": "frontend/src/features/outbound/OutboundPage.tsx", "status": "suggested"},
+        {"path": "frontend/src/features/outbound/api.ts", "status": "confirmed"},
+        {"path": "frontend/src/features/outbound/hooks/useWave.ts", "status": "confirmed"},
+        {"path": "frontend/src/features/outbound/hooks/usePick.ts", "status": "confirmed"},
+        {"path": "frontend/src/features/outbound/store.ts", "status": "confirmed"},
+        {"path": "backend/src/main/java/com/whs/outbound/OutboundController.java", "status": "confirmed"},
+        {"path": "mobile/app/outbound/index.tsx", "status": "suggested"},
+        {"path": "mobile/app/outbound/detail.tsx", "status": "confirmed"}
+      ],
+      "flat": [
+        {"path": "lib/f00.py", "status": "confirmed"}, {"path": "lib/f01.py", "status": "confirmed"}, {"path": "lib/f02.py", "status": "confirmed"},
+        {"path": "lib/f03.py", "status": "confirmed"}, {"path": "lib/f04.py", "status": "confirmed"}, {"path": "lib/f05.py", "status": "confirmed"},
+        {"path": "lib/f06.py", "status": "confirmed"}, {"path": "lib/f07.py", "status": "confirmed"}, {"path": "lib/f08.py", "status": "confirmed"},
+        {"path": "lib/f09.py", "status": "confirmed"}, {"path": "bin/run.sh", "status": "suggested"}
+      ],
+      "wide": [
+        {"path": "a/1.py", "status": "confirmed"}, {"path": "a/2.py", "status": "confirmed"}, {"path": "a/3.py", "status": "confirmed"},
+        {"path": "a/4.py", "status": "confirmed"}, {"path": "a/5.py", "status": "confirmed"},
+        {"path": "b/1.py", "status": "confirmed"}, {"path": "b/2.py", "status": "confirmed"}, {"path": "b/3.py", "status": "confirmed"}, {"path": "b/4.py", "status": "confirmed"},
+        {"path": "c/1.py", "status": "suggested"}, {"path": "c/2.py", "status": "suggested"}, {"path": "c/3.py", "status": "suggested"},
+        {"path": "d/1.py", "status": "confirmed"}, {"path": "d/2.py", "status": "confirmed"},
+        {"path": "e/1.py", "status": "confirmed"}, {"path": "e/2.py", "status": "confirmed"},
+        {"path": "f/x.py", "status": "confirmed"}, {"path": "g/y.py", "status": "confirmed"}, {"path": "top.txt", "status": "confirmed"}
+      ]
+    }
+  }
+}

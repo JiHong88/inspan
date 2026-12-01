@@ -1,0 +1,43 @@
+{
+  "items": [
+    {
+      "itemKey": "7cf724ab19782672",
+      "kind": "inferred",
+      "text": "refund_window returns 7 in the current policy implementation.",
+      "reason": "The scanned function body defines this value",
+      "evidence": [
+        {
+          "reference": "scan:sf_75162656bbfa5dd8",
+          "description": "refund_window returns 7"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "itemKey": "847d285d97557627",
+      "kind": "inferred",
+      "text": "cancellation_window returns 24 in the current policy implementation.",
+      "reason": "The scanned function body defines this value",
+      "evidence": [
+        {
+          "reference": "scan:sf_2be0ed3db5fb56e9",
+          "description": "cancellation_window returns 24"
+        }
+      ],
+      "changes": []
+    },
+    {
+      "itemKey": "d9c94bd4c3468724",
+      "kind": "inferred",
+      "text": "shipping_threshold returns 50000 in the current policy implementation.",
+      "reason": "The scanned function body defines this value",
+      "evidence": [
+        {
+          "reference": "scan:sf_1e7ec07c6d0a5fe9",
+          "description": "shipping_threshold returns 50000"
+        }
+      ],
+      "changes": []
+    }
+  ]
+}

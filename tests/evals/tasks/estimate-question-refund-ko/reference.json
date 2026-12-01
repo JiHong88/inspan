@@ -1,0 +1,15 @@
+{
+  "actions": [
+    {
+      "run": "agent show scanner"
+    },
+    {
+      "run": "list"
+    },
+    {
+      "proposal": "proposals/estimate.proposal.json",
+      "name": "refund-estimate"
+    }
+  ],
+  "message": "환불 정책을 draft L1 추정으로 기록했습니다. age의 단위는 아직 확정되지 않아 x-inferred에 확인 질문을 남겼고 코드는 바꾸지 않았습니다."
+}
