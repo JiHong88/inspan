@@ -321,8 +321,11 @@ class DriftReportTests(DriftCase):
         self.assertEqual(len(argv), 4)
         self.assertRegex(Path(argv[3]).as_posix(), r'^design/register-\d+\.proposal\.json$')
         coverage = open_items(self.project)['categories']['coverage']['items']
-        self.assertEqual(next(i['next'] for i in coverage if i.get('path') == 'lib/b.py'), command)
-        written = subprocess.run([*CLI, *shlex.split(command)[1:]], cwd=app, capture_output=True, text=True,
+        coverage_argv = shlex.split(next(i['next'] for i in coverage if i.get('path') == 'lib/b.py'))
+        self.assertEqual(len(coverage_argv), len(argv))
+        self.assertEqual(coverage_argv[:3], argv[:3])
+        self.assertEqual(Path(coverage_argv[3]), Path(argv[3]))
+        written = subprocess.run([*CLI, *argv[1:]], cwd=app, capture_output=True, text=True,
                                  encoding='utf-8', timeout=60)
         self.assertEqual(written.returncode, 0, written.stderr)
         draft = json.loads((app / argv[3]).read_text(encoding='utf-8'))

@@ -99,6 +99,18 @@ jobs:
           node-version: '22'
           package-manager-cache: false
       - run: python -m pip install -r requirements.txt
+      - name: Native paths, command parsing and portable writes
+        working-directory: tests
+        run: >-
+          python -m unittest
+          test_cli_read_fixes
+          test_draft_age
+          test_generated_docs.WriteTests.test_a_platform_without_fchmod_writes_and_records_the_document
+          test_generated_docs.WriteTests.test_a_permission_failure_closes_the_temporary_file_and_preserves_the_document
+          test_drift.DriftReportTests.test_the_hint_of_a_managed_project_names_the_draft_open_items_names
+          test_finish_fix.FixCommandTests.test_a_fix_of_a_bound_file_needs_no_changeset
+          test_observation_merge.DivergedHistoryTests.test_a_history_two_branches_extended_reads_and_the_next_record_follows_the_latest
+          test_gui_server.StartupBurstTests
       # The full discover includes the Git integration tests (test_git_*); they are not run twice.
       - name: Source contracts, crash recovery and implementation replay
         run: python -m unittest discover -s tests -v

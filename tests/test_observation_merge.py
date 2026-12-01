@@ -113,14 +113,16 @@ class DivergedHistoryTests(ObservedFileCase):
         code, items = self.code_items('--fail-on', 'code')
         (item,) = items
         self.assertEqual((code, item['path'], item['state'], item['staleReasons']), (1, FILE, 'changed', ['file_changed']))
-        self.assertEqual(item['next'], f'inspan artifact-observation record {self.artifact_id} --project {self.project}')
+        next_argv = shlex.split(item['next'])
+        self.assertEqual(next_argv, ['inspan', 'artifact-observation', 'record', self.artifact_id,
+                                     '--project', str(self.project)])
         # The implementation check of the registering ChangeSet reads the history too and names the stale file.
         code, out, err = self.store_cli('implementation-check', self.registered, '--changed-file', FILE)
         check = json.loads(out)
         self.assertEqual((code, check['kind'], check['status']), (1, 'implementation_check', 'incomplete'), err)
         self.assertIn(('stale_observation', FILE), [(item['kind'], item['path']) for item in check['items']])
 
-        code, out, err = self.run_cli(*item['next'].split()[1:])
+        code, out, err = self.run_cli(*next_argv[1:])
         self.assertEqual(code, 0, err)
         record = json.loads(out)['record']
         self.assertEqual(record['request']['expectedPreviousRecordId'], second['id'])

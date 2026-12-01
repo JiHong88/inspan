@@ -72,7 +72,8 @@ class FixCommandTests(FixFixture):
         [record] = [json.loads(p.read_bytes()) for p in (self.store / 'test-runs').glob('*.json')
                     if json.loads(p.read_bytes())['id'] == second['testRun']['id']]
         self.assertNotIn('changeSetId', record['request'])
-        self.assertEqual(record['request']['note'], 'inspan fix: add swapped its operands; output design/test.out')
+        self.assertEqual(record['request']['note'],
+                         f"inspan fix: add swapped its operands; output {Path('design/test.out')}")
 
     def test_an_unregistered_test_file_is_bound_to_a_node_nobody_changed(self):
         self.finished()

@@ -174,6 +174,9 @@ README·가이드·로고만 바뀐 후속 커밋은 통과하지만, Core 경�
 누락·실패·실행 중 결과는 거부한다. 최신 실패를 과거 성공으로 대신하지 않으며,
 Core 워크플로의 push·pull_request 경로 목록과 배포 검사 목록이 같은지도 확인한다.
 
+각 OS·Python 조합은 전체 검사 전에 명령 파싱, 출력된 명령의 경로·인용과 재실행, draft 캐시·생성 문서의
+파일 쓰기, GUI 시작 시 동시 연결을 짧게 검사한다. 이 단계가 실패하면 긴 전체 검사를 시작하지 않는다.
+
 `test_broken_records.py`는 `project_support.broken_project`(todolist 복사본에 깨진 레코드)로 조회가 깨진 레코드를 따로 보이고
 (`brokenRecords`, `BROKEN_RECORD`, `incomplete`, 보고서·렌더 자리표시, 모든 GUI GET 200) 쓰기는 거부하며, 진짜 `KeyError`는 `INTERNAL_ERROR`인지 확인한다.
 JSON 잘림·id 없음·title 없음 각각에서 `validate-proposal`은 종료 코드 1과 깨진 경로를, `compile`은 `COMPILE_ERROR`와 `inspan validate` 안내를 내는지도 본다.

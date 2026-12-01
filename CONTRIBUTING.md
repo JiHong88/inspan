@@ -95,6 +95,8 @@ Both workflows can also be started manually. The Core path lists are checked aga
 [the release gate's input list](tools/check_release_ci.py) by `test_release_ci`.
 The fast Core job uses the minimum supported Python version, 3.10, and checks documented commands and the
 release gate before the six-platform matrix starts.
+Each platform job first checks command parsing, native path round-trips, portable file writes and GUI startup
+connections, then runs the complete suite and installed-distribution checks.
 
 ## Preserve the contracts
 
