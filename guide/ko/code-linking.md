@@ -22,6 +22,7 @@ flowchart TD
 경로는 설명용 예시입니다. binding에는 `nodeId`, `relation`, `status`를 적습니다.
 `implements`·`verifies` 외에 `follows`(따름), `deviates`(예외), `consumes`(사용)도 있습니다.
 `suggested`는 제안 상태, `confirmed`는 확정 상태입니다.
+
 살아 있는 L6 Node의 마지막 confirmed `verifies` binding을 제거하려면 명시적 승인이 필요합니다.
 `standard`에서는 사람이 승인하고, 유효한 AI 범위 `all`에서는 AI가 이유·근거를 기록해 승인할 수 있습니다.
 테스트를 옮겼다면 같은 Proposal에 대체 binding을 포함합니다.
@@ -45,6 +46,7 @@ Git 없이 폴더를 훑을 때는 `.gitignore`를 읽지 않으므로 이 설�
 
 코드를 고치기 전에 대상의 `standing`을 읽습니다. `estimate`는 미해결 가정이 있는 초안입니다.
 그 가정에 따른 구현·연결 누락, 규칙 위반, lag는 참고 항목(`advisory`)으로 보고하며 확정 설계와 같은 구현 의무로 세지 않습니다.
+
 가정을 구현하거나 코드에 맞춰 설계를 고치지 말고 질문을 보고한 뒤
 [질문 처리 절차](scan-workflow.md)로 답합니다. 이미 review·approved인 Node는 열린 질문이 있어도
 confirmed이며 일반 검사가 그대로 적용됩니다.
@@ -135,11 +137,14 @@ inspan open-items --fail-on merge
 ```
 
 루프 범주는 `code,implementation,coverage,tests,edits,lag,docs`이며 머지 게이트는 `questions,conflicts,deferred,rules,drafts`를 더합니다.
+
 drafts는 기한 초과나 유효하지 않은 정리 상태만 실패로 셉니다. 새 초안과 유효한 보류도 목록에는 나오지만 실패시키지는 않습니다.
 `finish`는 draft 작업을 안내하면서도 Node를 승격하거나 이 작업의 구현 게이트를 실패시키지 않을 수 있습니다.
 이 작업은 [draft 정리 절차](scan-workflow.md)로 처리합니다.
+
 테스트 실행 기록이 없으면 테스트를 확인하지 않은 상태일 수 있으며 통과했다는 뜻은 아닙니다.
 확인하지 못한 범주가 있으면 게이트는 `draft`일 수 있습니다. **종료 코드 0만으로 모든 범주를 검사했다고 판단하지 않습니다.**
+
 lite에서 implementation-check 발견이 경고여도 open-items에는 남은 일로 잡힐 수 있습니다.
 자세한 범주와 담당은 [Open items 계약](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md)에 있습니다.
 
@@ -154,6 +159,7 @@ Core는 authored 파일의 존재와 연결 범위를 검사합니다. 누가 �
 
 Balanced에서는 범위 안 draft Node에 확정 연결을 더하는 등 제한된 authored 작업을 승인 없이 허용합니다.
 기존 연결·단위 변경, 내용 상태, 위험, 작업별 승인 조건에 따라 다시 승인이 필요할 수 있습니다.
+
 Artifact의 경로·단위 변경과 binding만 바꾸는 변경은 정책이 보는 Node 범위도 다릅니다.
 [컴파일 계약](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md)과 [승인 계약](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md)을 기준으로 판단하세요.
 
@@ -191,12 +197,15 @@ Bash로 바꾼 파일(`sed -i`, 복사, 생성기)도 알립니다. 읽기 전�
 | 설계는 그대로이고 코드 이름만 바뀌었다 | 용어마다 `content.x-notInCode` `{term, why}`를 더한다. why는 무엇이 여전히 맞는지와 코드가 그 이름을 쓰지 않는 이유 |
 
 코드를 잘못 고쳐 사라진 이름이라면 올바른 live 코드로 복원해 지연을 해소하고 동작을 검증할 수도 있습니다.
+
 이름을 바꿨다면 `now`에 현재 이름도 적습니다. 예를 들어
 `{"term":"TITLE_REQUIRED","why":"공통 제목 검사로 검증을 옮김","now":"require_title"}`입니다.
 이후 `require_title`도 live 코드에서 사라지면 `now_missing`으로 보고합니다.
+
 테스트·문서·migration·주석은 live 구현으로 세지 않으며, 살펴본 코드에 한 번도 없었던 이름은 이 제거 검사에 잡히지 않습니다.
 Artifact를 지워도 과거에 등록한 폴더의 검사 범위는 사라지지 않습니다. Git·worktree·등록 폴더가 없으면 `off`,
 얕은 이력이나 읽기 실패는 `not_checked`로 게이트를 `draft`로 만들 수 있으므로 CI에서 필요한 Git 이력을 확보합니다.
+
 이관 모드에서는 레거시 루트에서만 발견된 용어를 해당 Node가 migrated가 될 때까지 `migration`에 모읍니다.
 이관이 끝난 Node의 사라진 용어와 대체 이름 누락은 다시 일반 `lag`로 검사합니다.
 이관 작업은 [cutover 절차](scan-workflow.md)에서 확인합니다.
@@ -208,7 +217,10 @@ Artifact를 지워도 과거에 등록한 폴더의 검사 범위는 사라지�
 
 표지(`inspan:generated view=…`)를 단 Artifact의 파일은 View 렌더링이고
 `inspan render --doc PATH`만 씁니다. 모델이 바뀌었는데 다시 쓰지 않았거나(`stale`) 손으로 고쳤으면(`edited`) open-items `docs`에 남고
-루프·머지 게이트가 실패합니다. 손편집은 그 결정을 Node Proposal로 옮긴 뒤 다시 씁니다. 편집 hook은 손편집 직후 한 줄로 알리고, Core가 쓴 바이트에는 알리지 않습니다.
+루프·머지 게이트가 실패합니다.
+
+손편집은 그 결정을 Node Proposal로 옮긴 뒤 다시 씁니다. 편집 hook은 손편집 직후 한 줄로 알리고, Core가 쓴 바이트에는 알리지 않습니다.
+
 상태별 처리와 재생성은 [생성 문서 가이드](generated-docs.md), 정확한 기준은 [View 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서)에 있습니다.
 
 ## 참고 파일
@@ -227,5 +239,6 @@ Artifact를 지워도 과거에 등록한 폴더의 검사 범위는 사라지�
 | 설계 지연 | [code/design_lag.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/design_lag.py) `vanished`, `edit_vanished`, [core/not_in_code.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/not_in_code.py) | open-items `lag`, finish·fix 범위 게이트, hook, GUI 배지 |
 
 여러 AI에게 나누어 맡긴 작업의 보고 항목과 통합 절차는 [작업 위임](delegation.md)에 있습니다.
+
 세부 옵션·오류·예외는 [코드 연결](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md), [구현 작업 흐름](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md),
 [Git 연결](https://github.com/JiHong88/inspan/blob/main/docs/git-integration.md)에 있습니다.

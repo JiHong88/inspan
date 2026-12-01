@@ -92,7 +92,7 @@ Node에는 영구 ID(`n_…`), 읽기용 key(`DOM-003` 같은 별칭), 내용(`c
 | L6 Feature Specification | 정확히 언제 무엇이 일어나는가? | 빈 제목으로 저장하면 거부한다는 인수 조건 |
 
 모든 레이어를 억지로 채울 필요는 없습니다. 레이어는 **분류와 승인 정책의 단위**이며 관계는 레이어를 건너갑니다.
-권장 Node 유형은 [type catalog](https://github.com/JiHong88/inspan/blob/main/schemas/v0.0.1/type-catalog.json)에 있습니다.
+권장 Node 유형은 [type catalog](https://github.com/JiHong88/inspan/blob/main/schemas/type-catalog.json)에 있습니다.
 새 프로젝트는 내장 내용 스키마를 연결하므로 L2·L6에는 인수 조건 같은 필수 내용이 필요합니다.
 
 ## 변경 처리
@@ -142,12 +142,14 @@ sequenceDiagram
 draft Node는 open-items의 `drafts` 범주에 표시하며, 승격·폐기·삭제하면 이 범주에서 빠집니다.
 유효하게 보류한 draft는 `held`로 표시하고 drafts 게이트를 실패시키지 않습니다.
 기본 설정에서는 커밋된 ChangeSet이 20개를 넘도록 정리하지 않은 draft가 `due`가 되어 머지 게이트를 실패시킵니다.
+
 `finish`는 작업과 관련된 draft를 후속 작업으로 알립니다. 승격·폐기·삭제·보류 연산을 준비하려면
 `settle` 입력을 `inspan answers`에 전달합니다. 상태와 절차는 [스캔과 초안 정리](scan-workflow.md)에 있습니다.
 
 Edge의 `from`이 `to`에 기댑니다.
 규칙이 바뀌면 그 규칙에 기대는 API 등으로 영향 후보를 찾습니다.
 영향 전파에는 confirmed 관계를 쓰고 `related_to`는 제외합니다. `watchPaths`는 첫 연결에서 내용 경로를 좁힙니다.
+
 기존 suggested 관계를 확정하면 출발 Node가 검토 후보가 될 수 있지만, 그 확정만으로 종속 Node까지 전파하지는 않습니다.
 후보마다 고칠지, 이미 맞는지, 더 확인할지 판단하는 것이 [영향 검토](https://github.com/JiHong88/inspan/blob/main/docs/impact-review.md)입니다.
 
@@ -172,13 +174,16 @@ Config 변경은 변경 전 저장된 정책으로 평가합니다.
 
 loop 또는 AI 결정 모드를 켜는 행위는 사람이 자기 터미널에서 승인합니다.
 AI 결정은 `inspan decisions`, 사후 검토는 `inspan change-review`에서 확인합니다.
+
 중요한 값은 `content.x-important`로 표시합니다. `standard`에서 이 값의 변경, 골격 변경, 사람 소유 추정 질문 제거는 사람이 승인합니다.
 유효한 `all`에서는 AI가 자기 이름·이유·근거로 승인할 수 있습니다. 사람이 `inspan config ai-decides on --scope all`로 전체 범위를 켜며,
 새 범위로 그 활성화 자체를 승인하지 못합니다. 실제 사람의 확인 기록과 명시적 거절도 별도로 유지합니다.
+
 코드가 버린 식별자를 설계는 유지한다는 기록(`content.x-notInCode`)도 Proposal이라 승인 정책을 따르고, AI가 승인했으면 `inspan decisions`에 `design kept` 줄로 보입니다.
 
 승인은 `requestHash`라는 요청 식별 해시에 묶입니다. 준비 뒤 모델이나 요청이 바뀌면 그대로 적용할 수 없을 수 있습니다.
 Core는 적용 직전에 다시 계산해 승인한 내용과 같은지 확인합니다.
+
 정확한 예외·프리셋·판정은 [승인 정책](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md)과 [Apply Engine](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md)에 있습니다.
 
 ## 중단과 복구
@@ -197,6 +202,7 @@ Core는 파일을 바꾸기 전에 복구용 **저널**에 변경 전후 정보�
 | 적용 후 파일 관찰 일부 실패 | 종료 코드 5. 적용은 유지되므로 관찰 실패부터 확인 |
 
 복구는 **미완료 실행**, rollback은 **완료된 변경**을 다룹니다. 영구 삭제는 별도 저널을 사용합니다.
+
 이 작업은 설계 데이터를 다루며 앱 소스·데이터베이스·외부 테스트 환경을 되돌리는 기능은 아닙니다.
 [복구](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md), [rollback](https://github.com/JiHong88/inspan/blob/main/docs/rollback.md), [repair](https://github.com/JiHong88/inspan/blob/main/docs/repair.md),
 [삭제·복원](https://github.com/JiHong88/inspan/blob/main/docs/node-restructuring.md)을 참고하세요.
@@ -260,7 +266,7 @@ Core 코드·스키마·계약 문서·AI 지침은 설치 패키지에 포함�
 | 승인 조건 변경 | [approval.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/approval.py) `approval_requirement` | `apply_engine.approval_for`, [승인 계약](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md); CLI·GUI 모두 영향 |
 | 준비·적용·복구 변경 | [apply_engine.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/apply_engine.py) `prepare_apply`, `apply_changeset`, `recover_transaction` | `model_store.py`, [적용 계약](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md); 저널·해시·충돌 |
 | 저장소 읽기·잠금 변경 | [model_store.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/model_store.py) `project_access` | `core/query.py`, 저장소 접근 테스트; 읽기·쓰기 전체 영향 |
-| 내용 검증 변경 | [content_validation.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/content_validation.py) `ContentValidator` | `schemas/v0.0.1/`, [내용 계약](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md); 초기 설정과 기존 모델 |
+| 내용 검증 변경 | [content_validation.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/content_validation.py) `ContentValidator` | `schemas/`, [내용 계약](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md); 초기 설정과 기존 모델 |
 | 코드 연결 검사 변경 | [implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) `implementation_check`, `node_coverage` | Artifact·관찰, [코드 연결 계약](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md) |
 | 구현 마무리 변경 | [cli/finish.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/finish.py) `run` | `cli/fix.py`, `report/scope_gate.py`, [구현 흐름](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md) |
 | 남은 일 표시 변경 | [open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py) `open_items` | GUI·CI·finish가 함께 읽음, [남은 일 계약](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md) |
@@ -270,7 +276,8 @@ Core 코드·스키마·계약 문서·AI 지침은 설치 패키지에 포함�
 | 저장소 문서를 모델에서 생성 | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) `write_generated_docs` | 표지 Artifact, `render --doc`, open-items `docs`, [생성 문서](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서) |
 
 소스 동작을 바꾸면 해당 계약 문서·아키텍처·가이드를 함께 맞춥니다.
-패키지 버전과 `schemaVersion`은 `0.0.1`을 유지합니다.
+패키지 버전은 [배포 절차](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure)를 따릅니다.
+저장 데이터는 별개인 `schemaVersion: "0.0.1"`을 사용하며, 스키마 파일은 `schemas/` 바로 아래에 둡니다.
 
 ## 검증 결과
 

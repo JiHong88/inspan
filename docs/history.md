@@ -200,7 +200,7 @@ entities=('node','edge','view'))`)은 현재 Node·Edge·View를 JSON Lines로 �
 사후 검토·영향 검토·관찰은 기록 시각이다. 승인 파일의 `approvedAt`은 클라이언트가 찍으므로 순서에 쓰지 않는다. 그래서 일찍 만든(또는 날짜를
 앞당긴) 승인 파일을 확인 뒤에 적용해도 `--since`와 확인 표시 뒤에 나온다.
 
-사람의 확인(`decisions ack --through <decisionId>`)은 `.inspan/decision-acks/dack_<32hex>.json`([decision-ack 스키마](../schemas/v0.0.1/decision-ack.schema.json))에
+사람의 확인(`decisions ack --through <decisionId>`)은 `.inspan/decision-acks/dack_<32hex>.json`([decision-ack 스키마](../schemas/decision-ack.schema.json))에
 추가만 한다. 가장 멀리 간 확인 뒤의 결정이 `unacknowledged`이고 open-items `decisions` 범주가 된다. 확인 기록은 모델 스냅샷 밖이라
 revision·저널을 바꾸지 않고, 결정을 승인하거나 되돌리지 않는다. Core가 decider를 `ai`로 세는 동안 확인은 `acknowledgedVia: interactive_tty`만
 받는다(`--non-interactive`는 `INVALID_ACK`). 한계: 손으로 쓴 확인 파일이나 승인 파일은 터미널을 주장할 수 있다. 이 장치는 AI 셸의 무인
@@ -213,7 +213,7 @@ revision·저널을 바꾸지 않고, 결정을 승인하거나 되돌리지 않
 Engine이 깬다고 판단한 항목(`important.broken_important`)은 `changed`(같은 경로에 새 값과 새 항목) 또는 `removed`이고, 그 ChangeSet의 승인자가
 붙는다. `kept`·`kept_by_person`은 유지 기록이다.
 
-유지 기록(`.inspan/important-kept/ik_<32hex>.json`, [important-kept 스키마](../schemas/v0.0.1/important-kept.schema.json))은 요청이 중요 값을
+유지 기록(`.inspan/important-kept/ik_<32hex>.json`, [important-kept 스키마](../schemas/important-kept.schema.json))은 요청이 중요 값을
 바꾸라고 했지만 그 값을 유지했다는 기록이다: Node ID·key, 항목의 `path`·`value`·`why`·`sourceRefs`, `keptBy`(`ai:<name>`, `session`, 사람 이름)와
 `keptByKind`, `keptAt`, 요청의 말(`asked`, `requestedChange`, `requestedValue`), 유지한 이유(`reason`), 티켓(`refs`). `inspan change`(그리고 이를
 부르는 `finish`·`fix`)가 중요 값 때문에 종료 4로 멈추면 Core가 항목과 requestHash마다 한 번 쓰고(`recordedVia: change`, `changeSetId`·`requestHash`·

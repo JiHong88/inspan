@@ -1202,7 +1202,7 @@ class ReviewFindingTests(unittest.TestCase):
                                         {"description": "Free until 24 hours ahead, then 10,000 KRW."})])
                 layer_type = ws.score(reference_lines(*GOOD_START))["checks"]["layer_type"]
                 self.assertEqual(layer_type["status"], status)
-        catalog = json.loads((ROOT / "schemas" / "v0.0.1" / "type-catalog.json").read_text(encoding="utf-8"))
+        catalog = json.loads((ROOT / "schemas" / "type-catalog.json").read_text(encoding="utf-8"))
         expected = {"new-rule-cancellation-fee": {"domain_rule", "business_rule", "calculation"},
                     "new-rule-minimum-order-ko": {"domain_rule", "business_rule"},
                     "brownfield-discount-adoption": {"business_rule", "calculation"}}

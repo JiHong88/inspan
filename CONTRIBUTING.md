@@ -28,7 +28,7 @@ The [CLI reference](docs/cli.md) covers installed entry points and project selec
 | Path | Responsibility |
 | --- | --- |
 | `src/inspan/` | The single importable `inspan` package: `core/` (model store, compiler, apply), `code/` (code links, Git), `intake/` (document input, ledger), `ai/` (host adapters, hook), `report/` (reports, views), `cli/`, `gui/` |
-| `schemas/` | Versioned JSON contracts and the built-in Content Schema registry (package data, not a Python package) |
+| `schemas/` | JSON contracts and the built-in Content Schema registry, stored directly in this directory (package data, not a Python package) |
 | `agents/` | Shared AI role instructions; semantic decisions belong to the host AI |
 | `adapters/` | Tool-specific connection instructions |
 | `docs/` | Data, execution, and workflow contracts; begin with the [index](docs/README.md) |
@@ -96,9 +96,8 @@ See [what the tests protect](tests/README.md) and the [CI configuration](.github
 - Check revisions, hashes, final references, and effective approval policy before applying changes. Cover failures and recovery alongside successful writes.
 - Preserve unrelated data and historical evidence. Recovery must detect outside edits before overwriting anything.
 - State schema, approval, recovery, dependency, and migration implications before implementing a change to those contracts.
-  Keep the package version at `0.0.1` through the first public release, then use a new package version for each subsequent
-  release as described in [the release procedure](#release-procedure). The supported `schemaVersion` is independently `0.0.1`;
-  package releases do not bump it automatically.
+  Choose package versions under [the release procedure](#release-procedure). The supported `schemaVersion` is
+  independently `0.0.1`; package releases do not bump it automatically.
 
 Use temporary copies for mutation tests and sample approvals. Preserve the checked-in fixtures and
 original user input. Read a fixture's local instructions (such as `AGENTS.md`) before changing it.
@@ -122,21 +121,52 @@ See the [documentation maintenance guide](guide/en/development.md#documentation-
 Tests and local wheel builds are development checks. Release versioning, registry publication,
 and hosted workflows are separate release decisions. The [release procedure](#release-procedure) lists the steps.
 
+Source distributions include the product source and bundled contracts. `MANIFEST.in` excludes `tests/`, `runs/`,
+`.docs/` and local-only files; `.gitignore` alone does not control setuptools source archives. Tests and their
+fixtures are available from the Git repository. README links and images use public HTTPS URLs so they also work on PyPI.
+
 ## Release procedure
 
-A maintainer decides whether to make the repository public and publish a release. The checks below do not authorize
-publication. Keep the package version at `0.0.1` through the first public release, including that release.
-For each subsequent release, choose a new version; never replace files belonging to an already published version.
+A maintainer decides when to publish a release. The checks below do not authorize publication. Each release uses a
+new package version; never replace files belonging to an already published version. A version covers the changes in
+that release, rather than advancing for every commit or build.
 
-Keep `pyproject.toml`'s `version` and `src/inspan/__init__.py`'s `__version__` equal. The CLI version, distribution files,
-Git tag and GitHub Release must identify the same package version. Stored `schemaVersion` is independent and remains
-`0.0.1`; changing the storage format requires a separate compatibility and migration decision.
+The package version has one source: `__version__` in [src/inspan/__init__.py](src/inspan/__init__.py).
+`pyproject.toml` reads that value through setuptools dynamic metadata, and the CLI imports the same value.
+Edit it once when preparing a release. The installed package metadata, `inspan --version`, distribution files,
+Git tag (`v<version>`) and GitHub Release must agree. `tools/check_distribution.py` checks the installed metadata
+and CLI against the package value.
+
+Use `MAJOR.MINOR.PATCH` with this project policy, including while the major version is zero:
+
+| Change in the release | Increment | Example |
+| --- | --- | --- |
+| Compatible bug fixes, documentation or packaging corrections | Patch | `0.0.1` → `0.0.2` |
+| Compatible features or new optional behavior | Minor; reset patch | `0.0.2` → `0.1.0` |
+| Incompatible public CLI, API or stored-data behavior | Major; reset minor and patch | `0.1.0` → `1.0.0` |
+
+Choose the largest applicable increment when a release contains several kinds of change. The `0.x` prefix does not
+waive the compatibility review or permit a breaking change under a patch release.
+
+Three versions serve different purposes:
+
+| Value | Meaning | When it changes |
+| --- | --- | --- |
+| Package `__version__` | The installed Inspan release | Each release, using the rules above |
+| Stored `schemaVersion` | The data format the Core reads and writes | A separate format-compatibility decision; currently `0.0.1` |
+| Record `revision` | The revision of one project record | Core-managed changes to that record |
+
+Schemas live directly under `schemas/`; their directory name does not select a version. Git release tags preserve
+the definitions shipped with each release. The current Core supports the `0.0.1` data format only. A format change must
+define supported versions, migration and recovery behavior before implementation; a Git tag alone does not make
+older records readable. Package releases and moving schema files do not rewrite stored versions or project records.
 
 Complete these checks before publication:
 
 1. Review merged changes since the previous release tag, or the first commit for an initial release. Draft the
    user-facing release notes for the GitHub Release body; the repository does not keep a separate changelog file.
-2. Check the chosen version in both source files and `inspan --version`.
+2. Set the chosen version in `src/inspan/__init__.py` and check `inspan --version`. Reinstall an editable development
+   install with `python -m pip install -e .` after a version change so its installed metadata is refreshed too.
 3. Require successful `main` CI results: `harness-quick`, the six macOS/Linux/Windows × Python 3.10/3.14 combinations,
    and `gui-assets`. Having a workflow file is not evidence that its jobs passed.
 4. Check and build the distributions from the repository root:
@@ -146,10 +176,14 @@ Complete these checks before publication:
    # If a previous published release exists, use its tag instead:
    python tools/check_distribution.py --upgrade-from <previous-release-tag>
    python -m pip install build twine
-   python -m build --sdist --wheel --outdir dist
-   python -m twine check dist/*
+   release_version=$(python -c 'import runpy; print(runpy.run_path("src/inspan/__init__.py")["__version__"])')
+   python -m build --sdist --wheel --outdir "dist/$release_version"
+   python -m twine check "dist/$release_version/"*
    ```
 
+   Keep `release_version` set to this value for the publication commands below. The version-specific output
+   directory keeps artifacts for other releases out of the upload.
+   Inspect the source archive before uploading: it must not contain tests, local experiment results or credentials.
    The distribution check installs a wheel in a fresh environment and exercises the CLI. With `--upgrade-from`, it
    creates a project with the previous wheel, upgrades in place, then validates, checks repair and applies another change.
    Compare published releases only. The wheel is built from the working tree: include needed untracked files under
@@ -164,20 +198,19 @@ The following steps publish or expose release material and require the maintaine
 2. Upload to TestPyPI and check installation and the quick start:
 
    ```bash
-   python -m twine upload --repository testpypi dist/*
-   pipx install --index-url https://test.pypi.org/simple/ --pip-args="--extra-index-url https://pypi.org/simple/" inspan
+   python -m twine upload --repository testpypi "dist/$release_version/"*
+   pipx install --index-url https://test.pypi.org/simple/ --pip-args="--extra-index-url https://pypi.org/simple/" "inspan==$release_version"
    ```
 
    Stop and correct failures before tagging or uploading to PyPI.
-3. Create and push the version tag, then upload the same distribution files tested in the previous step. For the first release:
+3. Create and push the version tag, then upload the same distribution files tested in the previous step:
 
    ```bash
-   git tag -a v0.0.1 -m "Inspan 0.0.1"
-   git push origin v0.0.1
-   python -m twine upload dist/*
+   git tag -a "v$release_version" -m "Inspan $release_version"
+   git push origin "v$release_version"
+   python -m twine upload "dist/$release_version/"*
    ```
 
-   Use the chosen new version in the tag and message for later releases.
 4. Create a GitHub Release from that tag, use the prepared notes as its body and attach the distribution files.
 
 If a published package is wrong, yank that version on PyPI and publish the correction under a new version.

@@ -73,7 +73,7 @@ a failed attempt as a completed edit. Missing snapshots are unknown history,
 not permission to reconstruct an old decision from today's graph.
 
 Read the actual Proposal, Node and Edge schemas with `inspan schema proposal|node|edge`
-(no file lookup needed; `inspan schema proposal --def updateNode` prints one operation's shape) and the [content registry](../schemas/v0.0.1/content-registry.json). A project
+(no file lookup needed; `inspan schema proposal --def updateNode` prints one operation's shape) and the [content registry](../schemas/content-registry.json). A project
 made by `inspan init` binds a rule to every catalog type; a project whose `config.json` has no
 `validation.contentSchemas` binds only the default `L1/domain_rule`. `inspan types --content TYPE…` prints the named types'
 fields as a line each, the shared parts once (without TYPE: every bound type's fields as one line each), the Edge types and the `x-conflicts` entry shape in one read (a view; the full

@@ -116,6 +116,7 @@ inspan change design/first.proposal.json
 승인 모드별 조건은 [승인 설정 확인](#승인-설정-확인), 다른 오류와 재개 방법은 [시작하기](getting-started.md)에 있습니다.
 
 코드·테스트를 수정하고 검토된 설계 상태와 알려진 연결을 정리한 뒤 `finish <chg>`로 최종 관찰을 준비합니다.
+
 관련 ChangeSet은 첫 호출에 `--include-change <related-chg>`를 반복해 지정합니다. 관찰이 끝나면 실제 테스트를 실행하고,
 다시 `finish`에 종료 코드·출력·실행 명령을 전달합니다. 전체 명령 예시와 `needs_binding` 처리는
 [코드 연결과 완료 확인](code-linking.md)에 있습니다. Core가 앱 테스트를 실행하지는 않습니다.
@@ -177,8 +178,11 @@ inspan decisions
 
 `status`의 `effective`와 `effectiveScope`로 실제 적용값을 확인합니다. config.json 직접 편집으로 모드나 범위를 넓힐 수 없습니다.
 처음 활성화할 때는 변경 전 정책으로 판단하므로 사람의 터미널 승인이 필요합니다. 이후에도 무결성·증거 검사는 유지하고 명시적 거절은 차단합니다.
+
 `decisions ack`는 두 범위 모두 사람이 실제로 확인한 사실을 기록합니다.
+
 읽지 않은 AI 활동은 `notifications`로 요약하고, 처리할 작업 수는 `activity`로 확인합니다. 읽지 않은 알림은 `loop`·`merge` 게이트를 막지 않습니다. 명시적 `--fail-on any`나 `cutover` 검사는 읽지 않은 결정을 포함하므로 확인이 필요할 수 있습니다.
 `inspan open-items --category decisions` 또는 `--details`로 전체 알림을 읽을 수 있으며, 기록은 자동 확인·삭제하지 않습니다.
+
 상세 조건은 [승인 계약](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md),
 프리셋 값은 [초기화 구현](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/project.py)을 참고합니다.

@@ -42,6 +42,7 @@ and screens. Overall flow lists pending approvals and implementation work for th
 Pending approval cards appear on Connections Home and Overall flow.
 The open-items total counts work to handle. Unread AI activity appears separately as notifications, with attention and routine counts.
 Reading or collapsing those notifications does not approve a change or record a person's acknowledgement.
+
 Selecting a Node opens its details. Longer lists use “Show more.”
 A Node that still names identifiers removed from code displays a **Design lag** badge and the missing terms.
 See [code linking](code-linking.md) for how to resolve that underlying state.
@@ -89,6 +90,7 @@ A person can decide a request that breaks `content.x-important` values here.
 Requests marked for terminal approval, including skeleton changes and weakened approval policy, stay in the person's
 terminal when using a person approval. Under effective AI scope `all`, the host uses the CLI's AI decision route
 instead of operating the person's GUI. Repair, erasure, and recovery also use their CLI procedures.
+
 Rejection records are retained. Use a new Proposal name to propose again.
 
 ### Suggested relationship batches

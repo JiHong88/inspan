@@ -19,7 +19,8 @@ Python 3.10 이상에서 실행한다. 설치·업데이트·제거 절차는 [�
 `setuptools`는 격리된 빌드 환경에서만 사용한다.
 
 코드는 `src/inspan/` 하나의 패키지이고, `schemas/`·`agents/`·`adapters/`·`docs/`는 패키지가 아닌 데이터 폴더다.
-wheel은 이 폴더들을 `inspan/` 안에 데이터로 넣는다(`schemas/v0.0.1/`의 스키마와 content registry 포함).
+wheel은 이 폴더들을 `inspan/` 안에 데이터로 넣는다(`schemas/`의 스키마와 content registry 포함).
+소스 배포본(sdist)도 제품 소스와 번들 계약을 포함한다. `MANIFEST.in`은 테스트·로컬 실험·결과를 제외하며, 테스트와 fixture는 Git 저장소에서 받는다.
 원본 checkout과 편집 설치는 같은 파일을 저장소 최상위에서 읽는다. 설치 후 저장소의 위치나 현재 작업 디렉터리에 의존하지 않는다.
 에이전트 지침은 저장소의 [공통 규칙](../agents/common.md), [Interview](../agents/interview.md),
 [Modeling](../agents/modeling.md), [Change Planning](../agents/change-planning.md),
@@ -191,7 +192,7 @@ managed 프로젝트로 시작하는 init(`--preset greenfield|lite`)은 출력�
 첫 확인 전에 `.gitignore`에 자기 항목(`node_modules`, 빌드 산출물, 가상 환경)을 넣으라는 안내(init은 실행 파일 줄만 넣고, 첫 커밋 전에는 Git이 무시하지 않는 파일 전부가 바뀐 파일이다). 안내일 뿐 아무것도 설치하지 않는다. 다른 init에는 `next`가 없다.
 
 
-`validation.contentSchemas`에는 [타입 카탈로그](../schemas/v0.0.1/type-catalog.json)의 모든 (layer, type)을 내장 content 규칙에
+`validation.contentSchemas`에는 [타입 카탈로그](../schemas/type-catalog.json)의 모든 (layer, type)을 내장 content 규칙에
 연결해 쓴다(L1 `domain_rule`은 `core.state-machine`, `business_rule`·`calculation`은 `core.business-rule`, `permission`은
 `core.permission-matrix`, `policy`는 `core.policy`, L2·L6 타입은 `core.acceptance-criteria`, 나머지는 `core.description`).
 모드·프리셋과 상관없이 같고, 기존 프로젝트의 연결은 바꾸지 않는다([새 프로젝트의 연결](content-schemas.md#새-프로젝트의-연결)).
@@ -396,7 +397,7 @@ UTF-8 텍스트로 출력한다. `--brief`·`--toc`·`--section`은 서로 배�
 `adapter install`은 기존 규칙을 보존하고 같은 연결은 다시 기록하지 않는다.
 블록 시작 줄은 쓴 버전을 담는다(`<!-- inspan:codex:start 0.0.1 -->`). `status`는 블록이 있으면 `block: {version, hash, known}`을 더한다.
 `hash`는 두 표시 줄 사이 줄들(LF, claude의 `@AGENTS.md` 가져오기 제외)의 sha256이고, `known`은 버전 표시가 있고 본문 해시가 이 버전의
-번들 블록이거나 같은 버전의 이전 빌드 본문(`EARLIER_BODY_HASHES`)이라는 뜻이다(표시된 버전 번호는 따지지 않는다). 이전 빌드 본문은
+번들 블록이거나 인식하는 이전 빌드 본문(`EARLIER_BODY_HASHES`)이라는 뜻이다(표시된 버전 번호는 따지지 않는다). 이전 빌드 본문은
 `status`가 `conflict`이고 `reason`이 `adapter upgrade`를 든다.
 `adapter upgrade`는 `known` 블록만 이 버전의 블록으로 바꾸고 결과에 `previous: {version, hash}`와 `changed`를 더한다. 이미 현재 블록이면 쓰지 않는다.
 claude 블록은 `AGENTS.md`에 Inspan 블록이 있으면 `@AGENTS.md` 한 줄뿐이고(`block.form`), 이 버전 본문에서 import 줄만 다르면 `status`는
@@ -584,7 +585,7 @@ ID·key를 여러 개 주면 한 번에 읽어 준 순서의 목록(JSON 배열)
 휴지통에 있는 Node의 ID나 key로 조회하면 "unknown node" 뒤에 휴지통 ID와 `inspan trash`·`inspan restore` 명령을 덧붙인다.
 `types`는 레이어별 카탈로그 type과 한 줄 설명(`description`, 카탈로그 밖이면 null), 이 프로젝트의 content 규칙(`contentSchema`, 없으면 null)·별칭·사용 Node 수를 보이고,
 모델에 쓰였지만 카탈로그에 없는 type은 `typesNotInCatalog`에 둔다. 카탈로그는 권장 목록이다.
-`types --content [TYPE…]`(`--layer`·`--builtin`과 함께 쓸 수 있다)는 `kind: type_content`로 새 Node를 쓰는 데 필요한 것을 한 번에 낸다. `contentShapes`는 이 프로젝트가 연결한 content 규칙마다 한 줄 모양이다(`{description: str, states: [str](1..), …, x-*}`: 필수 필드는 그대로, 생략 가능하면 `?`, enum은 `a|b`, 배열 개수는 `(min..max)`, `x-*`는 x-로 시작하는 키만 더 받는 닫힌 객체, `...`는 다른 키도 받는 열린 객체). 한 줄에 담지 못한 규칙(pattern·minLength·uniqueItems, 읽지 못한 if/then, 순환 `$ref` 등)과 JSON Schema 밖 검사는 같은 줄 끝 `[not shown: …; also checked: …; full rule: inspan content-schemas --type T]`에 적고 조용히 빼지 않는다. 이 줄은 보기이고 검증 계약은 `content-schemas`의 JSON Schema다([content 규칙](content-schemas.md#한-줄-모양-types---content)). `edgeTypes`는 Edge type별 의미(`from=A to=B`는 "A가 B를 필요로 한다", [타입 카탈로그](../schemas/v0.0.1/type-catalog.json)의 `edgeTypes`), `conflictEntry`는 `x-conflicts` 항목 모양, `layers`는 레이어별 `type (규칙[; N nodes]): 설명` 문자열이다. `contentExamples`는 첫 Proposal이 자주 틀리는 필드의 유효한 예시다(`{규칙: {필드: [항목]}}`, 지금은 `core.business-rule@0.0.1`의 `parameters`:
+`types --content [TYPE…]`(`--layer`·`--builtin`과 함께 쓸 수 있다)는 `kind: type_content`로 새 Node를 쓰는 데 필요한 것을 한 번에 낸다. `contentShapes`는 이 프로젝트가 연결한 content 규칙마다 한 줄 모양이다(`{description: str, states: [str](1..), …, x-*}`: 필수 필드는 그대로, 생략 가능하면 `?`, enum은 `a|b`, 배열 개수는 `(min..max)`, `x-*`는 x-로 시작하는 키만 더 받는 닫힌 객체, `...`는 다른 키도 받는 열린 객체). 한 줄에 담지 못한 규칙(pattern·minLength·uniqueItems, 읽지 못한 if/then, 순환 `$ref` 등)과 JSON Schema 밖 검사는 같은 줄 끝 `[not shown: …; also checked: …; full rule: inspan content-schemas --type T]`에 적고 조용히 빼지 않는다. 이 줄은 보기이고 검증 계약은 `content-schemas`의 JSON Schema다([content 규칙](content-schemas.md#한-줄-모양-types---content)). `edgeTypes`는 Edge type별 의미(`from=A to=B`는 "A가 B를 필요로 한다", [타입 카탈로그](../schemas/type-catalog.json)의 `edgeTypes`), `conflictEntry`는 `x-conflicts` 항목 모양, `layers`는 레이어별 `type (규칙[; N nodes]): 설명` 문자열이다. `contentExamples`는 첫 Proposal이 자주 틀리는 필드의 유효한 예시다(`{규칙: {필드: [항목]}}`, 지금은 `core.business-rule@0.0.1`의 `parameters`:
 단위가 있는 integer, date, 목록 값(`type: enum`, `string[]` type은 없다), 값이 아직 없는 null(type 없음)). 보기이며 테스트가 각 예시를 그 규칙으로 검증한다.
 `content-schemas --type T`와 연결된 `--node`도 그 규칙의 예시를 `examples`로 싣는다.
 TYPE을 주면(여럿이면 한 번에) 그 type들의 줄과 그 규칙 모양만 남기고(없는 층은 뺀다, `edgeTypes`·`conflictEntry`·`notes`는 한 번), 어느 층에도 없는 type이 하나라도 있으면 `INVALID_INPUT`이다. 기본 `types` 출력 모양은 그대로다.
@@ -1860,7 +1861,7 @@ AI가 유지한 기록), `kept_by_person`(사람이 유지를 말한 기록. `te
 기록이다. 사람의 기록은 `terminal`(TTY에서 입력했는지)을 남기고 `resolution`·이벤트·`log`에 싣는다. `--wait` 기본값은 0이다. 호스트 AI는 요청이 중요 값과 충돌해 Proposal을 쓰기 전에 유지하기로 했을 때 이것을
 실행하고, `--by`는 사람이 대화에서 유지를 말했을 때 그 이름과 말로만 쓴다.
 
-기록 형식은 [important-kept 스키마](../schemas/v0.0.1/important-kept.schema.json)이고 상태는 읽을 때 정한다: 사람의 기록은 그 자체로
+기록 형식은 [important-kept 스키마](../schemas/important-kept.schema.json)이고 상태는 읽을 때 정한다: 사람의 기록은 그 자체로
 `resolved`, AI·세션 기록은 (Node, 경로, 값)이 같은 항목에 대해 그 뒤 커밋된 ChangeSet의 승인된 요청이 그 항목을 바꾸거나 지웠으면(`changed`·`removed`, 승인자 포함) 또는 그 뒤
 사람의 기록이 있으면(`kept_by_person`) 먼저 일어난 쪽으로 `resolved`, 그 항목이 live Node에 더 이상 없으면 `unmarked`, 아니면 `unresolved`다.
 `unresolved`는 `decisions`의 `importantKept`, open-items `important`, `context`, `log`에 보인다. Node를 완전 삭제하면 그 기록도 지운다.

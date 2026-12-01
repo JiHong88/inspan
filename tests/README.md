@@ -160,6 +160,8 @@ check 해시 캐시(바뀐 check만 다시 검사), 기준 커밋과 비교한 `
 `test_check_distribution.py`는 `tools/check_distribution.py`가 wheel에서 찾을 GUI 데이터 파일 목록(`gui_data_files`)을 고정한다:
 `__pycache__`·`*.pyc`(import나 다른 Python 버전의 `compileall`이 남긴 것), Python 모듈, `static/tests/`는 목록에 없다.
 설치본으로 다시 도는 테스트(`wheel_journeys`)는 CLI를 자식 프로세스로 띄우는 것(`CLI`·`execute`·`init_unbound`에 직접, 도우미·`setUp`을 거쳐 닿는 것)뿐이다.
+배포 검사는 wheel 메타데이터와 `__version__`의 일치, 콘솔 스크립트와 `python -m inspan`의 정확한 버전 출력도 확인한다.
+`--upgrade-from GIT_REF`를 주면 해당 Git ref의 wheel로 프로젝트와 변경 이력을 만든 뒤 현재 wheel로 업데이트해 조회·복구 진단·추가 변경을 확인한다.
 `tools/check_tracked.py`는 `src`·`schemas`·`agents`·`adapters`·`docs`의 미추적 파일을 경고만 하고, Git 밖에서는 건너뛴다.
 
 `test_broken_records.py`는 `project_support.broken_project`(todolist 복사본에 깨진 레코드)로 조회가 깨진 레코드를 따로 보이고
@@ -181,7 +183,7 @@ repair 앞의 ChangeSet·manifest가 바이트 그대로 읽히는지, repair �
 모르는 버전 거부(지원 버전 안내), 다른 버전으로 바꾼 ChangeSet·manifest 거부, `log`·`trace`·`diff`·GUI 이력의 `{opaque, byteHash}` 표시, 바꾼 Edge·View before를 옛 끝점·소속으로
 쓰지 않음, 다른 버전 ChangeSet 파일을 이력 조회가 거부하는지, repair ChangeSet을
 validate와 이력이 읽는지, 인덱스가 repair 쓰기를 싣고 두 번 복구·baseline 복구 뒤 update에도 저널 순서의 마지막 쓰기가 하나인지, 중단된 쓰기 복구가 깨진
-바이트를 그대로 되돌리는지, rollback 거부와 소거가 opaque before를 decode하지 않는지, `pyproject.toml` package-data가 스키마 폴더(`v0.0.1`)를 담는지 확인한다. repair
+바이트를 그대로 되돌리는지, rollback 거부와 소거가 opaque before를 decode하지 않는지, `schema_directory()`가 `schemas/`를 가리키고 `pyproject.toml` package-data가 바로 아래 JSON 파일을 담는지 확인한다. repair
 `targetId`·`path`의 id 패턴(경로 이동·NUL·비ASCII 거부), 목록·객체 `schemaVersion`이 TypeError 없이 모르는 버전인지도 본다.
 
 `test_repair_engine.py`는 repair 실행을 실제 prepare/approve/apply로 고정한다. 시작 검사 완화의 범위(repair 없는 요청은
@@ -262,8 +264,9 @@ Proposal과 규칙, 휴지통 항목 repair 뒤 Node 소거, GUI 명령을 본�
 
 `test_agent_adapter.py`와 `test_portable_adapters.py`는 5개 도구의 진입 파일, 기존 규칙·권한 보존,
 반복 설치·충돌·잠금·실패 복구, Claude의 기존 AGENTS 연결과 Cursor frontmatter를 확인한다.
+공통 템플릿의 버전 없는 구분자, 패키지 버전에서 만드는 설치 표시, 그대로인 `0.0.1` 블록의 업그레이드와 편집한 블록의 거부도 확인한다.
 블록의 버전 표시와 다시 계산되는 본문 해시(`status`의 `block`), `adapter upgrade`(현재 블록은 그대로, 시작 줄 버전이 달라도
-본문이 이 버전 본문이거나 같은 버전의 이전 빌드 본문(`EARLIER_BODY_HASHES`)인 블록은 교체, 본문이 다른 블록·버전 없는 표시는 diff + `ADAPTER_BLOCK_MODIFIED`로 쓰지 않음, 블록 없음·표시 손상 거부,
+본문이 이 버전 본문이거나 인식하는 이전 빌드 본문(`EARLIER_BODY_HASHES`)인 블록은 교체, 본문이 다른 블록·버전 없는 표시는 diff + `ADAPTER_BLOCK_MODIFIED`로 쓰지 않음, 블록 없음·표시 손상 거부,
 잠금·게시 실패 보존, 다섯 도구 모두 이전 버전 표시 블록 교체·새 블록의 반복 upgrade(쓰지 않음)·remove)와
 `adapter remove`(사용자 내용·CRLF 복원, 블록만 있던 파일 삭제, 반복 실행, Cursor 파일 삭제, Claude `@AGENTS.md` 가져오기 갱신)도 본다.
 `AgentSectionTests`는 `agent show --brief`(공통 brief + 역할 brief, 파일이 없으면 `AGENT_BRIEF_MISSING`), `--toc`의 JSON 모양과 표,
@@ -775,7 +778,7 @@ open-items `pending`과 `CHANGESET_PENDING_APPROVAL`의 사람 줄이다. `Ignor
 | 같은 입력은 같은 보고를 만든다 | 파일 입력 순서에 무관한 findings·구조 오류·순환 경고, 기준 해시·revision·Pointer, 결과와 출력 Schema 일치 |
 | CLI도 같은 계약이다 | 빈 모델·전체/Node 필터, 경고 0·구조 오류 1·잘못된 입력/잠금 2, 명시적 Proposal 수정 뒤 재조회, 앱 파일 보존 |
 | suggested만 있는 Node는 경고가 아니다 | `node.suggested_only`(info)와 `node.unconnected`(warning) 분리, suggested binding 비포함, confirmed 전환 후 해소, `summary`의 confirmed/suggested Edge 수와 severity별 개수 |
-| 카탈로그 밖 type은 권고 경고다 | `schemas/v0.0.1/type-catalog.json`의 레이어별 목록 대조, `node.unknown_type`은 `/type` 경로의 warning, 구조 검증과 `reported` 상태는 그대로 |
+| 카탈로그 밖 type은 권고 경고다 | `schemas/type-catalog.json`의 레이어별 목록 대조, `node.unknown_type`은 `/type` 경로의 warning, 구조 검증과 `reported` 상태는 그대로 |
 
 근거의 설득력·업무상 연결 완전성·실제 코드 정확성은 이 검사로 증명되지 않는다.
 규칙과 API는 [품질 점검 계약](../docs/design-quality.md)을 따른다.

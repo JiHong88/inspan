@@ -151,7 +151,7 @@ entries = ModelQuery(store).get_trash()
 레이어 정책 중 더 엄격한 요구를 따른다. Autonomous에서도 별도 위험 승인 요구를 우회하지 않는다.
 준비 후 관리 대상 파일이나 정책이 달라지면 다시 준비·검토해야 한다.
 
-휴지통·소거 요청·소거 영수증·tombstone은 `schemas/v0.0.1`의 `trash`·`prepared-erasure`·`erasure-event`·
+휴지통·소거 요청·소거 영수증·tombstone은 `schemas`의 `trash`·`prepared-erasure`·`erasure-event`·
 `erasure-tombstone` 계약이다. 외부 런타임 의존성은 없다.
 
 ## 참조 조회와 분할·병합

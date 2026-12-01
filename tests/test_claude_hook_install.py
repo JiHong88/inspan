@@ -189,7 +189,7 @@ class HookInstallTests(TemporaryProject):
             status = hook_status(self.store)
             self.assertEqual(status['status'], 'partial')
             self.assertTrue(status['reason'].endswith(
-                '; CLAUDE.md: the Inspan block holds the rules of an earlier build of inspan 0.0.1; run `inspan adapter '
+                f'; CLAUDE.md: the Inspan block holds the rules of an earlier build of inspan {agent_adapter.BLOCK_VERSION}; run `inspan adapter '
                 'upgrade claude` to replace it, then run `inspan adapter install claude --hook` to update them'),
                 status['reason'])
             with self.assertRaises(agent_adapter.StoreError) as caught:

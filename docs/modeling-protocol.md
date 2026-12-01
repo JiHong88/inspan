@@ -29,7 +29,7 @@ Read-only Core Model Query
        ↓
 Modeling Agent (agents/modeling.md)
        ↓
-Change Proposal JSON (schemas/v0.0.1/proposal.schema.json)
+Change Proposal JSON (schemas/proposal.schema.json)
        ↓
 Schema + Structural/Reference Checks (no writes)
        ↓

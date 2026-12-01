@@ -247,7 +247,7 @@ human)를 낸다. `--check`는 이 파일을 `edited` 목록에 따로 두며 `s
   - JSON은 읽히지만 스키마가 깨진 before는 표시 없이 그대로 기록한다.
 - **스키마.** ChangeSet `action` enum의 `repair`와 repair 필드(`source: journal | proposal | discard | rekey | merge`),
   prepared `repairs[]`의 `cause: duplicate_path`·`mergedPaths`, transaction `beforeOpaque`, Proposal의 repair 연산과
-  `basisTransactionId`는 `schemas/v0.0.1`의 각 스키마에 있다. `0.0.1`이 아닌 `schemaVersion`은 각 스키마의
+  `basisTransactionId`는 `schemas`의 각 스키마에 있다. `0.0.1`이 아닌 `schemaVersion`은 각 스키마의
   const 검사에서 거부한다.
 - **저널 순서.** manifest `createdAt`은 Apply가 저널을 쓴 시각(마이크로초 UTC)이다. 커밋 쓰기는 이 시각, 같으면 transaction id 순이다.
   manifest 항목은 앞 쓰기를 적지 않는다.

@@ -21,7 +21,7 @@ Node `summary` 유무·길이와 원문 복사는 품질 규칙이 아니라 Pro
 | --- | --- | --- | --- |
 | `node.unconnected` | warning | 활성 Node 사이의 Edge(confirmed/suggested)와 해당 Node의 confirmed Artifact binding이 모두 없음 | related_to도 연결로 센다. View 배치·rejected 관계·suggested binding은 연결로 세지 않는다. 독립 Node가 잘못됐다는 뜻은 아니다. |
 | `node.suggested_only` | info | 활성 Node 사이의 suggested Edge만 있고 confirmed Edge·confirmed Artifact binding이 없음 | Modeling 지침대로 추론 관계를 suggested로 둔 정상 Proposal의 결과다. 확정 대기 신호이며 경고가 아니다. `update_edge`로 confirmed 전환 후 사라진다. |
-| `node.unknown_type` | warning | Node `type`이 [권장 타입 카탈로그](../schemas/v0.0.1/type-catalog.json)의 해당 레이어 목록에 없음 | 카탈로그는 권장 어휘다. Core·Compiler·Apply는 카탈로그 밖 type을 거부하지 않으며 기존 데이터도 그대로 유효하다. 같은 책임을 다른 표기로 만드는 분기를 검토하라는 신호다. |
+| `node.unknown_type` | warning | Node `type`이 [권장 타입 카탈로그](../schemas/type-catalog.json)의 해당 레이어 목록에 없음 | 카탈로그는 권장 어휘다. Core·Compiler·Apply는 카탈로그 밖 type을 거부하지 않으며 기존 데이터도 그대로 유효하다. 같은 책임을 다른 표기로 만드는 분기를 검토하라는 신호다. |
 | `edge.reason_blank` | warning | 활성 Node 사이의 confirmed/suggested Edge reason이 공백뿐임 | 짧은 근거를 무조건 나쁘다고 판단하지 않는다. Artifact 근거 공백은 기존 스키마 오류이므로 중복 경고하지 않는다. |
 | `edge.watch_path_missing` | warning | 활성 Node 사이의 confirmed/suggested Edge watchPaths 항목이 `to` Node에서 해석되지 않음 | 저장 방향 A→B에서 B를 확인한다. 미래 필드를 의도했을 수 있으므로 오류로 승격하지 않는다. |
 | `artifact.binding_overlap` | warning | 같은 Artifact에서 한 Node가 같은 relation으로 파일 전체 binding과 unit·`nodePath` binding을 함께 가짐 | 좁은 binding이 맞으면 넓은 쪽을 지우라는 신호다. 어느 쪽이 정확한지는 판단하지 않는다. |

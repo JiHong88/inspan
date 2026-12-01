@@ -61,7 +61,7 @@ dirty 상태가 발생할 수 있다. 이미 추적 중이면 Core 작업을 끝
 - `.inspan/git-links/<ChangeSet ID>/gl_<uuid>.json`에 별도 추가 기록을 저장한다.
 - 완료 ChangeSet ID, 검증한 transaction ID, 고정된 전체 commit ID와 object format, Git 루트 기준 프로젝트 경로,
   기록 주체·시각, 요청 해시를 보관한다.
-  [Git link Schema](../schemas/v0.0.1/git-link.schema.json)의 `request`·`record` 계약을 따른다.
+  [Git link Schema](../schemas/git-link.schema.json)의 `request`·`record` 계약을 따른다.
 - Node 본문, 코드, 커밋 메시지, 원격 인증 정보는 복제하지 않는다. 절대 로컬 경로를 영구 저장소 식별자로 사용하지 않는다.
 - 하나의 ChangeSet에 여러 커밋을 연결하거나 하나의 커밋을 여러 ChangeSet과 연결할 수 있다. 같은 연결 재시도는 중복 기록을 만들지 않는다.
 - `HEAD`나 브랜치 이름은 기록 시 전체 commit ID로 해석해 저장한다.

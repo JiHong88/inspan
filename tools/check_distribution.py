@@ -12,6 +12,7 @@ import hashlib
 import json
 import os
 import re
+import runpy
 from email.parser import BytesParser
 from pathlib import Path
 import shutil
@@ -138,6 +139,8 @@ def build_wheel(source_root, work, name, run):
                         ignore=shutil.ignore_patterns('__pycache__', '*.pyc'))
     for file in ('pyproject.toml', 'README.md', 'LICENSE'):
         shutil.copy2(source_root / file, source / file)
+    if (source_root / 'MANIFEST.in').is_file():
+        shutil.copy2(source_root / 'MANIFEST.in', source / 'MANIFEST.in')
     wheels = work / f'{name}-wheels'
     run([sys.executable, '-m', 'pip', 'wheel', '--no-deps', '--wheel-dir', wheels, source], work)
     wheel, = wheels.glob('*.whl')
@@ -192,6 +195,7 @@ def main(argv=None):
     parser.add_argument('--upgrade-from', metavar='GIT_REF', help='also upgrade a project written by the wheel of this ref')
     arguments = parser.parse_args(argv)
     upgrade_from = arguments.upgrade_from
+    package_version = runpy.run_path(str(ROOT / 'src/inspan/__init__.py'))['__version__']
     check_tracked.check(ROOT)
     env = dict(os.environ)
     env.pop('PYTHONPATH', None)
@@ -209,6 +213,8 @@ def main(argv=None):
         with zipfile.ZipFile(wheel) as archive:
             metadata_path, = (name for name in archive.namelist() if name.endswith('.dist-info/METADATA'))
             metadata = BytesParser().parsebytes(archive.read(metadata_path), headersonly=True)
+            if metadata.get('Version') != package_version:
+                raise RuntimeError(f'wheel version differs from inspan.__version__: {metadata.get("Version")} != {package_version}')
             if metadata.get('License-Expression') != 'MIT' or metadata.get_all('License-File') != ['LICENSE']:
                 raise RuntimeError('wheel MIT license metadata is missing or incorrect')
             license_path = metadata_path.rsplit('/', 1)[0] + '/licenses/LICENSE'
@@ -244,8 +250,9 @@ def main(argv=None):
         run([python, '-m', 'pip', 'install', wheel], work)
         # All entrypoints import the installed package, with no checkout on sys.path.
         run([python, '-c',
-             'import pathlib, sys, inspan; '
-             'assert pathlib.Path(inspan.__file__).is_relative_to(pathlib.Path(sys.prefix))'], work)
+             'import pathlib, sys, inspan; from importlib.metadata import version; '
+             'assert pathlib.Path(inspan.__file__).is_relative_to(pathlib.Path(sys.prefix)); '
+             'assert version("inspan") == inspan.__version__'], work)
         # Installed resources resolve inside the package, never in a checkout.
         run([python, '-c',
              'import pathlib, sys; from inspan.core.resources import resource_directory; '
@@ -257,7 +264,9 @@ def main(argv=None):
              'import jsonschema, inspan.core.resources; '
              "assert 'date-time' in jsonschema.FormatChecker.checkers, 'date-time checker inactive'"], work)
         for command in ([binary / ('inspan' + suffix)], [python, '-m', 'inspan']):
-            run([*command, '--version'], work)
+            reported = run([*command, '--version'], work, capture_output=True, text=True).stdout.strip()
+            if reported != f'inspan {package_version}':
+                raise RuntimeError(f'CLI version differs from the wheel: {reported!r}')
             result = run([*command, 'agent', 'show', 'modeling'], work, capture_output=True)
             if not json.loads(result.stdout):
                 raise RuntimeError('installed agent resources are empty')
@@ -271,7 +280,7 @@ def main(argv=None):
             selection = [argument for journey in journeys for argument in ('-k', f'{Path(pattern).stem}.{journey}')]
             run([python, '-m', 'unittest', 'discover', '-s', ROOT / 'tests', '-p', pattern, '-v', *selection], work)
         upgrade = upgrade_check(upgrade_from, wheel, work, env, run) if upgrade_from else None
-        print(json.dumps({'wheel': wheel.name, 'sha256': hashlib.sha256(wheel.read_bytes()).hexdigest(),
+        print(json.dumps({'wheel': wheel.name, 'version': package_version, 'sha256': hashlib.sha256(wheel.read_bytes()).hexdigest(),
                           'matchedFiles': resources, 'license': 'MIT', 'upgrade': upgrade, 'status': 'passed'},
                          indent=2))
 

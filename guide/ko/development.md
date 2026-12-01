@@ -37,10 +37,25 @@ Inspan 저장소를 수정할 때 참조할 소스 파일, 계약 문서, 검증
 의미 판단은 host AI, 결정적 검사는 Core가 맡습니다. CLI나 GUI에 별도 승인 규칙을 만들지 않습니다.
 JSON이 설계의 쓰기 원본이고 View·HTML·보고서는 파생 표현입니다.
 
+## 버전 관리
+
+패키지 버전은 [`src/inspan/__init__.py`](https://github.com/JiHong88/inspan/blob/main/src/inspan/__init__.py)의
+`__version__` 한 곳에서 관리합니다. setuptools는 배포 파일을 만들 때 이 값을 읽고, `inspan --version`도 같은 값을 보여 줍니다.
+
+호환되는 수정은 patch, 호환되는 기능 추가는 minor, 호환성을 깨는 변경은 major를 올립니다.
+배포한 패키지 버전은 재사용하지 않습니다. Git 릴리스 태그 `v<패키지 버전>`은 스키마를 포함한 해당 소스를 가리킵니다.
+
+검사와 게시는 [배포 절차](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure)를 따릅니다.
+
+스키마 파일은 `schemas/` 바로 아래에 둡니다. 저장 기록의 `schemaVersion`은 별개이며 현재 `0.0.1`입니다.
+패키지를 배포한다고 자동으로 올리지 않습니다. 다른 데이터 형식을 지원하려면 기존 기록의 호환성과 변환 경로를 별도로 정해야 합니다.
+과거 정의는 해당 Git 릴리스 태그에서 확인하며, 실행 시에는 패키지에 포함된 데이터 형식만 지원합니다.
+
 ## 검증 명령
 
 저장소 루트의 `.venv/bin/python tools/check_harness.py`는 모델 조회·승인·복구·구현 완료·스캔의 작은 핵심 검사 집합을 실행합니다.
 `--list`로 범위를 확인하고 `--group host`처럼 일부만 고를 수 있습니다. 결과는 Git에서 제외되는 `runs/harness-quick/`에 남습니다.
+
 이 명령은 실제 LLM을 호출하지 않으며, 통과가 LLM의 지침 준수나 전체 Core 동작을 보장하지 않습니다.
 검사 목록과 한계는 [빠른 하네스 점검](https://github.com/JiHong88/inspan/blob/main/tests/README.md#빠른-하네스-점검)을 참고합니다.
 
@@ -124,6 +139,7 @@ PowerShell에서는 `.venv-docs\Scripts\python.exe`를 사용합니다.
 
 PR에서는 문서 테스트와 strict 빌드만 실행합니다. main push·main 수동 실행은 빌드 산출물을 업로드하고,
 `github-pages` environment의 배포 job이 `pages: write`·`id-token: write`로 배포합니다.
+
 워크플로는 `gh-pages` 브랜치를 커밋하거나 force-push하지 않습니다.
 설정 근거는 [GitHub의 custom workflow 안내](https://docs.github.com/en/pages/getting-started-with-github-pages/using-custom-workflows-with-github-pages)입니다.
 

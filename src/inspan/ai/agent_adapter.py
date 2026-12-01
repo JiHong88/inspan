@@ -37,6 +37,8 @@ class AgentError(ValueError):
 BLOCK_VERSION = __version__
 START = f"<!-- inspan:codex:start {BLOCK_VERSION} -->".encode()
 END = b"<!-- inspan:codex:end -->"
+TEMPLATE_START = b"<!-- inspan:template:start -->"
+TEMPLATE_END = b"<!-- inspan:template:end -->"
 CLAUDE_IMPORT = b'@AGENTS.md\n\n'
 # The whole Claude block body when AGENTS.md already holds the Inspan block: the import alone, so Claude Code
 # reads the rules once (through AGENTS.md) instead of twice.
@@ -95,16 +97,16 @@ def _markers(adapter):
 def block_body():
     """The tool-neutral block body bundled in adapters/common.md, between its marker lines (LF, no final newline)."""
     data = (resource_directory('adapters') / 'common.md').read_bytes().replace(b'\r\n', b'\n').rstrip(b'\n')
-    if not (data.startswith(START + b'\n') and data.endswith(b'\n' + END)):
-        raise StoreError('bundled adapters/common.md lacks its version markers; reinstall inspan')
-    return data[len(START) + 1:-len(END) - 1]
+    if not (data.startswith(TEMPLATE_START + b'\n') and data.endswith(b'\n' + TEMPLATE_END)):
+        raise StoreError('bundled adapters/common.md lacks its template markers; reinstall inspan')
+    return data[len(TEMPLATE_START) + 1:-len(TEMPLATE_END) - 1]
 
 
 def block_hash(body):
     return 'sha256:' + hashlib.sha256(body).hexdigest()
 
 
-# Bodies earlier builds of this version wrote: a block holding one has no user text, so `adapter upgrade` replaces it.
+# Bodies earlier builds wrote: a block holding one has no user text, so `adapter upgrade` replaces it.
 EARLIER_BODY_HASHES = frozenset({
     'sha256:61550c622d5b300504be35f1721edb173f5000a4bf4f88ada2625ddbf5696c67',  # before the model-as-harness routes
 })
@@ -140,7 +142,7 @@ CLAUDE_INNER = {'body': lambda body: body, 'import+body': lambda body: CLAUDE_IM
 
 
 def _block(root, adapter):
-    # The Codex block is adapters/common.md itself; the other hosts wrap the same body in their own markers.
+    # Every host wraps the same template body in its own markers with the installed package version.
     start, end = _markers(adapter)
     body = block_body()
     if adapter == 'claude':

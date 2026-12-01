@@ -39,6 +39,7 @@ Install the tool as described in [Getting started](getting-started.md). Read eac
 
     Presets enable managed checks. Enabling them for an existing app requires registration and bindings for all code in scope,
     confirmed code bindings for implementation-layer Nodes, and confirmed test bindings for L6; missing items appear as remaining work.
+
     Use default init to register selected areas first. Enabling managed scope later requires a Config Proposal and approval under the current policy.
     See [Code linking](code-linking.md), the [lite workflow](https://github.com/JiHong88/inspan/blob/main/docs/lite-workflow.md),
     and the [CLI contract](https://github.com/JiHong88/inspan/blob/main/docs/cli.md) for scope details.
@@ -93,6 +94,7 @@ Install the tool as described in [Getting started](getting-started.md). Read eac
     can split the L0 and L1 Nodes into separate parts. After applying a part, remove its `part.nodeIds` from the
     settlement input. Read the remaining Nodes again and use their current revisions in a new input file and `--out`.
     Repeat while `remaining` is greater than zero. Reusing an applied item's old revision produces `SETTLE_STALE`.
+
     Check that the selected Nodes are in `review` before batching.
     In AI decision mode, add `--ai NAME` to `answers` and use its returned `next` command.
 
@@ -109,6 +111,7 @@ Install the tool as described in [Getting started](getting-started.md). Read eac
 
     **Check:** The app root should match the source root recorded in the index. Investigate target paths if `PROJECT_ROOT_DIFFERS` appears.
     Inventory, index, and ledger are working files outside `.inspan/`. Use new output filenames and preserve earlier records.
+
     `SKELETON_REQUIRED` means there is no applied skeleton. Return to step 4; writing a skeleton Proposal file alone is insufficient.
     If the person chooses to omit the skeleton for a small app, `bulk ledger init --no-skeleton` records that choice.
     It cannot be used once the project has a skeleton.
@@ -121,6 +124,7 @@ Install the tool as described in [Getting started](getting-started.md). Read eac
     **Check:** Confirm that the AI reads every section and file in `src.batch.json`. Use the supplied `fileId` and `factIds` to locate evidence.
     Select a smaller `--path` if the folder is too large. After searching existing Nodes, the AI writes one Proposal per batch.
     It also proposes Artifacts for source and test files with bindings supported by the files.
+
     Read the brief's skeleton plan and `filled` entries. New Nodes cite `skeleton:sl_…`; content outside the plan cites
     `skeleton:outside` with a reason. Reuse the existing Node when a slot allows only one. Keep unresolved assumptions
     as open `content.x-inferred` entries on the affected Nodes.

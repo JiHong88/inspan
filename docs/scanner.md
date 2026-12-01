@@ -27,7 +27,7 @@ inspan validate-proposal proposal.json --project ./app --inventory inventory.jso
 
 ## inventory
 
-`scan_inventory`(`schemas/v0.0.1/scan-inventory.schema.json`). 같은 폴더를 두 번 스캔하면 바이트가 같다(시각·난수 없음).
+`scan_inventory`(`schemas/scan-inventory.schema.json`). 같은 폴더를 두 번 스캔하면 바이트가 같다(시각·난수 없음).
 
 - `files[]`: `id`(`f_` + SHA-256 앞 16자리, 같은 바이트면 `ignored`·`generated`가 아닌 파일이 먼저, 그다음 경로 순으로 `.2`…; Git이 무시하는
   빌드 사본이 원본 소스의 기본 ID를 가져가지 않는다. 옛 ID로 적힌 근거는 `bulk rebase`의 `previousFileIds`가 경로로 잇는다), `path`, `size`, `sha256`, `role`, `roleBy`, `configKind`, `language`, `scan`.

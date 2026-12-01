@@ -74,7 +74,7 @@ inspan interview handoff brief-4.json --out handoff.json
 답할 사람이 없으면 계속 진행하고 요약 목록을 인계에 남긴다. 미해결 사항은 실제 영향받는 operation에 연결한다.
 이후 `compile → prepare → 필요한 승인 → apply`가 그대로 필요하다. 답변은 승인으로 대체되지 않는다.
 
-작업 문서 계약은 `schemas/v0.0.1/intake.schema.json`이다.
+작업 문서 계약은 `schemas/intake.schema.json`이다.
 각 revision은 이전 문서의 `previousHash`를 남기지만 인증된 변경 이력이나 병합 프로토콜은 아니다.
 `--out`은 기존 파일을 덮어쓰지 않는다. 새 이름으로 저장하며 `.inspan` 밖에 둔다.
 작업 자료는 자동 소거 대상이 아니므로 원본·인계 파일의 보관/삭제는 사용자가 관리한다.

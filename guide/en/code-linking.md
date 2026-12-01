@@ -21,6 +21,7 @@ flowchart TD
 
 Each binding has `nodeId`, `relation`, and `status`. A `suggested` connection is a proposal;
 `confirmed` is an established connection. `implements` and `verifies` serve different responsibilities.
+
 Removing the last confirmed `verifies` binding from a live L6 Node requires explicit approval.
 Under `standard`, a person approves; effective AI scope `all` permits an AI approval with reason and evidence.
 If the test moved, include the replacement binding in the same Proposal.
@@ -37,6 +38,7 @@ If the test moved, include the replacement binding in the same Proposal.
 
 `scan` investigates an existing application; it does not determine managed status.
 An approved Config change can enable managed behavior in an existing project.
+
 Default implementation layers are L3–L6. `roots` selects files; `lifecycles` selects Node states.
 Exclude build outputs or other non-managed code with `implementation.ignore`.
 A directory walk without Git does not read `.gitignore`.
@@ -45,6 +47,7 @@ Check each target's `standing` before changing code. An `estimate` is a draft wi
 Missing implementation or coverage, rule hits, and lag caused by that estimate are reported as advisory findings,
 without imposing the same implementation requirements as confirmed design. Report its question instead of enforcing the guess
 or editing the design to match the code. Answer it through the [question procedure](scan-workflow.md).
+
 An already reviewed or approved Node remains confirmed even when it has an open question; its normal checks still apply.
 
 ## Two finish calls around the test run
@@ -69,6 +72,7 @@ flowchart TD
 
 The Core does not execute tests. [Getting started](getting-started.md) includes a shell example;
 [implementation workflow](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md) covers evidence and error handling.
+
 Use `inspan fix --why "<bug and cause>"` for code fixes when the design is already correct, then record tests through the printed second `fix` call.
 
 ### One run for related changes
@@ -135,6 +139,7 @@ The loop categories are `code,implementation,coverage,tests,edits,lag,docs`.
 The merge gate adds `questions,conflicts,deferred,rules,drafts`. The drafts category only fails for due or invalid
 settlement states; fresh drafts and valid holds remain listed without failing it. `finish` can report draft work
 without promoting the Nodes or failing this task's implementation gate. Use [draft settlement](scan-workflow.md) for that work.
+
 A gate may be `draft` if a category could not be checked: **exit 0 alone does not prove complete checking**.
 No test-run records can mean tests were not checked, rather than that tests passed.
 In lite mode, an implementation-check warning can still count as remaining work in open-items.
@@ -148,6 +153,7 @@ See [Open items](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md
 
 The Core verifies authored file existence and the permitted Node scope. It does not prove authorship or semantic correctness.
 Scope comes from the same Proposal or a valid ChangeSet named by `forChangeSet`.
+
 Balanced permits limited authored additions, such as confirmed connections to in-scope draft Nodes.
 Existing bindings, unit changes, lifecycle, explicit risks, and operation requirements can still require approval.
 Artifact path and unit changes can affect a different approval scope from a binding-only update.
@@ -181,6 +187,7 @@ Suppose a Node names `TITLE_REQUIRED` but live code removes it. If the term exis
 Node vocabulary, `lag` can remain even with current bindings and observations.
 The loop gate fails on this finding. The edit hook also reports `This edit removed X from live code; KEY still states it`
 when it detects the removal.
+
 Tests, documentation, migrations, and comments do not count as live implementation of the term.
 A term that never existed in the examined code does not trigger this removed-term check.
 
@@ -194,10 +201,13 @@ The `why` explains what remains true and why code no longer uses the spelling.
 If the identifier was renamed, include `now` with its current spelling. For example,
 `{"term":"TITLE_REQUIRED","why":"Validation moved to the shared title check","now":"require_title"}`.
 If `require_title` later disappears from live code, the report shows `now_missing`.
+
 `fix --why`, observation reasons, bindings, tests, impact review, and Git links do not dismiss lag.
 Removing an Artifact does not erase its historical corpus directory.
+
 No Git/worktree/registered folders can make lag `off`; shallow history or unreadable Git can make it `not_checked`, leaving the gate `draft`.
 Use complete Git history for CI checks that need anchors.
+
 With migration enabled, terms seen only in legacy roots are tracked under `migration` while their Node is not yet
 migrated. Once the Node is migrated, missing terms and missing replacement names use ordinary `lag` again.
 Use the [cutover procedure](scan-workflow.md) to inspect the migration work.
@@ -207,6 +217,7 @@ See [design lag](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md
 
 An Artifact marked `inspan:generated view=…` describes a rendering written by `inspan render --doc PATH`.
 Stale or hand-edited renderings remain in `docs` and can block both the loop and merge gates.
+
 Move intended manual edits into Node Proposals before rewriting. The edit hook reports manual changes to these files;
 it does not report the bytes written by the Core. See [Generated documents](generated-docs.md) and the
 [View contract](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서).

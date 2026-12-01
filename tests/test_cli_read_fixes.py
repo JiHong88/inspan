@@ -79,7 +79,7 @@ class ReadCommandTests(unittest.TestCase):
             with self.subTest(name=name):
                 code, out, err = run('schema', name)
                 self.assertEqual((code, err), (0, ''))
-                expected = json.loads((ROOT / 'schemas/v0.0.1' / f'{name}.schema.json').read_text(encoding='utf-8'))
+                expected = json.loads((ROOT / 'schemas' / f'{name}.schema.json').read_text(encoding='utf-8'))
                 self.assertEqual(json.loads(out), expected)
         with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
             cli.main(['schema', 'config'])

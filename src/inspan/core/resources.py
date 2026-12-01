@@ -42,11 +42,11 @@ def resource_directory(kind):
 # Every bundled contract and record has one version; each schema
 # names it as a const, so a record of another version fails its schema.
 SCHEMA_VERSION = "0.0.1"
-SCHEMA_FOLDER = "v0.0.1"
 
 
-def schema_directory(folder=SCHEMA_FOLDER):
-    return resource_directory("schemas") / folder
+def schema_directory():
+    """The current data contracts; schemaVersion is independent of their filesystem location."""
+    return resource_directory("schemas")
 
 
 def schema_messages(validator, value):

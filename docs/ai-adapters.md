@@ -38,8 +38,10 @@ brief를 읽기 전에도 지킬 규칙만 적는다: 하네스 우선순위, �
 ([위임 규칙](code-linking.md#서브에이전트에-위임할-때), `inspan agent show implementation --section delegation`).
 ChangeSet을 소유한 메인 체크아웃의 세션은 넘기기 전에 테스트 파일을 연결한다(`inspan finish <chg> --bind <test file>=KEY`, 바뀌지 않은 파일도 등록된다).
 서브에이전트와 다른 worktree는 경로와 KEY를 보고하고, 메인 세션이 병합 뒤 연결한다.
+번들 `adapters/common.md`는 `<!-- inspan:template:start -->`와 `<!-- inspan:template:end -->` 사이의 공통 본문을 담는다.
+설치 블록은 도구별 시작·끝 표시를 사용하며 시작 줄의 버전은 `inspan.__version__`에서 가져온다.
 시작 줄에 버전 표시가 없거나 본문이 이 버전 본문과 다른 블록(고친 블록, 위임 규칙이 없는 블록, 다른 빌드가 쓴 본문 등)은 `adapter status`가 `conflict`다.
-`adapter upgrade`는 본문이 이 버전 본문이거나 같은 버전의 이전 빌드가 쓴 본문(`EARLIER_BODY_HASHES`)인 블록만 교체하므로 그 밖의 블록에는 diff만 출력하고 쓰지 않는다. diff를 보고 직접 고치거나,
+`adapter upgrade`는 본문이 이 버전 본문이거나 Core가 인식하는 이전 빌드가 쓴 본문(`EARLIER_BODY_HASHES`)인 블록만 교체하므로 그 밖의 블록에는 diff만 출력하고 쓰지 않는다. diff를 보고 직접 고치거나,
 블록을 표시 줄까지 지우고 `inspan adapter install <이름>`을 다시 실행한다. `@AGENTS.md`만 둔 Claude 블록은 `installed`로 남고,
 `AGENTS.md`의 블록을 다시 설치하면 새 규칙을 읽는다.
 이 흐름은 프롬프트 지침이며, 자동 실행·역할 준수·의미적 정확성을 보장하는 코드가 아니다.

@@ -22,6 +22,7 @@ For installation and initialization, see [getting started](getting-started.md).
 
 Suppose your task app requires a title. When another session changes the save API, it needs to find that rule.
 Inspan stores it as JSON in `.inspan/`, along with relationships showing which screens, APIs, and specifications depend on it.
+
 When a rule changes, Core uses those relationships to list dependent design items for review.
 The host AI assesses each candidate, edits application code, and executes tests.
 
@@ -86,7 +87,7 @@ See [data contracts](https://github.com/JiHong88/inspan/blob/main/docs/contracts
 | L6 Feature Specification | Exactly what happens and when? | Reject saving with an empty title |
 
 Do not invent content to fill every layer. Layers classify design and participate in approval policy; relationships can cross layers.
-The [type catalog](https://github.com/JiHong88/inspan/blob/main/schemas/v0.0.1/type-catalog.json) lists recommended types. New projects bind built-in content schemas,
+The [type catalog](https://github.com/JiHong88/inspan/blob/main/schemas/type-catalog.json) lists recommended types. New projects bind built-in content schemas,
 including required acceptance criteria for L2 and L6.
 
 ## Change processing
@@ -134,6 +135,7 @@ It exits with code 4 when approval is required. Follow its printed continuation 
 Draft Nodes appear in the `drafts` category of `open-items`. Promoted, deprecated, and deleted Nodes leave that category.
 A validly held draft stays visible as `held` and does not fail the drafts gate.
 By default, an unsettled draft becomes due after more than 20 committed ChangeSets; due drafts fail the merge gate.
+
 `finish` reports drafts associated with the task as follow-up work. Use a `settle` input with `inspan answers` to prepare
 promotion, deprecation, trash, or hold operations. See [draft states and settlement](scan-workflow.md).
 
@@ -163,10 +165,12 @@ Config changes are evaluated under the policy stored before the change.
 
 A person approves enabling loop or AI decision mode in their own terminal.
 Read AI decisions with `inspan decisions` and deferred reviews with `inspan change-review`.
+
 `content.x-important` marks important values. Under `standard`, changes to them, skeleton changes and removal
 of human-owned inferred questions require the person's approval. Under effective `all`, an AI may approve with
 its own identity, reason and evidence. The person enables full scope with `inspan config ai-decides on --scope all`;
 the new scope cannot approve its own activation. Human acknowledgement and explicit rejections remain separate.
+
 Keeping a design term after removing its spelling from code uses a Proposal for `content.x-notInCode` and follows normal policy.
 An AI-approved retention appears as `design kept` in the decision feed.
 
@@ -255,7 +259,8 @@ Root `schemas/`, `agents/`, `adapters/`, and `docs/` ship with the Python packag
 | Generated documents | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py), `write_generated_docs` | Marker Artifacts, docs gate, [generated-doc guide](generated-docs.md) |
 
 Keep contract docs, architecture, and both language guides aligned with behavior changes.
-Package version and `schemaVersion` remain `0.0.1`.
+Package versions follow the [release procedure](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure).
+Stored data uses `schemaVersion: "0.0.1"` independently; schema files live directly in `schemas/`.
 
 ## Validation results
 

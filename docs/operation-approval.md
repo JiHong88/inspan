@@ -273,7 +273,7 @@ Config 선택 필드 `approval.deferReview`로 켠다. 없으면 승인이 필�
 
 검토 상태는 이력에서 파생한다. `open`(미검토), `accepted`(사람이 수락), `reverted`(rollback이 되돌림).
 수락 기록은 `.inspan/change-reviews/<chg>/crv_<32hex>.json`에 추가만 하며
-([change-review.schema.json](../schemas/v0.0.1/change-review.schema.json)), 모델 스냅샷과 요청 해시에 들어가지 않는다.
+([change-review.schema.json](../schemas/change-review.schema.json)), 모델 스냅샷과 요청 해시에 들어가지 않는다.
 rollback은 같은 레코드를 나중에 쓴 committed ChangeSet이 없을 때만 바로 준비할 수 있다(`rollback.state`:
 `available` | `blocked`(`blockedBy`) | `unavailable`).
 

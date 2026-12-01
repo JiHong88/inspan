@@ -197,6 +197,7 @@ inspan --project /path/to/app repair --check
 
 Prepare and approve pending requests again with the updated build: a request prepared by another build may be refused
 with `PRECONDITION_CONFLICT`. Stored records use `schemaVersion: "0.0.1"`; updating the package does not migrate them.
+
 Every installation writing the same project must support the fields it uses, including scan estimates, skeletons,
 draft holds and migration audits. Matching package version numbers alone do not establish that compatibility.
 See the [data contract](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md#식별자-및-버전) and

@@ -9,7 +9,6 @@ import _paths  # noqa: F401  (puts src/ first on sys.path)
 from copy import deepcopy
 import json
 from pathlib import Path
-import re
 import sys
 import tempfile
 import shutil
@@ -249,20 +248,19 @@ class SchemaVersionTests(unittest.TestCase):
         proposal_op = repair_op(source='proposal', sourceTransactionId=..., replacesTransactionId=None)
         self.assertIsNone(validate_entity(repair_changeset(proposal_op), 'changeset.schema.json'))
 
-    def test_version_map_names_the_bundled_folder(self):
+    def test_current_schemas_use_the_flat_resource_directory(self):
         self.assertEqual(SCHEMA_VERSION, '0.0.1')
-        self.assertEqual(schema_directory(), ROOT / 'schemas/v0.0.1')
+        self.assertEqual(schema_directory(), ROOT / 'schemas')
         for name in ('changeset.schema.json', 'transaction.schema.json'):
             schema = decode_json((schema_directory() / name).read_bytes())
             self.assertEqual(schema['properties']['schemaVersion']['const'], SCHEMA_VERSION)
 
-    def test_wheel_package_data_lists_every_schema_folder(self):
-        # A folder missing from package-data is absent from installed wheels (core_resources reads it there first).
+    def test_wheel_package_data_carries_flat_schema_files(self):
+        # Schema files must also be available beside the installed package.
         text = (ROOT / 'pyproject.toml').read_text(encoding='utf-8')
-        listed = set(re.findall(r'"(v\d+\.\d+\.\d+)/\*\.json"', text))
+        self.assertRegex(text, r'"inspan\.schemas"\s*=\s*\["\*\.json"\]')
         folders = {path.name for path in (ROOT / 'schemas').iterdir() if path.is_dir()}
-        self.assertEqual(folders, {'v0.0.1'})
-        self.assertEqual(listed, folders)
+        self.assertEqual(folders, set())
 
 
 class OpaqueManifestTests(RepairStore):

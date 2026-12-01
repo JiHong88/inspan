@@ -99,6 +99,7 @@ The registered Artifact determines language and format.
 The Core checks the file SHA again immediately before writing, replaces through a sibling temporary file,
 and records an observation. A concurrent edit can cause `GENERATED_DOC_CHANGED`.
 File writing is outside the model Apply journal, so model application and document writing have separate outcomes.
+
 For partial failures, read `partial`/`refused` and each file's `results` entry.
 Exit 0 means every selected document was written or was already current; exit 1 means at least one was refused.
 After writing, check that the `docs` report has no unresolved document work for those paths.

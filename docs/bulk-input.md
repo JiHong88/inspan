@@ -18,7 +18,7 @@
 | 장부 | `ledger` | `bulk ledger init`, `batch`, `link`, `decide`, `rebase`, `merge` | 묶음(구역 목록·`proposalId`·revision, `link --proposal-file`이 복사한 질문·가정·계획 `plannedNodes`·`plannedUpdates`·`plannedEdges`·`plannedArtifacts`)과 Node가 되지 않는 판단(reference / excluded / deferred), 색인 해시와 위치와 무관한 내용 해시(`indexContentHash`), rebase가 남긴 옛 scan 파일·사실 ID → 경로(`previousFileIds`), merge가 흡수한 다른 갈래 머리(`mergedHashes`) |
 | 묶음 지시서 | `batch_brief` | `bulk batch --brief-out`(JSON, 본문만은 `--text-out`) | host AI에 건네는 구역 본문(표식 줄 포함), 우선 참조, 묶기 전 상태, 빈 제목(`emptyHeadings`), 사본 구역의 원본(`copyOf`)과 원본 구역의 사본(`copies`), 아직 적용 전인 다른 묶음(`inflight`, `--max-chars` 안, 넘친 수 `inflightOmitted`). scan 색인이면 구역마다 `fileId`·`factIds`(`--inventory`면 사실 이름 `facts`) |
 
-스키마는 `schemas/v0.0.1/bulk-input.schema.json`의 `$defs`다. 모든 문서는 `.inspan` 밖에 두고 `--out`은 기존 파일을 덮어쓰지
+스키마는 `schemas/bulk-input.schema.json`의 `$defs`다. 모든 문서는 `.inspan` 밖에 두고 `--out`은 기존 파일을 덮어쓰지
 않는다(intake와 같은 관례). 장부에는 `--replace`가 없다: 덮어쓰면 다음 revision의 `previousHash`가 가리키는 파일이 사라진다.
 기존 파일을 `--out`으로 주면 `OUTPUT_WRITE_FAILED` 메시지가 다음 파일 이름(`ledger-<revision>.json`)을 제안한다. `batch`·`drift`는 `--out`과 `--brief-out`·`--suggest-out`을 모두 먼저 검사해 하나라도 쓸 수
 없으면 아무 파일도 만들지 않는다. 카탈로그·색인은 같은 폴더에 두 번 돌리면 바이트가 같다. 장부는 revision과 `previousHash`를 남긴다.

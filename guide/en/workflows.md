@@ -182,7 +182,9 @@ Check `effective` and `effectiveScope` in `status`. Editing config.json directly
 its scope. Initial activation uses the previous policy and requires a person at their terminal. Subsequent
 requests still pass integrity and evidence checks; explicit rejections remain blocking. `decisions ack` records
 the person's actual acknowledgement in either scope.
+
 Unread AI activity is summarized under `notifications`; `activity` counts work to handle. Unread notifications do not block the `loop` or `merge` gate. An explicit `--fail-on any` or `cutover` check includes unread decisions, so its result can still require acknowledgement.
+
 Use `inspan open-items --category decisions` or `--details` to read all notifications. Records are never automatically acknowledged or deleted. See the
 [approval contract](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md) for detailed conditions
 and [initialization code](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/project.py) for preset values.

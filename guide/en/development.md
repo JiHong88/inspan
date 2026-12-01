@@ -37,10 +37,25 @@ The general dependency direction is CLI/GUI → report/intake/code/ai → Core.
 Semantic decisions belong to the host AI; deterministic checks belong to Core. Avoid separate approval policies in CLI or GUI.
 JSON is the writable design source; Views, HTML, and reports are derived representations.
 
+## Version management
+
+The package version has one source: `__version__` in
+[`src/inspan/__init__.py`](https://github.com/JiHong88/inspan/blob/main/src/inspan/__init__.py).
+Setuptools reads it when building the distribution; `inspan --version` reports the same value.
+
+Choose a new patch version for compatible fixes, a minor version for compatible features, and a major version for breaking changes.
+Each published package version is unique. The Git release tag `v<package version>` identifies its source, including its schemas.
+Follow the [release procedure](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure) for checks and publishing.
+
+Schema files live directly in `schemas/`. Stored records have their own `schemaVersion`, currently `0.0.1`;
+package releases do not automatically change it. A different data format requires a separate compatibility and migration decision.
+Historical definitions can be inspected at the corresponding Git release tag; the runtime supports only the bundled data format.
+
 ## Verification commands
 
 From the repository root, `.venv/bin/python tools/check_harness.py` runs selected context, approval, recovery, implementation, and scan checks.
 Use `--list` to inspect the scope or `--group host` to select a group. Reports stay in the Git-ignored `runs/harness-quick/` directory.
+
 This command does not call an LLM; a pass does not prove host compliance or cover every Core path.
 See [fast harness checks](https://github.com/JiHong88/inspan/blob/main/tests/README.md#빠른-하네스-점검) for the selected contracts and limits.
 

@@ -194,9 +194,12 @@ inspan --project /path/to/app repair --check
 ```
 
 대기 중인 요청은 업데이트한 빌드에서 다시 준비하고 승인합니다. 다른 빌드가 만든 요청은
-`PRECONDITION_CONFLICT`로 거부될 수 있습니다. 저장 레코드는 `schemaVersion: "0.0.1"`을 사용하며,
+`PRECONDITION_CONFLICT`로 거부될 수 있습니다.
+
+저장 레코드는 `schemaVersion: "0.0.1"`을 사용하며,
 패키지 업데이트가 레코드를 이관하지는 않습니다. 같은 프로젝트에 쓰는 모든 설치본은 그 프로젝트가 사용하는
 스캔 추정·골격·draft 보류·이관 감사 등의 필드를 지원해야 합니다. 패키지 버전 번호가 같다는 것만으로 호환성을 보장하지 않습니다.
+
 [데이터 계약](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md#식별자-및-버전)과
 [스캔 호환성](https://github.com/JiHong88/inspan/blob/main/docs/scan-workflow.md#6-저장호환성구현-경계)을 참고합니다.
 

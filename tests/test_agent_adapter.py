@@ -13,6 +13,7 @@ from unittest.mock import patch
 
 from test_cli import TemporaryProject
 from fs_support import symlink_or_skip
+from inspan import __version__
 from inspan.ai import agent_adapter
 from inspan.core.model_store import StoreError, project_lock
 from inspan.core.project import init_project
@@ -29,7 +30,7 @@ class AgentCLITests(TemporaryProject):
                     self.assertTrue(Path(item["path"]).is_absolute())
                     self.assertEqual(Path(item["path"]).read_text(encoding="utf-8"), item["content"])
                 resources = data["resources"]
-                self.assertTrue((Path(resources["schemas"]) / "v0.0.1/proposal.schema.json").is_file())
+                self.assertTrue((Path(resources["schemas"]) / "proposal.schema.json").is_file())
                 self.assertTrue((Path(resources["docs"]) / "apply-engine.md").is_file())
                 self.assertTrue((Path(resources["docs"]) / "implementation-workflow.md").is_file())
         self.assertFalse(self.store.exists())
@@ -341,13 +342,13 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
     def block(self):
         return agent_adapter._block(self.directory, "codex")[2]
 
-    def old_block(self, version="0.0.0"):
+    def old_block(self, version="0.0.1"):
         """This version's block body under an earlier version's marker."""
         return f"<!-- inspan:codex:start {version} -->".encode() + b"\n" + agent_adapter.block_body() + b"\n" + agent_adapter.END
 
     def test_block_names_its_version_and_its_body_hash(self):
-        self.assertEqual(agent_adapter.BLOCK_VERSION, "0.0.1")
-        self.assertEqual(agent_adapter.START, b"<!-- inspan:codex:start 0.0.1 -->")
+        self.assertEqual(agent_adapter.BLOCK_VERSION, __version__)
+        self.assertEqual(agent_adapter.START, f"<!-- inspan:codex:start {__version__} -->".encode())
         self.execute("adapter", "install", "codex")
         lines = self.path.read_bytes().split(b"\n")
         self.assertEqual(lines[0], agent_adapter.START)
@@ -355,15 +356,37 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
         inner = b"\n".join(lines[1:lines.index(agent_adapter.END)])
         expected = "sha256:" + hashlib.sha256(inner).hexdigest()
         status = json.loads(self.execute("adapter", "status", "codex").stdout)
-        self.assertEqual(status["block"], {"version": "0.0.1", "hash": expected, "known": True})
+        self.assertEqual(status["block"], {"version": __version__, "hash": expected, "known": True})
         self.assertNotIn("block", json.loads(self.execute("adapter", "status", "gemini", code=2).stdout))
+
+    def test_template_renders_a_new_package_version_without_changing_the_body(self):
+        body = agent_adapter.block_body()
+        version = "9.8.7"
+        start = f"<!-- inspan:codex:start {version} -->".encode()
+        with patch.object(agent_adapter, "BLOCK_VERSION", version), patch.object(agent_adapter, "START", start):
+            for adapter in agent_adapter.ADAPTERS:
+                with self.subTest(adapter=adapter):
+                    _, _, block = agent_adapter._block(self.directory, adapter)
+                    self.assertIn(f"<!-- inspan:{adapter}:start {version} -->".encode(), block)
+                    self.assertIn(body, block)
+                    self.assertNotIn(b"inspan:template:", block)
+
+    def test_an_edited_previous_release_block_is_never_overwritten(self):
+        content = self.old_block().replace(b"design workflow", b"custom workflow") + b"\n"
+        self.path.write_bytes(content)
+        for action in (agent_adapter.upgrade_adapter, agent_adapter.remove_adapter):
+            with self.subTest(action=action.__name__), self.assertRaises(agent_adapter.AgentError) as caught:
+                action(self.store)
+            self.assertEqual(caught.exception.code, "ADAPTER_BLOCK_MODIFIED")
+            self.assertEqual(caught.exception.details["version"], "0.0.1")
+            self.assertEqual(self.path.read_bytes(), content)
 
     def test_upgrade_of_the_current_block_changes_nothing(self):
         self.execute("adapter", "install", "codex")
         data, stamp = self.path.read_bytes(), self.path.stat().st_mtime_ns
         result = json.loads(self.execute("adapter", "upgrade", "codex").stdout)
         self.assertEqual((result["status"], result["changed"]), ("installed", False))
-        self.assertEqual(result["previous"], {"version": "0.0.1", "hash": result["block"]["hash"]})
+        self.assertEqual(result["previous"], {"version": __version__, "hash": result["block"]["hash"]})
         self.assertEqual((self.path.read_bytes(), self.path.stat().st_mtime_ns), (data, stamp))
 
     def test_upgrade_replaces_a_block_an_earlier_version_wrote_and_keeps_user_text(self):
@@ -377,8 +400,8 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
                 self.assertEqual(agent_adapter.adapter_status(self.store)["status"], "conflict")
                 result = agent_adapter.upgrade_adapter(self.store)
                 self.assertTrue(result["changed"])
-                self.assertEqual(result["previous"], {"version": "0.0.0", "hash": digest})
-                self.assertEqual((result["status"], result["block"]["version"]), ("installed", "0.0.1"))
+                self.assertEqual(result["previous"], {"version": "0.0.1", "hash": digest})
+                self.assertEqual((result["status"], result["block"]["version"]), ("installed", __version__))
                 self.assertEqual(self.path.read_bytes(), (before + self.block() + after).replace(b"\n", newline))
                 self.assertEqual(stat.S_IMODE(self.path.stat().st_mode), mode)
                 self.assertEqual(list(self.directory.glob(".inspan-codex-*.tmp")), [])
@@ -389,7 +412,7 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
             with self.subTest(adapter=adapter):
                 path = self.directory / agent_adapter.ADAPTERS[adapter]
                 agent_adapter.install_adapter(self.store, adapter)
-                path.write_bytes(path.read_bytes().replace(f"<!-- inspan:{adapter}:start 0.0.1 -->".encode(),
+                path.write_bytes(path.read_bytes().replace(f"<!-- inspan:{adapter}:start {__version__} -->".encode(),
                                                            f"<!-- inspan:{adapter}:start 0.0.0 -->".encode()))
                 status = agent_adapter.adapter_status(self.store, adapter)
                 form = {"form": "body"} if adapter == "claude" else {}  # Claude's form: no AGENTS.md, so no import
@@ -413,8 +436,8 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
         self.path.write_bytes(b"# Team\n\n" + agent_adapter.START + b"\n" + earlier + b"\n" + agent_adapter.END + b"\n")
         with patch.object(agent_adapter, "EARLIER_BODY_HASHES", frozenset({digest})):
             status = agent_adapter.adapter_status(self.store)
-            self.assertEqual((status["status"], status["block"]), ("conflict", {"version": "0.0.1", "hash": digest, "known": True}))
-            self.assertIn("an earlier build of inspan 0.0.1", status["reason"])
+            self.assertEqual((status["status"], status["block"]), ("conflict", {"version": __version__, "hash": digest, "known": True}))
+            self.assertIn(f"an earlier build of inspan {__version__}", status["reason"])
             result = agent_adapter.upgrade_adapter(self.store)
         self.assertEqual((result["changed"], result["status"]), (True, "installed"))
         self.assertEqual(self.path.read_bytes(), b"# Team\n\n" + self.block() + b"\n")
@@ -429,12 +452,12 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
             with self.subTest(action=action):
                 result = self.execute("adapter", action, "codex", code=2)
                 self.assertTrue(result.stdout.startswith(
-                    "--- AGENTS.md (installed block)\n+++ AGENTS.md (inspan 0.0.1 block)\n@@ "), result.stdout)
+                    f"--- AGENTS.md (installed block)\n+++ AGENTS.md (inspan {__version__} block)\n@@ "), result.stdout)
                 self.assertIn("\n-## Inspan custom workflow\n+## Inspan design workflow\n", result.stdout)
                 self.assertNotIn("# Team", result.stdout, "the diff covers the block, not user text")
                 error = json.loads(result.stderr)["error"]
                 self.assertEqual(error["code"], "ADAPTER_BLOCK_MODIFIED")
-                self.assertEqual((error["path"], error["version"]), (str(self.path), "0.0.1"))
+                self.assertEqual((error["path"], error["version"]), (str(self.path), __version__))
                 self.assertTrue(error["hash"].startswith("sha256:"))
                 self.assertIn("nothing was written", error["message"])
                 self.assertEqual((self.path.read_bytes(), self.path.stat().st_mtime_ns), (content, stamp))
@@ -444,7 +467,7 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
         self.path.write_bytes(unversioned + b"\n")
         result = self.execute("adapter", "upgrade", "codex", code=2)
         self.assertEqual(json.loads(result.stderr)["error"]["version"], None)
-        self.assertIn("-<!-- inspan:codex:start -->\n+<!-- inspan:codex:start 0.0.1 -->\n", result.stdout)
+        self.assertIn(f"-<!-- inspan:codex:start -->\n+<!-- inspan:codex:start {__version__} -->\n", result.stdout)
         self.assertEqual(self.path.read_bytes(), unversioned + b"\n")
 
     def test_upgrade_needs_an_installed_block_and_refuses_malformed_markers(self):

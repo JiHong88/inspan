@@ -218,7 +218,7 @@ class UnknownInputTests(CLICase):
     def test_a_missing_bundled_document_stays_a_store_error(self):
         # Only files the user named are INVALID_INPUT; a schema missing from a broken install is not the user's input.
         from inspan.core.query import InputFileError, load, load_input
-        missing = self.project.parent / 'schemas' / 'v0.0.1' / 'gone.schema.json'
+        missing = self.project.parent / 'schemas' / 'gone.schema.json'
         with self.assertRaises(FileNotFoundError):
             load(missing)
         with self.assertRaises(InputFileError):

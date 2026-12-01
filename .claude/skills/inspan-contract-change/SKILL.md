@@ -1,6 +1,6 @@
 ---
 name: inspan-contract-change
-description: Change an Inspan data or execution contract safely - JSON schemas, content schemas, approval policy, Proposal compile/prepare/apply, journal and recovery, history, rollback, erasure, repair or project migration. Use before editing core/ behavior that writes .inspan/ or schemas/v0.0.1.
+description: Change an Inspan data or execution contract safely - JSON schemas, content schemas, approval policy, Proposal compile/prepare/apply, journal and recovery, history, rollback, erasure, repair or project migration. Use before editing core/ behavior that writes .inspan/ or schemas/.
 ---
 
 # Change a Core contract
@@ -9,7 +9,7 @@ description: Change an Inspan data or execution contract safely - JSON schemas, 
 
 State, in the reply, what the change does to each of these and which you leave alone:
 
-1. **Schema**: which `schemas/v0.0.1/*.schema.json` or `content-registry.json` entries change. `schemaVersion` stays `0.0.1`; there is no version bump or migration path to add.
+1. **Schema**: which `schemas/*.schema.json` or `content-registry.json` entries change and whether existing records remain valid. Package versions are independent of `schemaVersion` (currently `0.0.1`). Change the data version only when the contract requires it, with an explicit compatibility and migration decision; moving files alone does not change it.
 2. **Approval**: does the effective policy (`approval`, operation-specific approval, presets strict/balanced/autonomous) decide differently?
 3. **Apply and recovery**: does `apply_engine` write a new file kind, change journal order, or change what `recover` detects? Recovery must detect outside edits before overwriting.
 4. **History and evidence**: are ChangeSets, transactions, approval records or links still readable and unchanged for old records?

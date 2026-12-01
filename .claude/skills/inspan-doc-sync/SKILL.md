@@ -38,7 +38,7 @@ Test behavior changes go to [tests/README.md](../../../tests/README.md).
 - Keep `docs/` limited to product design, behavior contracts, and the AI development/verification harness. User procedures belong in `guide/`; release operations belong in `CONTRIBUTING.md`. Do not add branding, decorative styles, or documentation-site operations to contracts or architecture tables. Cosmetic asset changes do not require entries there.
 
 - Current state only: no dates, roadmap, "planned/not yet/pre-release", "renamed/previously/now". Plans go to the local `TODO.md`.
-- Keep the package version at `0.0.1` through the first public release; subsequent releases use a new package version under [the release rules](../../../CONTRIBUTING.md#release-procedure). The supported `schemaVersion` is independently `0.0.1`; package releases do not bump it automatically.
+- Manage the package version only in `src/inspan/__init__.py` under [the release rules](../../../CONTRIBUTING.md#release-procedure); setuptools and the CLI read that value. Keep package releases independent of the stored-data `schemaVersion`, currently `0.0.1`. Evaluate compatibility and migration separately when the data contract changes.
 - Name modules by file name when unique (`apply_engine`); qualify with the package in dotted form when names repeat across packages or the package matters (`cli.history`, `gui.history`, `core.query`), as [architecture §4](../../../docs/architecture.md) states.
 - Keep each doc's language. Korean contract docs stay Korean; agent instructions and CONTRIBUTING stay English.
 - Short and direct. Fix the wrong sentence; do not append a correction paragraph.

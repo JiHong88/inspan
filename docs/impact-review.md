@@ -190,7 +190,7 @@ Proposal에서 빠뜨리는 것은 유효한 그래프에서도 가능하므로 
 연결 완전성으로 선언하지 않는다. [테스트](../tests/test_impact_review.py)는 책임 이전 후
 모든 소비자 연결, 대체 의존 경로, watchPaths 이전, 부분 실패 복원을 확인한다.
 
-기록 형식은 [Schema](../schemas/v0.0.1/impact-review.schema.json)를 따른다. 파일 범위(`artifactScope`)와 관찰 근거(`artifactEvidence`)는 선택 필드다.
+기록 형식은 [Schema](../schemas/impact-review.schema.json)를 따른다. 파일 범위(`artifactScope`)와 관찰 근거(`artifactEvidence`)는 선택 필드다.
 현재 모델과 검토 상태는 `trace --reviews`만 읽는다.
 모든 완료 ChangeSet의 unreviewed·stale 후보는 `inspan open-items`가 같은 판정으로 한 목록에 모은다([남은 일 계약](open-items.md)).
 같은 Node의 더 새 처리 기록이 유지되면 그 Node의 오래된 stale 기록은 대체되어 목록에서 빠지고(`scope.supersededReviews`, 등록 파일이 바뀐

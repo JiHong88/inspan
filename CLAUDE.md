@@ -10,7 +10,7 @@ their instructions from `agents/` and `adapters/`, not from this file.
 | --- | --- | --- | --- |
 | Product contracts (CLI, data, apply, GUI, …) | `docs/*.md`, index [docs/README.md](docs/README.md) | yes | `tests/test_agent_docs.py` (links, every `inspan …` command parses), tests that pin doc text |
 | Host-AI role instructions | `agents/*.md`, `adapters/*.md` | yes | `test_agent_docs` (byte budget, section anchors), [host behavior evals](docs/evals.md) |
-| JSON contracts | `schemas/v0.0.1/` | yes | schema and Core tests |
+| JSON contracts | `schemas/` | yes | schema and Core tests |
 | System map: product and harness modules, flows, files | [docs/architecture.md](docs/architecture.md) | yes | `test_agent_docs` (links only) |
 | Contributor workflow, release, evals | [CONTRIBUTING.md](CONTRIBUTING.md), [docs/evals.md](docs/evals.md) | evals only | `test_agent_docs` |
 | What the tests protect | [tests/README.md](tests/README.md), [tests/evals/README.md](tests/evals/README.md) | no | review |
@@ -41,8 +41,8 @@ their instructions from `agents/` and `adapters/`, not from this file.
 - Semantic decisions belong to the host AI (agents); deterministic checks belong to the Core. CLI and GUI call the same Core APIs.
 - JSON is the only writable design source. Nodes own content, Edges own relationships, Views reference Nodes.
 - Before changing schema, approval, apply/recovery or migration behavior, state the implications first.
-  Keep the package version at `0.0.1` through the first public release; subsequent releases use a new package version
-  under [the release rules](CONTRIBUTING.md#release-procedure). The supported `schemaVersion` is independently `0.0.1`; package releases do not bump it automatically.
+  Manage the package version in `src/inspan/__init__.py` under [the release rules](CONTRIBUTING.md#release-procedure);
+  setuptools and the CLI read that single value. The supported `schemaVersion` is independently `0.0.1`; package releases do not bump it automatically.
 - Tests mutate temporary copies. Never edit checked-in fixtures to make a test pass without saying why.
 - Docs describe the current state only: no dates, roadmap, "planned/not yet/pre-release" wording or change narration.
   Keep `README.md` and `README.ko.md` aligned and link every new contract page from [docs/README.md](docs/README.md).

@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from test_cli import TemporaryProject
 from fs_support import symlink_or_skip
+from inspan import __version__
 from inspan.ai import agent_adapter
 from inspan.ai.agent_adapter import ADAPTERS, AgentError, install_adapter, adapter_status, remove_adapter, upgrade_adapter
 from inspan.core.model_store import StoreError, project_lock, read_snapshot
@@ -136,9 +137,9 @@ class PortableAdapterTests(TemporaryProject):
                     path.write_bytes(b'# Team rules\nkeep\n')
                 install_adapter(self.store, host)
                 data = path.read_bytes()
-                self.assertIn(f'<!-- inspan:{host}:start 0.0.1 -->'.encode(), data)
+                self.assertIn(f'<!-- inspan:{host}:start {__version__} -->'.encode(), data)
                 status = adapter_status(self.store, host)
-                self.assertEqual((status['block']['version'], status['block']['known']), ('0.0.1', True))
+                self.assertEqual((status['block']['version'], status['block']['known']), (__version__, True))
                 result = json.loads(self.execute('adapter', 'upgrade', host).stdout)
                 self.assertFalse(result['changed'])
                 self.assertEqual(path.read_bytes(), data)
@@ -159,7 +160,7 @@ class PortableAdapterTests(TemporaryProject):
                 install_adapter(self.store, host)
                 path = self.directory / ADAPTERS[host]
                 current = path.read_bytes()
-                old = current.replace(f'<!-- inspan:{host}:start 0.0.1 -->'.encode(),
+                old = current.replace(f'<!-- inspan:{host}:start {__version__} -->'.encode(),
                                       f'<!-- inspan:{host}:start 0.0.0 -->'.encode())
                 path.write_bytes(old)
                 result = upgrade_adapter(self.store, host)
@@ -197,7 +198,7 @@ class PortableAdapterTests(TemporaryProject):
         self.assertFalse(install_adapter(self.store, 'claude')['changed'], 'install names the cause and writes nothing')
         self.assertEqual(claude.read_bytes(), written)
         self.assertTrue(upgrade_adapter(self.store, 'claude')['changed'])
-        self.assertEqual(claude.read_bytes(), b'<!-- inspan:claude:start 0.0.1 -->\n@AGENTS.md\n<!-- inspan:claude:end -->\n',
+        self.assertEqual(claude.read_bytes(), f'<!-- inspan:claude:start {__version__} -->\n@AGENTS.md\n<!-- inspan:claude:end -->\n'.encode(),
                          'Claude Code reads the rules once, through AGENTS.md')
         status = adapter_status(self.store, 'claude')
         self.assertEqual((status['status'], status['block']['form'], status['block']['hash']), ('installed', 'import', None))
@@ -219,14 +220,14 @@ class PortableAdapterTests(TemporaryProject):
         result = install_adapter(self.store, 'claude')
         self.assertTrue(result['changed'])
         self.assertEqual((self.directory / 'CLAUDE.md').read_bytes(),
-                         b'<!-- inspan:claude:start 0.0.1 -->\n@AGENTS.md\n<!-- inspan:claude:end -->\n')
+                         f'<!-- inspan:claude:start {__version__} -->\n@AGENTS.md\n<!-- inspan:claude:end -->\n'.encode())
         self.assertEqual(json.loads(self.execute('adapter', 'status', 'claude').stdout)['status'], 'installed')
         self.assertFalse(install_adapter(self.store, 'claude')['changed'])
         self.assertFalse(upgrade_adapter(self.store, 'claude')['changed'])
         # The rules loaded twice (an import and the body) are still installed, with the cause and the fix.
         claude = self.directory / 'CLAUDE.md'
         body = agent_adapter.block_body()
-        claude.write_bytes(b'<!-- inspan:claude:start 0.0.1 -->\n@AGENTS.md\n\n' + body + b'\n<!-- inspan:claude:end -->\n')
+        claude.write_bytes(f'<!-- inspan:claude:start {__version__} -->\n@AGENTS.md\n\n'.encode() + body + b'\n<!-- inspan:claude:end -->\n')
         status = adapter_status(self.store, 'claude')
         self.assertEqual((status['status'], status['block']['importOutdated']), ('installed', True))
         self.assertIn('loads the rules twice', status['warnings'][-1])
@@ -240,7 +241,7 @@ class PortableAdapterTests(TemporaryProject):
         claude.write_bytes(original.replace(b'design workflow', b'changed workflow'))
         with self.assertRaisesRegex(StoreError, r'the Inspan block was edited \(or written by another build\); run `inspan adapter upgrade claude` to see the diff, then delete the block'):
             install_adapter(self.store, 'claude')
-        claude.write_bytes(original.replace(b'start 0.0.1', b'start 0.0.0'))
+        claude.write_bytes(original.replace(f'start {__version__}'.encode(), b'start 0.0.0'))
         with self.assertRaisesRegex(StoreError, 'written by inspan 0.0.0; run `inspan adapter upgrade claude`'):
             install_adapter(self.store, 'claude')
         claude.write_bytes(original + original)

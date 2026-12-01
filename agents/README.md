@@ -108,7 +108,7 @@ Claude Code·Cursor·Gemini CLI·Copilot은 `claude`·`cursor`·`gemini`·`copil
 | 적용이 성공했지만 코드 테스트는 실행하지 않음 | 구조 검증·설계 적용만 보고; 의미·구현 검증은 미검증으로 유지 |
 | 완료된 변경을 취소해 달라는 요청 | rollback으로 전체 보정을 준비하고 현재 승인·충돌·복원 Node draft를 검토한 뒤 실행 인계. recover와 구분 |
 
-공통 규칙은 [CLI 계약](../docs/cli.md), [Proposal Schema](../schemas/v0.0.1/proposal.schema.json),
+공통 규칙은 [CLI 계약](../docs/cli.md), [Proposal Schema](../schemas/proposal.schema.json),
 [Apply 계약](../docs/apply-engine.md)을 따르며 스키마·승인·복구 동작을 바꾸지 않는다.
 지침이 링크하는 `docs/*.md`는 배경 계약(한국어)이다. 호스트가 따르는 필드 규칙은 역할 지침의 구역과
 `inspan schema <name>` 출력에 영어로 있다.

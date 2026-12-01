@@ -299,7 +299,7 @@ Node당 최대 50개, 같은 `term`은 한 번이다. 검사 시점:
 ## 새 프로젝트의 연결
 
 `inspan init`은 모드·프리셋과 상관없이 `config.json`의 `validation.contentSchemas`에
-[타입 카탈로그](../schemas/v0.0.1/type-catalog.json)의 모든 (layer, type)을 내장 규칙에 연결해 쓴다.
+[타입 카탈로그](../schemas/type-catalog.json)의 모든 (layer, type)을 내장 규칙에 연결해 쓴다.
 `unmappedContent`는 쓰지 않으므로 기본 `warn`이다.
 
 | 카탈로그 타입 | 스키마 |

@@ -39,7 +39,7 @@ The guides explain why and how; the contracts below specify exact fields, comman
 | [Apply Engine](apply-engine.md) | Approval evaluation, the final rebuild-and-compare check, journaled writes, interrupted-work recovery, broken-record and `config.json` repair |
 | [Operation-specific approval](operation-approval.md) | Additional approval requirements composed with existing policy; deferred review (loop mode: `approval.deferReview`, `inspan change-review`, `inspan config loop-mode`); AI decision mode and standard/all scope (`approval.decider`, `approval.aiScope`, `inspan config ai-decides`) |
 | [Content Schemas](content-schemas.md) | Built-in content rules (state machines, business rules, permission matrices, policies), new-project bindings, selection, validation, version/hash evidence; reserved annotations such as conflict records (`x-conflicts`) |
-| [Type catalog](../schemas/v0.0.1/type-catalog.json) | Recommended Node types per layer; advisory, reported by `inspan quality` as `node.unknown_type` |
+| [Type catalog](../schemas/type-catalog.json) | Recommended Node types per layer; advisory, reported by `inspan quality` as `node.unknown_type` |
 | [Design quality](design-quality.md) | Read-only warnings and the limits of structural quality checks |
 | [History](history.md) | Recorded causes, attempts, propagation evidence, and actual diffs; ticket links (`log --ref`); the JSON Lines export with its cursor and tombstones (`inspan export`); the AI decision feed (`inspan decisions`); important values kept instead of changed (`inspan important`) |
 | [Git integration](git-integration.md) | Existing commit associations, immutable link records, local evidence checks and boundaries; branches and merges, the opt-in merge guard |

@@ -1,0 +1,8 @@
+# Source distributions carry the product and its bundled contracts.
+# Test suites and local experiments belong in the repository, not release archives.
+prune tests
+prune runs
+prune .docs
+exclude TODO.md
+exclude .pypirc
+global-exclude __pycache__ *.py[cod] .DS_Store

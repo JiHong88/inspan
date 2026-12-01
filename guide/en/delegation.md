@@ -21,6 +21,7 @@ Workers read design through `get`, `context`, and `rules --path`, then write cod
 Include unresolved questions in the handoff. If a target is an `estimate`, the worker reports its question instead of
 changing code to enforce the assumption. The lead handles answers and draft settlement through the
 [scan workflow](scan-workflow.md); implementation workers do not decide those changes independently.
+
 The lead owns connection drafts, `change`, and completion writes. A worker does not submit a binding draft,
 run `change`, or record another worker's finish on its own.
 

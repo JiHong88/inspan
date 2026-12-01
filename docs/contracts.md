@@ -11,7 +11,7 @@
 
 ## 식별자 및 버전
 
-- `schemaVersion`: 각 데이터 계약의 구조 버전. `schemas/v0.0.1/`에 계약마다 스키마가 하나 있고, 모든 계약(중첩된 `restructuring` 계획 포함)이 `0.0.1`을 쓴다. 다른 값은 스키마 오류(`'0.0.1' was expected`)로 거부한다. 패키지 버전·모델 `revision`과 별도다.
+- `schemaVersion`: 각 데이터 계약의 구조 버전. `schemas/`에 계약마다 스키마가 하나 있고, 모든 계약(중첩된 `restructuring` 계획 포함)이 `0.0.1`을 쓴다. 다른 값은 스키마 오류(`'0.0.1' was expected`)로 거부한다. 패키지 버전·모델 `revision`과 별도다. 스키마 파일의 위치 변경이나 패키지 배포는 이 값을 바꾸지 않는다. 다른 규격 지원에는 기존 기록의 호환성과 변환 경로를 별도로 정해야 한다.
 - `id`: 불변, 경로/레이어/파일 이름에 의존하지 않음. 예시는 읽기 쉬운 짧은 ID이며 Compiler는 Proposal ID와 operation ID를 바탕으로 UUID5 기반 ID를 발급한다. 최종 발급은 Core가 담당한다.
 - `key`: 프로젝트 내 유일한 표시용 별칭이며 참조 식별자가 아니다. Core는 생성 시 config `keyScheme`(`sequential` 기본 `DOM-001`, `hashed` `DOM-3F9A`)으로 발급한다. 바꾸는 길은 중복 key 복구(rekey)뿐이고, 옛 key는 선택 필드 `keyAliases`에 남아 조회에서 계속 풀린다([복구](repair.md#중복-key-새-key-발급rekey)). 휴지통 Node의 key와 모든 `keyAliases`도 예약하므로 새 Node에 재발급하지 않는다. live/trash key 충돌은 `validate`가 경고로 보고한다.
 - `revision`: Node·Edge·View·Artifact·Config에 부여되며 엔진이 변경 확정 시 1 증가, 외부 패치가 수동으로 올릴 수 없음.
@@ -65,7 +65,7 @@ Apply 범위 밖이다(init이 만들며 `--mode` 또는 `--preset`이 시작 �
 
 선택 필드 `approval.deferReview {maxOpen, destructive}`는 모드가 승인을 요구한 요청을 먼저 적용하고 사람이 나중에 검토하게 한다
 (`approvalRequirement.deferral`, ChangeSet `approval.status: deferred`). 추가·완화는 정책 완화로 검사한다. 수락 기록은
-`.inspan/change-reviews/<chg>/crv_*.json`([change-review.schema.json](../schemas/v0.0.1/change-review.schema.json))에 추가만 하고
+`.inspan/change-reviews/<chg>/crv_*.json`([change-review.schema.json](../schemas/change-review.schema.json))에 추가만 하고
 모델 스냅샷에 들지 않는다. [사후 검토](operation-approval.md#사후-검토-loop-모드)를 따른다. `destructive: block`이면
 `destructive_change`와 `weakens_rule`(규칙 Node의 삭제·deprecated 전환·설계 값 수정이나 제거) 요청은 미루지 않는다.
 루프 모드에서 관찰 경로는 호출자의 `--reason`을 받지 않고 영향 검토나 통과 테스트 실행만 근거로 받는다
@@ -92,14 +92,14 @@ config.json 바이트가 저널 머리와 같을 때만 `ai`와 그 범위를 �
   decider가 `ai`가 아니면 `AI_DECIDES_OFF`, 쓰기와 맞지 않으면 `AI_DECISION_MISMATCH`·`AI_DECISION_UNRECORDED`로 compile을 거부한다.
   decider가 `ai`이면 Proposal이 해결하는 모든 충돌이 `ai:` `decidedBy`와 `aiDecisions` 항목을 가져야 한다(`AI_DECISION_UNRECORDED`).
 - 충돌 항목 `resolution.decidedBy`(≤200자).
-- 사람의 확인 기록 `.inspan/decision-acks/dack_*.json`([decision-ack.schema.json](../schemas/v0.0.1/decision-ack.schema.json)): 추가만 하고
+- 사람의 확인 기록 `.inspan/decision-acks/dack_*.json`([decision-ack.schema.json](../schemas/decision-ack.schema.json)): 추가만 하고
   모델 스냅샷에 들지 않는다([AI 결정 피드](history.md#ai-결정-피드)).
-- 중요 값 유지 기록 `.inspan/important-kept/ik_*.json`([important-kept.schema.json](../schemas/v0.0.1/important-kept.schema.json)): 요청이 바꾸라고 한
+- 중요 값 유지 기록 `.inspan/important-kept/ik_*.json`([important-kept.schema.json](../schemas/important-kept.schema.json)): 요청이 바꾸라고 한
   중요 값을 세션·AI·사람이 유지했다는 기록. 추가만 하고 모델 스냅샷에 들지 않으며, Node 완전 삭제가 그 Node의 기록을 지운다([중요 값 이력](history.md#중요-값-이력)).
 
 ## Content 확장
 
-- 공통 Node envelope는 `schemas/v0.0.1/node.schema.json`으로 검증.
+- 공통 Node envelope는 `schemas/node.schema.json`으로 검증.
 - 타입별 세부 `content`는 정확한 `layer + type` → 버전 있는 내장 스키마로 추가 검증.
 - 기본 `L1/domain_rule`은 `core.state-machine@0.0.1`이다. 선택 Config
   `validation.contentSchemas`로 `core.description`·`core.acceptance-criteria`와 상태 없는 규칙용
@@ -132,7 +132,7 @@ config.json 바이트가 저널 머리와 같을 때만 `ai`와 그 범위를 �
   `reason`과 `brokenRecordCount`가 있다(`reported`에는 둘 다 금지).
 - `.inspan/cache`는 파생 인덱스만(`cache/transactions-index.json`). 재생성 가능한 캐시를 유일한 원본으로 사용하지 않음. 손상·부재 시 저널·원본 파일에서 다시 만들고, 쓸 수 없어도 작업은 실패하지 않음.
 - 구현 파일·테스트 연결과 관찰은 [Artifact 계약](artifacts.md), 실제 검사와 보고 순서는 [구현 작업 흐름](implementation-workflow.md)으로 분리.
-- 테스트 실행 기록([test-run.schema.json](../schemas/v0.0.1/test-run.schema.json))의 `summary`는 실행 보고와 기록의 `request` 두 곳 모두
+- 테스트 실행 기록([test-run.schema.json](../schemas/test-run.schema.json))의 `summary`는 실행 보고와 기록의 `request` 두 곳 모두
   선택 필드 `failures`(문자열 1–200개, 각 1–500자)를 가진다. 세션이 보고한 실패 테스트 이름이며 Core는 출력에서 뽑지 않는다.
   요청과 기록의 `request`는 선택 `coverage{changeSetIds, nodeIds, artifactIds, observations, designHash}`로 실제 실행 전에 고정한
   여러 변경의 검증 범위를 담을 수 있다. 기존 기록에는 필수가 아니며 스키마 버전은 유지한다. [테스트 근거](code-linking.md#테스트-근거)를 따른다.
@@ -165,7 +165,7 @@ Node·Edge 및 기존 ChangeSet·validation을 덮어쓰지 않는다. 현재 �
 
 ## 실행 계약
 
-- 실행 데이터(준비 요청·승인·실행 결과·저널·검증 보고)도 `schemas/v0.0.1`에서 정의.
+- 실행 데이터(준비 요청·승인·실행 결과·저널·검증 보고)도 `schemas`에서 정의.
 - 완료 이력의 참조는 과거 상태를 가리킬 수 있음. 미적용 계획의 오래된 참조·revision은 경고이며 실행할 때 Apply가 다시 검사.
 - 구조 검사 통과와 의미/구현 검증을 구분. 성공한 적용은 `applied`이고 전체 검증은 `unverified`로 유지.
 - 상세 승인·잠금·저널·복구 계약은 [Apply Engine](apply-engine.md)에 정의.

@@ -1043,7 +1043,7 @@ Edge를 따라가지 않으므로 아무것도 나열하지 않고 가리키는 
 
 서버는 배치를 50개 넘게 나누어 보내지 않고, 다시 시도하지 않고, 스스로 다시 준비하지 않는다. 화면의 POST에는 자동 재시도가 없다.
 
-**검토 Proposal.** 일반 Proposal 형식 그대로다(`schemas/v0.0.1/proposal.schema.json`). `proposalId`는 `prop_guirev_<세션 ID>`(세션마다 새 ID라
+**검토 Proposal.** 일반 Proposal 형식 그대로다(`schemas/proposal.schema.json`). `proposalId`는 `prop_guirev_<세션 ID>`(세션마다 새 ID라
 ChangeSet ID가 겹치지 않는다), `status: ready`, `questions: []`, `summary`는 `GUI 검토 <세션 ID>: 확정 N · 거절 M · 재개 K`다.
 결정마다 연산 하나(`op_r001`부터, 보낸 순서)이고 `action: update_edge`, `basis: user_explicit`, `expectedRevision`은 화면이 본 revision,
 `changes`는 `/status` 하나만 바꾼다(확정 `confirmed`, 거절 `rejected`, 다시 열기 `suggested`). `sourceRefs`는 `gui:review/<세션 ID>`와,

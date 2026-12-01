@@ -1,4 +1,4 @@
-<!-- inspan:codex:start 0.0.1 -->
+<!-- inspan:template:start -->
 ## Inspan design workflow
 
 The Inspan model in `.inspan` is this project's harness: the design every task follows. Precedence: the
@@ -44,4 +44,4 @@ design change is not in this checkout (`inspan log`), write code only and link i
 (`inspan agent show implementation --section delegation`). The session that owns the ChangeSet in
 the main checkout (not a sub-agent, not a worktree) binds each test file it wrote before its turn
 ends: `inspan finish <chg> --bind <test file>=KEY`; a sub-agent only reports the path and KEY.
-<!-- inspan:codex:end -->
+<!-- inspan:template:end -->

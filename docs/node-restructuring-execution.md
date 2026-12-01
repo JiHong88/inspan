@@ -43,7 +43,7 @@ Edge 양 끝, suggested/rejected/related_to, View의 반복 등장과 배열 위
 ## 입력 계약
 
 Proposal 최상위에 선택 필드 `restructuring`을 둔다.
-[정확한 Schema](../schemas/v0.0.1/restructuring.schema.json)를 기준으로 한다.
+[정확한 Schema](../schemas/restructuring.schema.json)를 기준으로 한다.
 
 | 필드 | 내용 |
 | --- | --- |

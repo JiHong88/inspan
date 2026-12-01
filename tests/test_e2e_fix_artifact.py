@@ -15,7 +15,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from jsonschema import Draft202012Validator
 
-from inspan.core.resources import SCHEMA_FOLDER, SCHEMA_VERSION, schema_directory
+from inspan.core.resources import SCHEMA_VERSION, schema_directory
 from inspan.intake.ledger import bulk_where, ledger_status, link_batch, make_batch, source_map
 from inspan.core.model_store import encode_json
 from inspan.core.proposal_compiler import compile_proposal
@@ -41,15 +41,14 @@ def proposal(proposal_id, operations):
 
 class SchemaTests(unittest.TestCase):
     def test_every_proposal_schema_lets_artifact_operations_cite_sources_like_node_operations(self):
-        for version, folder in ((SCHEMA_VERSION, SCHEMA_FOLDER),):
-            schema = json.loads((schema_directory(folder) / 'proposal.schema.json').read_text(encoding='utf-8'))
-            node_refs = schema['$defs']['updateNode']['properties']['sourceRefs']
-            for name in ('createArtifact', 'updateArtifact', 'deleteArtifact'):
-                with self.subTest(version=version, op=name):
-                    self.assertEqual(schema['$defs'][name]['properties']['sourceRefs'], node_refs)
-                    self.assertFalse(schema['$defs'][name]['additionalProperties'])
+        schema = json.loads((schema_directory() / 'proposal.schema.json').read_text(encoding='utf-8'))
+        node_refs = schema['$defs']['updateNode']['properties']['sourceRefs']
+        for name in ('createArtifact', 'updateArtifact', 'deleteArtifact'):
+            with self.subTest(version=SCHEMA_VERSION, op=name):
+                self.assertEqual(schema['$defs'][name]['properties']['sourceRefs'], node_refs)
+                self.assertFalse(schema['$defs'][name]['additionalProperties'])
         # The bundled schemas are the repository's (editable install).
-        self.assertEqual(schema_directory(), ROOT / 'schemas' / 'v0.0.1')
+        self.assertEqual(schema_directory(), ROOT / 'schemas')
 
     def test_the_limit_of_fifty_refs_applies_to_artifact_operations(self):
         schema = json.loads((schema_directory() / 'proposal.schema.json').read_text(encoding='utf-8'))

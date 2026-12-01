@@ -172,11 +172,11 @@ class TrackedSourceTests(unittest.TestCase):
         for name in ('src/inspan/cli/main.py', 'docs/cli.md'):
             self.write(name)
         self.git('add', '.gitignore', 'src/inspan/cli/main.py', 'docs/cli.md')
-        for name in ('src/inspan/new_module.py', 'schemas/v0.0.1/new.schema.json', 'agents/new.md', 'adapters/new.md',
+        for name in ('src/inspan/new_module.py', 'schemas/new.schema.json', 'agents/new.md', 'adapters/new.md',
                      'docs/new.md', 'src/inspan/ignored.py', 'tests/test_new.py', 'notes.txt'):
             self.write(name)
         self.assertEqual(check_tracked.untracked_sources(self.root),
-                         ['adapters/new.md', 'agents/new.md', 'docs/new.md', 'schemas/v0.0.1/new.schema.json',
+                         ['adapters/new.md', 'agents/new.md', 'docs/new.md', 'schemas/new.schema.json',
                           'src/inspan/new_module.py'])
         warning = self.report()
         self.assertIn('check_tracked: warning: untracked, but a wheel built here carries it: src/inspan/new_module.py\n', warning)

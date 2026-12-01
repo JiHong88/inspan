@@ -19,6 +19,7 @@ from fs_support import symlink_or_skip
 from project_support import without_content_bindings
 
 ROOT = Path(__file__).resolve().parents[1]
+from inspan import __version__
 from inspan.cli import main as cli
 from inspan.cli import apply as cli_apply
 from inspan.cli import common as cli_common
@@ -1193,7 +1194,7 @@ class CLIJourneyTests(TemporaryProject):
 
     def test_version_and_help_without_a_project(self):
         program = "inspan"
-        self.assertEqual(self.execute("--version").stdout.strip(), f"{program} 0.0.1")
+        self.assertEqual(self.execute("--version").stdout.strip(), f"{program} {__version__}")
         help_text = self.execute("--help").stdout
         self.assertIn(f"usage: {program}", help_text)
         self.assertIn("init", help_text)

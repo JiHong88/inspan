@@ -21,7 +21,7 @@
 
 ### Artifact — 단위와 세밀한 연결
 
-스키마는 `schemas/v0.0.1/artifact.schema.json`이다.
+스키마는 `schemas/artifact.schema.json`이다.
 
 ```json
 {
@@ -537,7 +537,7 @@ ChangeSet이 구현 대상 레이어 Node도 바꿨으면 그 Node를 거쳐서�
 `.inspan/test-runs/<run ID>.json`에 append-only 기록을 둔다. `inspan test-run record <run.json>` 한 번으로 검사하고 기록한다.
 일반 실행 보고에는 `artifactIds`를 적고, Core가 각 테스트 파일의 최신 관찰 ID를 채운다. 관찰이 current가 아닌 파일이 있으면
 `STALE_OBSERVATION`으로 거부한다. `outcome`은 Core가 종료 코드와 요약에서 계산해 기록에 둔다. 같은 보고를 같은 관찰로
-다시 기록하면 `already_recorded`로 원래 기록을 돌려준다. 아래는 예시이며 정확한 형식은 `schemas/v0.0.1/test-run.schema.json`이다.
+다시 기록하면 `already_recorded`로 원래 기록을 돌려준다. 아래는 예시이며 정확한 형식은 `schemas/test-run.schema.json`이다.
 
 ```json
 {
