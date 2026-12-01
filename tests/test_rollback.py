@@ -595,7 +595,7 @@ engine.apply_changeset(sys.argv[2], prepared, {
     'approvedBy': 'synthetic-process-test', 'approvedAt': '2026-10-21T00:00:00Z',
 })
 '''
-        result = subprocess.run([sys.executable, '-c', script, str(Path(engine.__file__).parents[1]), str(self.project), str(request)],
+        result = subprocess.run([sys.executable, '-c', script, _paths.SRC, str(self.project), str(request)],
                                 capture_output=True, text=True, timeout=20)
         self.assertEqual(result.returncode, 71, result.stdout + result.stderr)
         transaction = pending_transactions(self.project)[0]

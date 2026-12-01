@@ -1243,7 +1243,7 @@ class ReviewFindingTests(unittest.TestCase):
             self.assertNotIn(name, env)
         for name in ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN", "CODEX_HOME", "ANTHROPIC_API_KEY", "OPENAI_API_KEY"):
             self.assertEqual(env[name], names[name])
-        self.assertTrue(env["PATH"].startswith("/bin-dir" + os.pathsep))
+        self.assertTrue(env["PATH"].startswith(str(Path("/bin-dir")) + os.pathsep))
         claude = hosts.host_command("claude", "claude")
         self.assertIn("--strict-mcp-config", claude)
         self.assertEqual(claude[claude.index("--setting-sources") + 1], "project")

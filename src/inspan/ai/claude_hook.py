@@ -1049,7 +1049,7 @@ def session_start_feedback(payload):
         documents = _docs_summary(root, query, option)
         drafts = _drafts_summary(root, query, option, DRAFTS_MS)
     lagging = _lag_summary(root, query, history, option, SESSION_LAG_MS, legacy=legacy) if history is not None else None
-    text = '\n'.join([f'Inspan project {store.parent} ({live} Nodes: confirmed {counts['confirmed']} / draft {counts['draft']} / estimate {counts['estimate']}). {HARNESS}',
+    text = '\n'.join([f'Inspan project {store.parent} ({live} Nodes: confirmed {counts["confirmed"]} / draft {counts["draft"]} / estimate {counts["estimate"]}). {HARNESS}',
                       f'Before a task, read the Nodes Core picks for it: inspan context --task "<the task in one line>"{option} '
                       '(each prompt also gets a note with the Nodes it is about).',
                       *([lagging] if lagging else []),

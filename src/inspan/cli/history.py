@@ -458,7 +458,7 @@ def decisions_text(result):
         if item.get('important'):
             from .apply import important_said
             lines.append(f"  IMPORTANT_CHANGE: {important_said(item.get('importantChanges') or [])}")
-        lines += [f"  design kept {kept['key'] or kept['nodeId']}: {kept['term']}{(" → " + kept["now"]) if kept.get("now") else ""} — {kept['why']}"
+        lines += [f"  design kept {kept['key'] or kept['nodeId']}: {kept['term']}{(' → ' + kept['now']) if kept.get('now') else ''} — {kept['why']}"
                   for kept in item.get('designKept') or ()]
         if item['reason']:
             lines.append(f"  reason: {item['reason']}")

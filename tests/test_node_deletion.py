@@ -504,7 +504,7 @@ with open(sys.argv[3]) as stream:
     request = json.load(stream)
 apply_changeset(sys.argv[2], request['prepared'], request['approval'])
 '''
-        result = subprocess.run([sys.executable, '-c', script, str(Path(engine.__file__).parents[1]),
+        result = subprocess.run([sys.executable, '-c', script, _paths.SRC,
                                  str(self.project), str(request)], capture_output=True, timeout=20)
         self.assertEqual(result.returncode, 79, result.stderr.decode())
         self.assertEqual(erasure.get_erasure_status(self.project, prepared['erasureId'])['status'], 'applying')

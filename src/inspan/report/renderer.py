@@ -672,7 +672,8 @@ def _svg_full(nodes, edges, placed, names, t):
         p = pos[n['id']]
         layer = n['layer'] if n['layer'] in LAYERS else 'other'
         x, y = p['x'] - BOX_W / 2, p['y'] - BOX_H / 2
-        parts.append(f'<a href="#node-{n["id"]}" class="n {layer} {n["lifecycle"]}{' estimate' if standing(n) == 'estimate' else ''}"><title>{html.escape(n["key"] + " " + n["title"])}</title>'
+        estimate_class = ' estimate' if standing(n) == 'estimate' else ''
+        parts.append(f'<a href="#node-{n["id"]}" class="n {layer} {n["lifecycle"]}{estimate_class}"><title>{html.escape(n["key"] + " " + n["title"])}</title>'
                      f'<rect x="{x:g}" y="{y:g}" width="{BOX_W}" height="{BOX_H}" rx="6"/>'
                      f'<text class="k" x="{x + 10:g}" y="{y + 18:g}">{html.escape(n["key"])}</text>'
                      f'<text x="{x + 10:g}" y="{y + 35:g}">{html.escape(_short(n["title"]))}</text></a>')
