@@ -144,9 +144,9 @@ Core API로는 `show_agent(role, brief=False, toc=False, sections=None, no_commo
   비교하므로 CRLF로 설치된 블록도 `installed`다. 블록 본문이 다르면 `conflict`다.
 - Claude/Gemini/Copilot도 기존 지침에 블록만 추가한다. Cursor는 frontmatter가 필요한 전용 파일이라
   이미 다른 내용이 있으면 합치지 않고 `conflict`로 보존한다. 필요한 부모 폴더만 생성한다.
-- 도구별 블록은 같은 진입 본문 `adapters/common.md`를 사용한다. Codex 블록은 그 파일의 바이트 그대로이고
-  다른 도구는 그 본문에 도구별 marker/형식만 입힌다. 공통 역할이나 Core 로직은 복제하지 않는다.
-- 블록 시작 줄은 쓴 버전을 담는다(`<!-- inspan:<adapter>:start 0.0.1 -->`). 본문 해시(두 표시 줄 사이 줄들의 sha256,
+- 도구별 블록은 `adapters/common.md`의 같은 진입 본문을 사용한다. 모든 도구는 공통 본문에 도구별 marker/형식을 붙이고,
+  시작 표시에는 설치된 패키지 버전을 적는다. 공통 역할이나 Core 로직은 복제하지 않는다.
+- 블록 시작 줄은 쓴 버전을 담는다(`<!-- inspan:<adapter>:start <package-version> -->`). 본문 해시(두 표시 줄 사이 줄들의 sha256,
   LF, claude의 `@AGENTS.md` 가져오기 제외)는 파일에서 다시 계산할 수 있고, `status`가 `block: {version, hash, known}`으로 보인다
   (claude는 `form`도. import만 있는 블록은 본문이 없어 `hash: null`이다).
   `known`은 시작 줄에 버전이 있고 본문이 이 버전의 본문이거나 이전 빌드가 쓴 본문이라는 뜻이다(시작 줄 버전은 달라도 된다).

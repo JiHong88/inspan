@@ -137,16 +137,16 @@ Edit it once when preparing a release. The installed package metadata, `inspan -
 Git tag (`v<version>`) and GitHub Release must agree. `tools/check_distribution.py` checks the installed metadata
 and CLI against the package value.
 
-Use `MAJOR.MINOR.PATCH` with this project policy, including while the major version is zero:
+Use `MAJOR.MINOR.PATCH` with this project policy:
 
 | Change in the release | Increment | Example |
 | --- | --- | --- |
-| Compatible bug fixes, documentation or packaging corrections | Patch | `0.0.1` → `0.0.2` |
-| Compatible features or new optional behavior | Minor; reset patch | `0.0.2` → `0.1.0` |
-| Incompatible public CLI, API or stored-data behavior | Major; reset minor and patch | `0.1.0` → `1.0.0` |
+| Compatible bug fixes, documentation or packaging corrections | Patch | `1.0.0` → `1.0.1` |
+| Compatible features or new optional behavior | Minor; reset patch | `1.0.0` → `1.1.0` |
+| Incompatible public CLI, API or stored-data behavior | Major; reset minor and patch | `1.0.0` → `2.0.0` |
 
-Choose the largest applicable increment when a release contains several kinds of change. The `0.x` prefix does not
-waive the compatibility review or permit a breaking change under a patch release.
+Choose the largest applicable increment when a release contains several kinds of change. Review compatibility
+before each release; a patch release must preserve existing public behavior.
 
 Three versions serve different purposes:
 

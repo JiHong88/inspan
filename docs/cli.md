@@ -395,7 +395,7 @@ UTF-8 텍스트로 출력한다. `--brief`·`--toc`·`--section`은 서로 배�
 
 구역 id는 `agents/<name>.md`의 `<!-- section: <id> -->` 줄이 정한다. 제목을 고쳐도 id는 그대로이며 모든 파일에서 유일하다.
 `adapter install`은 기존 규칙을 보존하고 같은 연결은 다시 기록하지 않는다.
-블록 시작 줄은 쓴 버전을 담는다(`<!-- inspan:codex:start 0.0.1 -->`). `status`는 블록이 있으면 `block: {version, hash, known}`을 더한다.
+블록 시작 줄은 쓴 버전을 담는다(`<!-- inspan:codex:start <package-version> -->`). `status`는 블록이 있으면 `block: {version, hash, known}`을 더한다.
 `hash`는 두 표시 줄 사이 줄들(LF, claude의 `@AGENTS.md` 가져오기 제외)의 sha256이고, `known`은 버전 표시가 있고 본문 해시가 이 버전의
 번들 블록이거나 인식하는 이전 빌드 본문(`EARLIER_BODY_HASHES`)이라는 뜻이다(표시된 버전 번호는 따지지 않는다). 이전 빌드 본문은
 `status`가 `conflict`이고 `reason`이 `adapter upgrade`를 든다.
