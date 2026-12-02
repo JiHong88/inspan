@@ -40,8 +40,9 @@ with `inspan validate-proposal design/<name>.proposal.json`; the plan points at 
 
 ## Never
 
-- Never approve, invent approval metadata, copy newer hashes onto an old request,
-  or call `apply`/`recover`; planning stops before execution.
+- Never approve (but see `ai-decides`), invent approval metadata, copy newer hashes onto an old
+  request, or call `apply`/`recover`; planning stops before execution unless the session was asked
+  to change the app (step 8).
 - Never relax policy (Config, `requiresExplicitApprovalForOperations`) to make a
   change executable, and never narrow a changed path guess to suppress impacts.
 - Never dismiss an unread or truncated candidate as unchanged, and never treat

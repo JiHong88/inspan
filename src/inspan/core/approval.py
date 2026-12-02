@@ -477,10 +477,11 @@ def deferral(config, requirement, operations, operation_types, open_count):
     return {'status': 'deferred'}
 
 
-# Why an AI decision may not approve a request (ai_decision `notDecidable`), in this order. These stay a person's under
-# every decider: any Config operation, a repair (always_explicit), external_deploy and schema_migration, a change that
-# breaks a value marked important (important_change), an operation classification that is incomplete; an erasure
-# (prepared_erasure) is never decidable either (Apply refuses it).
+# Why an AI decision may not approve a request (ai_decision `notDecidable`), in this order. Under the standard scope
+# these stay a person's: any Config operation, a repair (always_explicit), external_deploy and schema_migration, a
+# change that breaks a value marked important (important_change), an erasure (prepared_erasure) and the rest below.
+# The `all` scope (approval.aiScope, a delegation a person activated) lifts every one of them except an operation
+# classification that is incomplete (incomplete_classification), which no scope decides.
 NOT_DECIDABLE = ('config_change', 'repair', 'always_explicit', 'external_deploy', 'schema_migration', 'important_change',
                  'incomplete_classification', 'erasure', 'skeleton_change', 'human_terminal', 'owner_human',
                  'last_verifies')
@@ -504,7 +505,7 @@ def ai_decision(decider, requirement, operations, kind='prepared_apply', *, scop
         blocked.add('always_explicit')
     blocked.update(set(requirement.get('riskFlags') or ()) & {'external_deploy', 'schema_migration'})
     if IMPORTANT_CHANGE in (requirement.get('riskFlags') or ()):
-        blocked.add(IMPORTANT_CHANGE)  # a value marked important is the person's under every decider
+        blocked.add(IMPORTANT_CHANGE)  # a value marked important is the person's unless the scope is all
     blocked.update(set(requirement.get('riskFlags') or ()) & {'skeleton_change', 'last_verifies'})
     if requirement.get('humanTerminal'):
         blocked.add('human_terminal')
@@ -544,7 +545,8 @@ def approval_requirement(config, nodes, affected_ids, risks, *, operations=None,
     approval.decider to ai, deferReview on or widened, a mode lowered or an explicit risk dropped) adds `humanTerminal`
     (those settings) and makes the request required in every mode (Apply then takes only an approval typed at a
     terminal). The important_change risk (a change that breaks an x-important entry; `important`, from Apply, lists
-    them as `importantChanges`) makes the request required in every mode too, never deferred and never an AI's.
+    them as `importantChanges`) makes the request required in every mode too and never deferred; only the `all`
+    AI scope lets an AI decide it (ai_decision).
     """
     policy = config['approval']
     default = policy['defaultMode']

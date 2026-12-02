@@ -13,6 +13,7 @@ import re
 import shlex
 import sys
 import threading
+import unicodedata
 import uuid
 
 from .approval import (RULE_TYPES, approval_requirement, classify_operations, weakens_approval,
@@ -1048,6 +1049,24 @@ def _restore_effect(project, op, before, paths, snapshot, query, effects):
     return path, data
 
 
+def _folded(path):
+    return unicodedata.normalize('NFC', path).casefold()
+
+
+def _refuse_folded_collision(path, folded_paths):
+    """A create path that differs from another model path only by letter case (or Unicode form) is one file on a
+    case-insensitive file system (macOS and Windows by default): the second write would replace the first record
+    while the journal records two. Refused against the start model and the other creates of the request
+    (`folded_paths`: folded path -> path, extended here), on every platform, so a model made on Linux still opens
+    on macOS."""
+    folded = _folded(path)
+    other = folded_paths.get(folded)
+    if other is not None and other != path:
+        raise ApplyError('TARGET_EXISTS', f'create path {path} differs from {other} only by letter case: '
+                         'both name one file on a case-insensitive file system; choose another ID')
+    folded_paths[folded] = path
+
+
 def _create_effect(project, op, paths, reserved, snapshot):
     """(path, data) of a create: a new id at a free path, revision 1, a draft Node or a usable Edge."""
     kind, target = op['entity'], op['targetId']
@@ -1199,6 +1218,7 @@ def _rebuild_operations(project, change, snapshot, query, paths, reserved, repai
     if len(op_ids) != len(set(op_ids)):
         raise ApplyError('DUPLICATE_OPERATION', 'operation IDs must be unique')
     targets = set()
+    folded_paths = None  # folded path -> path of the start model and this request's creates, built on the first create
     for op in change['operations']:
         kind, action, target = op['entity'], op['action'], op['targetId']
         if (kind, action) not in SUPPORTED and not (rollback and (action == 'restore' or (kind, action) == ('node', 'delete'))):
@@ -1218,6 +1238,9 @@ def _rebuild_operations(project, change, snapshot, query, paths, reserved, repai
             path, data = _restore_effect(project, op, before, paths, snapshot, query, effects)
         elif action == 'create':
             path, data = _create_effect(project, op, paths, reserved, snapshot)
+            if folded_paths is None:
+                folded_paths = {_folded(name): name for name in snapshot}
+            _refuse_folded_collision(path, folded_paths)
         else:
             path, before, data = _existing_effect(project, op, paths, snapshot, effects)
         _record_effect(effects, op, path, before, data)
@@ -1644,6 +1667,14 @@ def approval_for(prepared, approval):
             raise ApplyError('APPROVAL_REQUIRED', terminal_subject(prepared['approvalRequirement']['humanTerminal']) + ' is approved by a person at a terminal: inspan '
                 'config ai-decides on, inspan config loop-mode on, inspan config migration on|off, or inspan approve in their own terminal (approvedVia '
                 f'is {approval.get("approvedVia") or "absent"}, not interactive_tty)')
+        if approval.get('approvedVia') != 'ai_decision' and str(approval.get('approvedBy') or '').strip().lower().startswith('ai:'):
+            # An AI's actor is an AI decision whatever else the record says: without approvedVia ai_decision it would
+            # skip the decidable check (approve --by refuses an ai: name for the same reason). Checked last so that a
+            # person-only subject above keeps its own message.
+            raise ApplyError('APPROVAL_REQUIRED', f'approvedBy names an AI ({approval["approvedBy"]}) but approvedVia is '
+                             f'{approval.get("approvedVia") or "absent"}, not ai_decision: an AI approves only as an AI '
+                             'decision (inspan approve PREPARED --ai NAME --reason TEXT --evidence REF DESC), a person '
+                             'with their own name')
         # approvedVia (optional) records how the decision was captured; an AI decision keeps its reason and evidence.
         return {key: deepcopy(approval[key]) for key in APPROVAL_KEPT if key in approval}
     if prepared['approvalRequirement']['required']:

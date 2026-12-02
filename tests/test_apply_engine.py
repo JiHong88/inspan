@@ -856,5 +856,46 @@ sys.exit(1)
             '--approval', approval_path, expected=2)
 
 
+class CaseFoldedPathTests(ProjectCase):
+    """Two IDs that differ only by letter case name one file on macOS and Windows: one record was lost while the
+    request applied and the journal recorded both."""
+
+    def test_create_that_differs_only_by_case_is_refused(self):
+        change = self.compile()
+        change = change.get('changeSet', change)
+        create = next(op for op in change['operations'] if op['entity'] == 'node' and op['action'] == 'create')
+        twin = deepcopy(create)
+        twin['id'] = create['id'] + 'x'
+        twin['targetId'] = 'n_' + create['targetId'][2:].swapcase()
+        self.assertNotEqual(twin['targetId'], create['targetId'])
+        twin['data']['id'] = twin['targetId']
+        prefix, number = create['data']['key'].rsplit('-', 1)
+        twin['data']['key'] = f'{prefix}-{int(number) + 50:03d}'
+        change['operations'].append(twin)
+        before = self.snapshot()
+        with self.assertRaises(ApplyError) as error:
+            prepare_apply(self.project, change)
+        self.assertEqual(error.exception.code, 'TARGET_EXISTS')
+        self.assertIn('letter case', str(error.exception))
+        self.assertEqual(self.snapshot(), before)
+
+
+class AiActorApprovalTests(unittest.TestCase):
+    """An approval whose approvedBy names an AI is an AI decision: without approvedVia ai_decision it would skip the
+    decidable check (a Config change under decider ai was applied this way)."""
+
+    def test_ai_actor_without_ai_decision_is_refused(self):
+        prepared = {'requestHash': 'a' * 64, 'approvalRequirement': {'required': True}}
+        base = {'status': 'approved', 'requestHash': 'a' * 64, 'approvedAt': '2026-12-02T00:00:00Z'}
+        for via in (None, 'interactive_tty', 'non_interactive', 'gui'):
+            for name in ('ai:bot', ' AI:bot'):
+                record = {**base, 'approvedBy': name, **({'approvedVia': via} if via else {})}
+                with self.subTest(via=via, name=name), self.assertRaises(ApplyError) as error:
+                    engine.approval_for(prepared, record)
+                self.assertEqual(error.exception.code, 'APPROVAL_REQUIRED')
+        person = {**base, 'approvedBy': 'Alice'}
+        self.assertEqual(engine.approval_for(prepared, person)['approvedBy'], 'Alice')
+
+
 if __name__ == '__main__':
     unittest.main()

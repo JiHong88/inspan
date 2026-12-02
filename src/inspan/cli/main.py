@@ -306,7 +306,7 @@ EXIT_CODE_COMMANDS = frozenset({'change', 'apply', 'recover', 'finish', 'fix', '
 
 def driver_result(args):
     """Whether the stdout JSON of this command is a driver result (EXIT_CODE_COMMANDS, artifact-observation record,
-    config loop-mode|ai-decides)."""
+    config loop-mode|ai-decides|migration)."""
     if args.command in EXIT_CODE_COMMANDS:
         return True
     if args.command == 'artifact-observation':

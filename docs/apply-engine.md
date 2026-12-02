@@ -627,7 +627,7 @@ ApplyError는 `.code`와 메시지를 갖는다. 실행 전 거절은 모델을 
 | `INVALID_CHANGESET`, `INVALID_ENTITY`, `INVALID_MODEL` | 스키마·콘텐츠·참조 규칙 위반 |
 | `UNSUPPORTED_OPERATION`, `INVALID_PATCH`, `INVALID_TRANSITION` | 현재 실행 범위 밖이거나 잘못된 Patch·상태 전환 |
 | `MISSING_PRECONDITION`, `PRECONDITION_CONFLICT` | hash/revision 누락 또는 준비 이후 상태 변화. 다시 만든 요청이 다르면 처음 달라진 필드의 JSON Pointer를 적는다(repair는 파일 바이트 해시·마지막 쓰기) |
-| `TARGET_EXISTS`, `DUPLICATE_CHANGESET`, `CHANGESET_CONFLICT` | 생성 충돌, 중복 실행, 저장 계획 불일치 |
+| `TARGET_EXISTS`, `DUPLICATE_CHANGESET`, `CHANGESET_CONFLICT` | 생성 충돌(대소문자만 다른 경로 포함), 중복 실행, 저장 계획 불일치 |
 | `KEY_CONFLICT` | 새 Node의 key를 이미 다른 live Node가 가짐. key는 compile 때 정하므로 대개 그 뒤 적용된 다른 변경이 가져간 것이다. 모델 손상이 아니며, Proposal을 다시 compile한 뒤 prepare·승인한다(prepare·apply 모두, 다시 prepare만으로는 해결되지 않는다) |
 | `APPROVAL_REQUIRED`, `APPROVAL_REJECTED`, `APPROVAL_CONFLICT` | 승인 필요·거절·다른 요청에 대한 승인 |
 | `AI_DECIDES_OFF`, `AI_NOT_DECIDABLE` | AI 결정 모드가 꺼져 있음, 또는 사람만 결정하는 요청 |
