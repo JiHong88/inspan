@@ -152,7 +152,8 @@ class ReviewCase(unittest.TestCase):
         """A server made in code: without `edit` (make_server's own default) it has no review write."""
         self.server = make_server(self.project, 0, bulk=bulk, edit=edit, work_dir=work_dir)
         self.port, self.token = self.server.server_address[1], self.server.app.token
-        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        # Keep fixture teardown from waiting for the production server's 0.5s poll.
+        threading.Thread(target=self.server.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True).start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)
 

@@ -39,7 +39,8 @@ class ServerCase(GuiCase):
         super().setUp()
         self.server = make_server(self.project, 0)
         self.port = self.server.server_address[1]
-        thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        # Keep fixture teardown from waiting for the production server's 0.5s poll.
+        thread = threading.Thread(target=self.server.serve_forever, kwargs={'poll_interval': 0.05}, daemon=True)
         thread.start()
         self.addCleanup(self.server.server_close)
         self.addCleanup(self.server.shutdown)

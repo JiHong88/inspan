@@ -33,7 +33,7 @@ The [CLI reference](docs/cli.md) covers installed entry points and project selec
 | `adapters/` | Tool-specific connection instructions |
 | `docs/` | Data, execution, and workflow contracts; begin with the [index](docs/README.md) |
 | `tests/` | Core, filesystem, CLI, adapter, and workflow contract tests; test data in `tests/fixtures/` |
-| `tools/` | CI scope selection, release and distribution checks, tracked-file checks, GUI color token generation |
+| `tools/` | CI scope selection and parallel test runner, release and distribution checks, tracked-file checks, GUI color token generation |
 | `.github/workflows/` | CI configuration |
 | `AGENTS.md`, `.agents/skills/`; `CLAUDE.md`, `.claude/skills/` | Codex and Claude Code entry points and skills for AI work on this repository (map of the docs, rules, checks) |
 | `guide/` | English/Korean guides and Pages source; not shipped; commands and links checked by tests |
@@ -66,6 +66,17 @@ also run the isolated wheel check:
 python -m unittest discover -s tests -v
 python tools/check_distribution.py
 ```
+
+To run the full suite in separate processes while keeping each test module together:
+
+```bash
+python tools/run_ci_tests.py --workers 3 --timings tests/ci_timings.json --output runs/ci-parallel
+```
+
+Use `--workers 1` for serial execution through the same runner. Test IDs must appear exactly once;
+missing or duplicate results, worker failures, and failing tests make the command fail.
+Reports and worker logs are saved under the Git-ignored output directory. Choose a new output directory for each
+run; existing directories are refused so old results cannot prove a new run. Timing weights affect scheduling only.
 
 The wheel check builds from a temporary source copy, installs in a fresh virtual environment,
 compares packaged code/resources, checks the MIT metadata and bundled license text, and exercises the installed CLI outside the checkout.
@@ -104,6 +115,10 @@ The changed paths select the Core scope:
 | Package version, Core/code/intake/AI modules, schemas, packaging, `.gitattributes`, CI tools or selected persistence/portability tests; manual Core run | Complete suite on Linux, macOS and Windows with Python 3.10 and 3.14 |
 
 The fast harness uses Python 3.10 and runs before the platform jobs. GUI tokens and browser modules run once.
+Each full platform job runs three test processes and validates their combined results before checking the wheel.
+Modules stay together so class and module fixtures retain their unittest lifecycle. CI saves timing reports and
+worker logs even when tests fail. All six platform jobs must succeed for a release.
+
 Core CI builds one source archive and its wheel; platform jobs install and verify that same wheel in fresh
 environments. A reduced scope passing does not satisfy the six-environment release gate.
 

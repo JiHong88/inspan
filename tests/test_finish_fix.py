@@ -13,7 +13,8 @@ import unittest
 from pathlib import Path
 
 from test_ai_decides import turn_ai_decides
-from test_finish import APP, OUTPUT, TEST, CommittedOutsideTests, FinishFixture
+import test_finish
+from test_finish import APP, OUTPUT, TEST, FinishFixture
 from test_init_preset import PresetJourney
 from inspan.core.model_store import encode_json
 
@@ -996,7 +997,7 @@ class AiDecidedObservationTests(FixFixture):
     next line, the same call with --ai --reason --evidence (no per-file --impact-review, no --test-run): rerun with
     the AI's values, it records the AI decision and reaches observed, then done."""
 
-    git = CommittedOutsideTests.git
+    git = test_finish.CommittedOutsideTests.git
     FILLED = {'ai:<name>': 'claude', '<what you compared>': 'Read the teammate commit: a comment line only',
               '<commit>': 'HEAD', '<what it showed>': 'test_app.py gained a comment'}
 
@@ -1050,7 +1051,7 @@ class FixTestUnitRenameTests(FixFixture):
     """`inspan fix` writes the rename of a test renamed in its file (same body) into its bind Proposal before it
     observes, as finish does; the rename takes that Proposal's approval path (here an AI decision)."""
 
-    git = CommittedOutsideTests.git
+    git = test_finish.CommittedOutsideTests.git
 
     def test_a_renamed_test_is_synced_by_the_fix(self):
         self.finished()

@@ -15,7 +15,8 @@ from unittest.mock import patch
 
 from test_cli import CLI
 from test_design_lag import LagCase
-from test_finish import APP, CommittedOutsideTests
+import test_finish
+from test_finish import APP
 from test_finish_fix import FixFixture
 from test_open_items import set_approval
 from inspan.ai import claude_hook
@@ -213,7 +214,7 @@ class ScopedGateTests(LagSurfaceCase):
 
 
 class FixLagTests(FixFixture):
-    git = CommittedOutsideTests.git
+    git = test_finish.CommittedOutsideTests.git
 
     def test_fix_why_does_not_clear_lag_and_an_x_not_in_code_proposal_does(self):
         (self.directory / 'app.py').write_bytes(APP + b'ADD_LIMIT = 10\n')

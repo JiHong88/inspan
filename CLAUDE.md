@@ -60,12 +60,15 @@ Run Python tests from inside `tests/` with the repository virtualenv (sibling te
 cd tests && ../.venv/bin/python -m unittest test_agent_docs
 ```
 
-Full suite (about 25 minutes) and the browser-module tests:
+Full suite in three independent processes, and the browser-module tests:
 
 ```bash
-.venv/bin/python -m unittest discover -s tests
+.venv/bin/python tools/run_ci_tests.py --workers 3 --timings tests/ci_timings.json --output runs/ci-parallel
 node --test "src/inspan/gui/static/tests/*.test.mjs"
 ```
+
+Use a new output directory for each run. `--workers 1` runs serially with the same result accounting;
+`python -m unittest discover -s tests` remains available for ordinary unittest output.
 
 Packaging, tracked files and GUI tokens: `python tools/check_distribution.py`, `python tools/check_tracked.py`,
 `python tools/build_tokens.py --check`. Report passed/failed/skipped counts and what was not run.

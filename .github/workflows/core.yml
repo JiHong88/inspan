@@ -86,7 +86,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Documentation and release gate on the minimum Python version
         working-directory: tests
-        run: python -m unittest test_agent_docs test_release_ci test_prepare_release test_ci_plan test_check_distribution test_init_adapter
+        run: python -m unittest test_agent_docs test_release_ci test_prepare_release test_ci_plan test_ci_runner test_check_distribution test_init_adapter
       - name: Context, approvals, recovery, implementation and scan contracts
         run: python tools/check_harness.py
 
@@ -117,7 +117,7 @@ jobs:
     name: ${{ matrix.label }} / ${{ matrix.os }} / Python ${{ matrix.python }}
     needs: [plan, harness-quick, distribution]
     runs-on: ${{ matrix.os }}
-    # The unit tests take up to 50 minutes on a Windows runner (Python 3.10).
+    # Keep headroom for slower runners; module workers share this job's resources.
     timeout-minutes: 90
     strategy:
       fail-fast: false
@@ -167,7 +167,15 @@ jobs:
       # Full jobs already include the native/adapter tests; do not run them twice.
       - name: Source contracts, crash recovery and implementation replay
         if: matrix.suite == 'full'
-        run: python -m unittest discover -s tests -v
+        run: python tools/run_ci_tests.py --workers 3 --timings tests/ci_timings.json --output runs/ci-parallel
+      - name: Preserve source test results and worker logs
+        if: always() && matrix.suite == 'full'
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: source-tests-${{ matrix.os }}-python-${{ matrix.python }}
+          path: runs/ci-parallel/
+          if-no-files-found: error
+          retention-days: 7
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: core-distributions

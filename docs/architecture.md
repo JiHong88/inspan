@@ -1993,6 +1993,7 @@ brief 파일이 없으면 `--brief`는 `AGENT_BRIEF_MISSING`이고, 메시지가
 | [`check_harness.py`](../tools/check_harness.py) | `tests/harness_quick.json`의 고정된 검사만 실행하고 `runs/`의 새 폴더에 JSON·Markdown 결과 저장. 실제 LLM 호출과 전체 discovery 없음 | 빠른 CI, CONTRIBUTING, `tests/test_harness_runner.py` |
 | [`check_distribution.py`](../tools/check_distribution.py) | 격리 wheel 빌드 또는 `--wheel`·`--dist-dir`의 기존 wheel 검사·바이트 대조(GUI 데이터 파일은 `gui_data_files`가 고른다. `__pycache__`·`*.pyc`는 배포물이 아니므로 찾지 않는다)·격리 설치 후 진입점·GUI smoke·설치형 CLI로 `JOURNEY_MODULES` 중 CLI를 자식 프로세스로 띄우는 테스트만 재실행(`wheel_journeys`). 기존 wheel을 주면 재빌드하지 않는다. 먼저 `check_tracked`로 경고한다 | CI, CONTRIBUTING, `tests/test_check_distribution.py` |
 | [`ci_plan.py`](../tools/ci_plan.py) | 전체 Git diff의 변경 경로로 `docs`·`standard`·`full` 검사 범위와 matrix를 정한다. 삭제·이동도 포함하며, 변경 목록을 확정할 수 없거나 수동 실행이면 `full` | Core CI, `tests/test_ci_plan.py` |
+| [`run_ci_tests.py`](../tools/run_ci_tests.py) | 전체 unittest를 모듈 단위로 별도 프로세스에 나누고 시간·결과를 기록한다. 발견한 test ID와 결과를 대조해 누락·중복·실패·프로세스 오류를 거부한다. 시간 가중치는 실행 순서에만 사용한다 | Core CI, CONTRIBUTING, `tests/test_ci_runner.py` |
 | [`check_release_ci.py`](../tools/check_release_ci.py) | 지정 Core 실행의 성공과 정확한 커밋 일치, 또는 최신 main Core 실행의 성공과 조상 관계·Core 입력 불변을 검사한다. 여섯 전체 플랫폼 job의 성공이 필요하며 축소 검사 성공은 릴리스 근거로 쓰지 않는다 | 배포 검증, `tests/test_release_ci.py` |
 | [`prepare_release.py`](../tools/prepare_release.py) | 패키지 버전·수동 입력을 대조하고 PyPI의 기존 버전 여부를 읽는다. 기존 버전은 건너뛰며 조회 오류·잘못된 응답은 미게시로 간주하지 않는다. 업로드는 하지 않는다 | 배포 검증, `tests/test_prepare_release.py` |
 | [`check_tracked.py`](../tools/check_tracked.py) | `src`·`schemas`·`agents`·`adapters`·`docs`(wheel) 아래 Git 미추적 파일(무시 파일 제외)을 stderr에 경고만. Git 체크아웃이 아니거나 `git`이 없으면 건너뜀 | `check_distribution.py`, CONTRIBUTING, `tests/test_check_distribution.py` |
@@ -2002,6 +2003,9 @@ brief 파일이 없으면 `--brief`는 `AGENT_BRIEF_MISSING`이고, 메시지가
 
 `python -m unittest discover -s tests`로 실행한다. 테스트는 `src/`를 `sys.path`에 넣고 체크아웃 소스를 import한다.
 자세한 계약 설명은 [tests/README.md](../tests/README.md)에 있다.
+
+`tools/run_ci_tests.py`는 같은 테스트를 모듈 단위의 별도 프로세스로 실행한다. `tests/ci_timings.json`의
+모듈별 시간 추정값으로 부하를 나누며, 새 모듈은 테스트 수를 가중치로 쓴다. 검사 선택이나 통과 판단에는 시간 값을 쓰지 않는다.
 
 [`harness_quick.json`](../tests/harness_quick.json)은 빠른 검사의 정확한 test ID와 보호 범위를 관리한다.
 [`test_harness_host.py`](../tests/test_harness_host.py)는 모델 전달·실제 앱 테스트·완료 기록을 연결하고,
@@ -2020,7 +2024,7 @@ brief 파일이 없으면 `--brief`는 `AGENT_BRIEF_MISSING`이고, 메시지가
 | 영향 처리·구현 연결 | `test_activity_notifications.py`(작업·알림 분리, 원본 피드·게이트·확인 보존), `test_finish_shared_runs.py`(실행 전 다중 변경 범위 고정, 단일 실행과 변경 입력 거부), `test_impact_review.py`, `test_artifact_model.py`, `test_artifact_observation.py`, `test_artifact_units.py`, `test_file_fingerprint.py`, `test_code_targets.py`, `test_drift.py`, `test_implementation_check.py`, `test_open_items.py`(남은 일의 분류마다 그 규칙의 Core 함수와 같은 답, 롤백한 ChangeSet 제외, base가 바뀐 준비 요청의 `stale`·`superseded`, managed 프로젝트의 `coverage`, `--fail-on` 종료 코드, 읽기 전용, `/api/open-items`), `test_artifact_observation_batch.py`, `test_observation_merge.py`(Git 병합 뒤 관찰 이력의 순서와 상태, 파일을 건너뛴 `--observe`), `test_open_items_questions.py`(장부 질문 범주: 상태 규칙·정렬, 장부 찾기와 `--ledger`·`--no-ledger`, 접기·`--category`·`--owner`·`digest`, `validate`의 suggested Edge 요약, `/api/open-items`의 접기와 범주 쪽), `test_finish.py`(`inspan finish`의 두 호출), `test_outside_commits.py`(세션 밖 커밋의 관찰 근거, 루프 모드의 `--reason` 거부), `test_outside_edits.py`(Core 밖 모델 JSON 편집), `test_finish_fix.py`(`inspan fix`, `forNodes`의 compile 검사, 제안 Edge를 멈추지 않는 finish, 승인 대기 Edge 결정과 재실행, `--review` 시점의 후보 파일 관찰, 테스트 코드가 없을 때의 `not_recorded`, 변경 범위 게이트, finish `--bind`의 `deviates` 제자리 교체와 asset 등록, 커밋이 바꾸지 않은 미등록 테스트 등록과 구현 레이어 밖 Node의 거부(`nextArgv`)·AI 결정 승인, `condition` 파일의 첫 baseline과 `STALE_OBSERVATION`의 `blocking`·`autoBaseline`), `test_test_runs.py`, `test_source_scan.py`, `test_implementation_workflow.py`, `test_rule_checks.py`(`content.checks` 검증, `rules --check`의 hit·known·cleared·introduced, 캐시, drift·`implementation-check`·`open-items`의 규칙 항목, hook 줄), `test_rule_scope_query.py`(`rule_scope`의 공개 함수와 `_query` 함수가 같은 답을 내고, `rules`의 출력이 저장해 둔 `tests/fixtures/rule-scope/rules-output.json`과 바이트 단위로 같다), `test_impact_hops.py`(`impact_oracle.py`와 같은 후보·경로), `test_validation_report.py`, `test_design_lag.py`(설계 지연: 사라진 용어, 테스트·migration·문서·주석·미등록 폴더는 살려 두지 않음, 코드에 없던 용어, `x-codeValues`, Node 수정·재등장·`x-notInCode`로 해소, 관찰로는 해소 안 됨, `partial`·`off`, `edit_vanished`), `test_not_in_code.py`(어휘, `x-notInCode` 쓰기 검사와 compile·validate-proposal의 같은 거부, 저장값의 관대한 읽기, `reservedAnnotations`), `test_lag_surfaces.py`(open-items `lag`와 게이트·키·접기, finish·fix 범위, 관찰 기록의 `designLag`, context `designLag`와 task 표식, 세 hook의 지연 줄과 `.inspan` 무변경, `designKept`, GUI `designLag`), `test_generated_docs.py`(생성 문서: 표지 문법, 생성 렌더, `doc_state` 8상태, `render --doc` 쓰기·거부·acknowledgement, 관찰 제외, 표지 승인, compile `GENERATED_DOC_INVALID`, CLI), `test_docs_surfaces.py`(open-items `docs`와 게이트·owner·접기, finish 범위, `implementation-check` 제외, context `generatedDocs`, hook 노트와 SessionStart 줄의 `.inspan` 무변경, scan `generated` 역할) |
 | 품질·프로젝트 지침 | `test_design_quality.py`, `test_agent_context.py` |
 | 모듈 경계 | `test_module_boundaries.py`(다른 모듈의 `_` 이름 import 금지, 함수 안 지연 import 포함), `test_import_paths.py`(테스트 모듈마다 `_paths.py`만으로 따로 import) |
-| CI·배포 검증 | `test_ci_plan.py`(변경 범위와 전체·축소 matrix 선택), `test_release_ci.py`(실행·커밋·전체 플랫폼 성공 근거), `test_prepare_release.py`(게시 버전 건너뛰기·조회 실패 거부), `test_check_distribution.py`(공유 wheel 선택·재빌드 없음·내용 대조) |
+| CI·배포 검증 | `test_ci_plan.py`(변경 범위와 전체·축소 matrix 선택), `test_ci_runner.py`(프로세스 분리·test ID 완전성·결과 집계와 실패 전파), `test_release_ci.py`(실행·커밋·전체 플랫폼 성공 근거), `test_prepare_release.py`(게시 버전 건너뛰기·조회 실패 거부), `test_check_distribution.py`(공유 wheel 선택·재빌드 없음·내용 대조) |
 | AI 연결·입력 | `test_init_adapter.py`, `test_agent_adapter.py`, `test_portable_adapters.py`, `test_agent_docs.py`, `test_delegation_guidance.py`(위임 규칙 문구와 그 근거 동작), `test_agent_workflow.py`, `test_intake.py`, `test_intake_cli.py`, `test_claude_hook.py`, `test_claude_hook_install.py`, `test_task_context.py`(`context --task`의 용어·선택·이웃·예산, `context NODE`의 루트 우선, 프롬프트·세션 시작 hook) |
 | 호스트 행동 평가 | `test_evals_scorer.py`(합성 상태로 채점 검사마다), `test_evals_tasks.py`(과제 생성·reference 통과·빈 실행 실패·가짜 호스트 배관) |
 | CLI | `test_cli.py`(`TemporaryProject`, `CLI` 상수 정의), `test_cli_driver.py`(드라이버 출력: 오류 `action`·`retryable`, 복구 오류의 `txIds`·`erasureIds`·`nextArgv`, 드라이버 결과와 stderr의 `exitCode`, 문서 출력에는 없음, `change` 재시도의 `already_applied`·`PROPOSAL_ID_REUSED`), `test_request_summary.py`(승인 화면의 쉬운 요약: 언어 선택, Node 키·제목, 관계 문장, 앞→뒤, 30줄 상한, 터미널 제어 문자 제거), `test_cli_encoding.py`, `test_render_cli.py`, `test_view_renderer.py`, `test_cli_query_fixes.py`, `test_cli_read_fixes.py`(추측한 명령 꼴과 사용법 오류의 `hint:`), `test_session_start.py`(세션 시작 묶음, Node 색인과 제안 Edge의 예산, 목록 명령의 요약 기본 출력), `test_init_preset.py`, `test_lite_mode.py`, `test_cli_fixes.py`(없는 `--project`, 빈 `.inspan`의 init, `--builtin`, `search --summary`, `nodeKey`, 승인 대기 ChangeSet의 `CHANGESET_PENDING_APPROVAL`) |
@@ -2047,8 +2051,13 @@ brief 파일이 없으면 `--brief`는 `AGENT_BRIEF_MISSING`이고, 메시지가
 | `full` | Core/code/intake/AI, 스키마, 버전·패키징·CI 도구, 지정된 저장·이식성 테스트 변경 또는 수동 실행 | Linux/macOS/Windows × Python 3.10/3.14 전체 검사 |
 
 `harness-quick`은 Ubuntu·Python 3.10·Node 22에서 문서·릴리스·init 계약과 `python tools/check_harness.py`를
-실행한다. 이 빠른 검사 뒤 플랫폼 검사를 시작한다. 전체 검사 job은 `unittest discover -s tests`를 실행하며
-`test_git_*`도 포함하므로 별도 사전 검사로 반복하지 않는다.
+실행한다. 이 빠른 검사 뒤 플랫폼 검사를 시작한다. 전체 검사 job은 `run_ci_tests.py --workers 3`으로
+전체 unittest를 모듈 단위로 나눠 실행한다. 각 프로세스 안에서는 unittest가 직렬 실행되며 fixture 경계를 유지한다.
+발견한 test ID가 결과에 정확히 한 번씩 있어야 한다. 검사 실패·오류, 프로세스 실패, 결과 누락·중복이 있으면 job이 실패한다.
+시간·검사 결과·worker 로그는 실패했을 때도 Actions artifact로 보관한다.
+
+`test_git_*`도 포함하므로 별도 사전 검사로 반복하지 않는다. 병렬 프로세스가 모두 통과한 뒤 설치 wheel을 한 번 검사하며,
+기존 여섯 `Full / OS / Python` job의 성공 조건은 유지한다.
 
 Core CI는 소스 배포본과 그 안에서 빌드한 wheel을 한 번 만든다. 각 플랫폼 job은 같은 wheel을 내려받아
 `check_distribution.py --dist-dir`로 격리 설치·리소스 대조·CLI 사용 흐름을 검사한다.
