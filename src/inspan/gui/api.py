@@ -838,8 +838,9 @@ def _design_lag(ctx, cache, node_id):
         with _history(ctx) as history, project_access(ctx.store, mode='read') as root:
             found = vanished(root, cache.query, nodes=[node_id], history=history, budget_ms=LAG_BUDGET_MS)
             from ..core.migration import effective, split_lag
-            from ..core.model_store import read_snapshot
-            found['items'], _ = split_lag(found['items'], cache.query, effective(root, read_snapshot(root)))
+            from ..core.model_store import safe_path
+            config = {'config.json': safe_path(root, 'config.json').read_bytes()}  # all `effective` reads
+            found['items'], _ = split_lag(found['items'], cache.query, effective(root, config))
             if standing(cache.query.nodes.get(node_id, {})) == 'estimate':
                 found['items'] = []
     except Exception:  # noqa: BLE001 - a badge; the detail stands without it
