@@ -66,7 +66,7 @@ jobs:
       - run: python -m pip install -r requirements.txt
       - name: Documentation and release gate on the minimum Python version
         working-directory: tests
-        run: python -m unittest test_agent_docs test_release_ci
+        run: python -m unittest test_agent_docs test_release_ci test_init_adapter
       - name: Context, approvals, recovery, implementation and scan contracts
         run: python tools/check_harness.py
 
@@ -103,6 +103,7 @@ jobs:
         working-directory: tests
         run: >-
           python -m unittest
+          test_init_adapter
           test_cli_read_fixes
           test_draft_age
           test_generated_docs.WriteTests.test_a_platform_without_fchmod_writes_and_records_the_document

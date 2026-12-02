@@ -30,12 +30,14 @@ Install the tool as described in [Getting started](getting-started.md). Read eac
 
 1. **Create an empty design store for the app.**
 
-        inspan init ./my-app --name "My App"
+        inspan init ./my-app --name "My App" --adapter codex
         cd my-app
         mkdir -p design/scan
 
     **Check:** Confirm the app directory. If `.inspan/` already exists, skip initialization and read its model.
-    Init does not create a Git repository.
+    Init does not create a Git repository. `--adapter codex` connects `AGENTS.md`; use `claude` or `both` for those tools.
+    If the store already exists, connect with `inspan adapter install codex` from the app root instead.
+    Start or reload the AI session there after connecting it.
 
     Presets enable managed checks. Enabling them for an existing app requires registration and bindings for all code in scope,
     confirmed code bindings for implementation-layer Nodes, and confirmed test bindings for L6; missing items appear as remaining work.

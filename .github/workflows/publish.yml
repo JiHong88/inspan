@@ -104,8 +104,10 @@ jobs:
           cd "$RUNNER_TEMP"
           "$release_python" -m inspan --version
           mkdir release-example
-          "$release_python" -m inspan init release-example --name 'Release check'
+          "$release_python" -m inspan init release-example --name 'Release check' --adapter both
           "$release_python" -m inspan validate --project release-example
+          "$release_python" -m inspan adapter status codex --project release-example
+          "$release_python" -m inspan adapter status claude --project release-example
       - name: Save the verified distributions
         id: distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

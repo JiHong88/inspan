@@ -5,8 +5,8 @@ from pathlib import Path
 import shlex
 import sys
 
-from ..ai.agent_adapter import (ROLES, ADAPTERS, AgentError, adapter_status, hook_status, install_adapter, remove_adapter,
-                            show_agent, upgrade_adapter)
+from ..ai.agent_adapter import (ROLES, ADAPTERS, INIT_ADAPTERS, AgentError, adapter_status, hook_status, install_adapter,
+                               install_init_adapters, remove_adapter, show_agent, upgrade_adapter)
 from ..ai.agent_context import get_agent_context
 from .common import CLIError, emit, finish
 from ..intake.ledger import find_ledger
@@ -42,6 +42,10 @@ def add_init(commands, project):
     init.add_argument("--key-scheme", choices=KEY_SCHEMES,
                       help="how new Node keys are issued (config keyScheme): sequential DOM-001, DOM-002 (default) "
                            "or hashed DOM-3F9A from the Node ID, so Nodes created on different branches rarely clash")
+    init.add_argument("--adapter", choices=INIT_ADAPTERS,
+                      help="after initialization, append the selected host's Inspan rules while preserving user text; "
+                           "both connects codex and claude with shared rules. No hooks are installed. If connection "
+                           "fails, the initialized store is kept and the error names adapter commands to finish setup")
 
 
 def add_agent(commands, project):
@@ -234,7 +238,8 @@ def run(args):
                                f"--preset {args.preset} turns on deferred review (approval.deferReview), which the "
                                "person chooses at their own terminal: stdin is not a terminal, so nothing was "
                                "initialized; ask the person to run "
-                               + shlex.join(["inspan", "init", str(args.directory), "--preset", args.preset])
+                               + shlex.join(["inspan", "init", str(args.directory), "--preset", args.preset,
+                                             *(["--adapter", args.adapter] if args.adapter is not None else [])])
                                + " in their own terminal, or initialize with --preset greenfield")
         result = init_project(args.directory, name=args.name, mode=args.mode, preset=args.preset,
                               key_scheme=args.key_scheme)
@@ -244,7 +249,7 @@ def run(args):
                 result.setdefault("next", []).append(
                     f"init wrote the CI workflow {result['ci']['path']} (inspan validate and the merge gate "
                     "inspan open-items --fail-on merge --no-ledger): set its install step, then commit it.")
-        return result, 0
+        return install_init_adapters(result, args.adapter), 0
     if command == "guard":
         if args.guard_command == "ci":
             return ci_snippet(getattr(args, "project", None)), 0

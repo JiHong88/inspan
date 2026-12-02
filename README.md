@@ -86,13 +86,19 @@ python -m pip install inspan
 inspan --version
 
 mkdir my-project
-inspan init my-project --name "My Project"
+inspan init my-project --name "My Project" --adapter codex
 inspan validate --project my-project
 inspan list --project my-project
 ```
 
 The command is `inspan`. For Windows commands, pipx, and source or wheel installation,
 see [Install and update](https://github.com/JiHong88/inspan/blob/main/guide/en/getting-started.md#install-update-and-uninstall). CI checks macOS, Linux, and Windows with Python 3.10 and 3.14.
+
+The example connects Codex through `AGENTS.md` while initializing the project. Choose `--adapter claude`
+for `CLAUDE.md`, or `--adapter both` to connect both tools. Existing instructions stay intact; `both` stores
+one shared Inspan block in `AGENTS.md` and imports it from `CLAUDE.md`.
+Omit `--adapter` to initialize without changing AI instruction files. Claude hooks require a separate
+`inspan adapter install claude --hook --project my-project` command.
 
 `init` creates an empty design store in an existing application directory. It does not impose
 an application source layout and refuses to overwrite an existing `.inspan` directory.
@@ -104,6 +110,7 @@ See [content schemas](https://github.com/JiHong88/inspan/blob/main/docs/content-
 ```text
 my-project/
 ├── ... application source and tests ...
+├── AGENTS.md
 ├── .inspan.lock
 └── .inspan/
     ├── config.json
@@ -130,12 +137,15 @@ inspan agent show implementation
 inspan agent show modeling --brief    # what a host AI reads every turn (common + role brief)
 inspan agent show modeling --toc      # sections to read only when stuck: --section <id>
 
-# Optional connection for Codex projects.
-inspan adapter install codex --project my-project
+# Check the connection installed by init.
 inspan adapter status codex --project my-project
 inspan adapter upgrade codex --project my-project   # rewrite an unedited block for this version
 inspan adapter remove codex --project my-project    # take the block out; your own text stays
 ```
+
+For a project already initialized without an adapter, run
+`inspan adapter install codex --project my-project` instead of running `init` again.
+Start or reload the AI session at the application root after connecting it.
 
 `agent show` returns common rules and role instructions; `--brief` is the default load the
 adapter block points at. Your current AI tool reads files,

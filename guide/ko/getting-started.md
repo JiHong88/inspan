@@ -18,7 +18,7 @@ python -m pip install inspan
 inspan --version
 
 mkdir my-app
-inspan init my-app --name "My App" --preset lite
+inspan init my-app --name "My App" --preset lite --adapter codex
 cd my-app
 inspan validate
 inspan context --summary
@@ -49,7 +49,6 @@ managed는 프리셋 이름이 아니라 설정의 존재로 결정합니다. �
 ## 설계 문맥과 Proposal 입력
 
 ```bash
-inspan adapter install codex
 inspan adapter status codex
 inspan agent show modeling --brief
 inspan context --task "할 일을 저장할 때 제목을 필수로 만들기"
@@ -57,7 +56,19 @@ inspan types
 inspan schema proposal --example
 ```
 
-Codex adapter 설치는 선택 사항입니다. 다른 호스트의 연결 방법은 [AI adapter 계약](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md)에 있습니다.
+앞의 초기화 명령은 `AGENTS.md`에 Codex 지침을 연결합니다. Claude Code는 `--adapter claude`,
+둘 다 사용하면 `--adapter both`를 선택합니다. `both`는 `AGENTS.md`에 공통 Inspan 지침을 두고
+`CLAUDE.md`에서 가져옵니다. 기존 사용자 지침은 보존합니다.
+
+`--adapter`를 생략하면 AI 지침을 연결하지 않습니다. 이미 초기화한 프로젝트는 `init`을 반복하지 않고
+`inspan adapter install codex` 또는 `inspan adapter install claude`로 연결합니다.
+Claude hook은 `inspan adapter install claude --hook`으로 따로 설치합니다.
+연결 후 앱 루트에서 호스트 세션을 시작하거나 지침을 다시 읽힙니다.
+
+초기화 뒤 adapter 설치가 실패하면 명령은 오류를 알리고, 만든 저장소와 이미 연결한 adapter는 남겨 둡니다.
+안내된 파일 충돌이나 쓰기 실패를 해결한 뒤 오류에 담긴 adapter 복구 명령(`install`, import 정리는 `upgrade`)을 따릅니다.
+연결을 고치려고 저장소를 지우거나 `init`을 반복하지 않습니다.
+다른 호스트의 연결 방법은 [AI adapter 계약](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md)에 있습니다.
 역할 문서를 읽는 것 자체가 설계 적용이나 승인을 허가하지는 않습니다.
 새 작업을 시작할 때는 관련 정책 본문을 읽고, 같은 작업의 이후 상태 확인에 `--summary`를 사용합니다.
 
@@ -179,7 +190,7 @@ Inspan 자체를 개발하려면 사용할 가상환경을 활성화하고 `pyth
 내려받은 wheel을 설치할 때는 실제 파일 경로를 지정합니다. 예를 들면 다음과 같습니다.
 
 ```bash
-python -m pip install /path/to/inspan-1.0.0-py3-none-any.whl
+python -m pip install /path/to/inspan-1.0.1-py3-none-any.whl
 inspan --version
 inspan agent show modeling --brief
 ```

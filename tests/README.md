@@ -277,6 +277,10 @@ Proposal과 규칙, 휴지통 항목 repair 뒤 Node 소거, GUI 명령을 본�
 유지·draft·`basisTransactionId`와 이후 경로 1 복원, 손으로 만든 연산의 key·layer·type 거부, apply 시점 기준 변화의
 `PRECONDITION_CONFLICT`, 후보가 다를 때 basis 요구, `--from` 없는 초안의 후보별 명령, 인자 오류를 본다.
 
+`test_init_adapter.py`는 `init --adapter`의 선택 설치, `both`의 Codex→Claude 연결과 공통 본문 중복 방지,
+기존 지침 보존, 기본 init 불변, hook 미설치, 연결 실패 뒤 초기화 결과·완료 블록 보존과 `INIT_ADAPTER_FAILED` 복구 명령,
+잘못된 선택과 기존 저장소 재초기화 거부를 확인한다.
+
 `test_agent_adapter.py`와 `test_portable_adapters.py`는 5개 도구의 진입 파일, 기존 규칙·권한 보존,
 반복 설치·충돌·잠금·실패 복구, Claude의 기존 AGENTS 연결과 Cursor frontmatter를 확인한다.
 공통 템플릿의 버전 없는 구분자, 패키지 버전에서 만드는 설치 표시, 그대로인 `0.0.1` 블록의 업그레이드와 편집한 블록의 거부도 확인한다.

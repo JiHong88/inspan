@@ -30,12 +30,14 @@ Scanner는 파일 목록과 얕은 사실을 모읍니다. 예를 들어 “`sav
 
 1. **앱에 빈 설계 저장소를 만듭니다.**
 
-        inspan init ./my-app --name "My App"
+        inspan init ./my-app --name "My App" --adapter codex
         cd my-app
         mkdir -p design/scan
 
     **확인할 것:** 앱 폴더를 정확히 골랐는지 확인합니다. 이미 `.inspan/`이 있으면 초기화를 건너뛰고 기존 모델을 읽습니다.
-    `init`은 Git 저장소를 만들지 않습니다.
+    `init`은 Git 저장소를 만들지 않습니다. `--adapter codex`는 `AGENTS.md`에 지침을 연결하며, 도구에 따라 `claude`나 `both`로 바꿉니다.
+    저장소가 이미 있으면 앱 루트에서 `inspan adapter install codex`로 연결합니다.
+    연결 후 그 폴더에서 AI 세션을 시작하거나 지침을 다시 읽힙니다.
 
     프리셋은 managed를 켭니다. 기존 앱에 켜면 관리 범위의 코드 전체에 등록·연결을,
     구현 레이어 Node에 확정 코드 연결을, L6에는 확정 테스트 연결도 요구하여 누락이 남은 일로 잡힙니다.

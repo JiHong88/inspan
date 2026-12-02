@@ -32,10 +32,13 @@ implementation-layer Nodes, and confirmed test bindings for L6. Use initializati
 
 ```bash
 mkdir my-app
-inspan init my-app --name "My App" --preset lite --key-scheme hashed
+inspan init my-app --name "My App" --preset lite --key-scheme hashed --adapter codex
 cd my-app
 mkdir -p design
 ```
+
+`--adapter codex` connects the AI through `AGENTS.md`. Use `claude` or `both` instead if appropriate;
+omitting the option leaves instruction files unchanged. See [Getting started](getting-started.md) for existing projects and optional hooks.
 
 `hashed` reduces duplicate sequential keys across sessions or branches. A later Config Proposal can change the
 scheme without changing existing Node keys. A person selects `loop` at their own terminal; eligible changes apply

@@ -84,13 +84,19 @@ python -m pip install inspan
 inspan --version
 
 mkdir my-project
-inspan init my-project --name "My Project"
+inspan init my-project --name "My Project" --adapter codex
 inspan validate --project my-project
 inspan list --project my-project
 ```
 
 명령은 `inspan`입니다. Windows 명령, pipx, 소스·wheel 설치는 [시작 가이드](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거)에 있습니다.
 CI에서 macOS·Linux·Windows와 Python 3.10·3.14 조합의 실행을 검증합니다.
+
+위 예제는 초기화와 함께 `AGENTS.md`에 Codex 지침을 연결합니다. Claude Code는 `--adapter claude`,
+두 도구를 함께 쓰면 `--adapter both`를 선택합니다. 기존 지침은 보존하며, `both`는 `AGENTS.md`의 공통 Inspan 블록을
+`CLAUDE.md`에서 가져와 중복을 피합니다.
+`--adapter`를 생략하면 AI 지침 파일은 바꾸지 않습니다. Claude hook은 별도로
+`inspan adapter install claude --hook --project my-project`를 실행해야 설치됩니다.
 
 `init`은 기존 앱 폴더에 빈 설계 저장소를 만듭니다. 앱 소스 구조를 강제하지 않으며, 기존 `.inspan`이 있으면 덮어쓰지 않습니다.
 `config.json`은 타입 카탈로그의 모든 타입에 내장 content 스키마를 연결합니다. L2·L6 타입은 인수 조건이 필요하고,
@@ -99,6 +105,7 @@ L1 업무 규칙·계산·권한·정책은 정해진 구조를 씁니다. [Cont
 ```text
 my-project/
 ├── ... 앱 소스와 테스트 ...
+├── AGENTS.md
 ├── .inspan.lock
 └── .inspan/
     ├── config.json
@@ -124,12 +131,14 @@ inspan agent show implementation
 inspan agent show modeling --brief    # host AI가 매 턴 읽는 요약(공통 + 역할 brief)
 inspan agent show modeling --toc      # 막혔을 때만 읽을 구역 목록: --section <id>
 
-# Codex에서 사용할 때 선택적으로 설치합니다.
-inspan adapter install codex --project my-project
+# init에서 연결한 지침을 확인합니다.
 inspan adapter status codex --project my-project
 inspan adapter upgrade codex --project my-project   # 고치지 않은 블록을 이 버전으로 교체
 inspan adapter remove codex --project my-project    # 블록만 제거, 사용자 내용 보존
 ```
+
+이미 초기화한 프로젝트에 AI를 연결하려면 `init`을 반복하지 않고
+`inspan adapter install codex --project my-project`를 실행합니다. 연결 후 앱 루트에서 AI 세션을 시작하거나 지침을 다시 읽힙니다.
 
 `agent show`는 공통 규칙과 역할 지침을 반환합니다. `--brief`는 연결 블록이 가리키는 기본 적재량입니다. 실제 자료 읽기·질문·의미 판단은 현재 사용 중인 AI 도구가 수행합니다.
 

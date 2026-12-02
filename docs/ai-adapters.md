@@ -5,8 +5,20 @@ Core·Schema·승인·복구 정책은 기존 계약을 사용한다. 별도의 
 
 ## 설치와 사용
 
-Inspan을 [설치](../guide/ko/getting-started.md)한 뒤 실행한다.
-모델이 없는 앱에만 먼저 `inspan init /path/to/my-project`를 실행한다.
+Inspan을 [설치](../guide/ko/getting-started.md)한 뒤, 모델이 없는 앱은 초기화와 연결을 함께 할 수 있다.
+
+```bash
+inspan init /path/to/my-project --adapter codex
+```
+
+`--adapter`는 `codex`, `claude`, `cursor`, `gemini`, `copilot`, `both` 중 하나다. 생략하면 지침 파일은 바꾸지 않는다.
+`both`는 Codex를 먼저 설치하고 Claude를 연결한다. 공통 Inspan 블록은 `AGENTS.md`에 두고 `CLAUDE.md`에서 `@AGENTS.md`로 가져오므로 중복 적재하지 않는다.
+이미 두 경로가 같은 파일을 가리키는 지원되는 심볼릭 링크 배치라면 그 파일의 공통 블록을 공유한다.
+다만 `CLAUDE.md → AGENTS.md` 공유 파일에 기존 Claude 관리 블록이 있으면 `both`는 Codex 블록을 쓰기 전에 `INIT_ADAPTER_FAILED`로 거부한다. 초기화한 저장소는 남고 `initialized.adapters`는 빈 목록이며 지침 파일과 hook은 그대로다. 공유 블록을 단일 Codex 블록으로 정리한 뒤 오류의 복구 명령을 따른다.
+기존 Claude 블록이 알려진 현재 본문이고 import 형태만 맞지 않으면 `both`가 `upgrade_adapter`로 정리한다.
+사용자가 고친 알 수 없는 블록은 덮어쓰지 않는다. 기존 사용자 지침·파일 보존과 충돌 처리는 개별 adapter 설치와 같다. `init --adapter`는 Claude hook을 설치하지 않는다.
+
+이미 초기화한 앱에 연결하거나 연결 상태를 관리할 때는 다음 명령을 사용한다. `init`은 기존 모델을 덮어쓰지 않는다.
 
 ```bash
 inspan adapter install codex --project /path/to/my-project
@@ -15,6 +27,11 @@ inspan adapter upgrade codex --project /path/to/my-project   # 현재 본문 또
 inspan adapter remove codex --project /path/to/my-project    # 관리 블록만 제거, 사용자 내용 보존
 # claude / cursor / gemini / copilot도 같은 install/status/upgrade/remove 명령을 사용한다.
 ```
+
+초기화와 연결은 하나의 트랜잭션이 아니다. 성공하면 init 결과의 `adapters`에 개별 연결 결과를 순서대로 담고, `next`에 선택한 호스트의 시작·재로드 안내를 넣는다.
+초기화 뒤 연결 실패는 `INIT_ADAPTER_FAILED`(종료 코드 2)이며, `initialized`에 만든 저장소의 결과와 완료된 `adapters`,
+`failedAdapter`에 실패한 도구, `cause`에 원래 오류를 담는다. 저장소·이미 설치한 블록은 보존한다.
+원인을 해결한 뒤 `nextArgv`/`next`가 안내하는 남은 `adapter install` 또는 `adapter upgrade` 명령을 실행한다. `init`을 다시 실행하거나 저장소를 지워 복구하지 않는다.
 
 그다음 **해당 앱 루트에서 호스트 세션을 시작하거나 지침을 다시 로드**하고 일반 언어로 요청한다.
 예: “이 기획 파일을 읽고 설계를 정리해 줘. 모호한 부분만 질문해 줘.”
@@ -132,8 +149,10 @@ Core가 기계적으로 거부하는 규칙(Proposal 스키마 모양, patch 경
 Core API로는 `show_agent(role, brief=False, toc=False, sections=None, no_common=False)`, `instruction_sections(name)`,
 `install_adapter(project, adapter='codex', hook=False)`, `adapter_status(project, adapter='codex')`,
 `upgrade_adapter(project, adapter='codex')`, `remove_adapter(project, adapter='codex')`,
-`hook_status(project)`를 `inspan.ai.agent_adapter`에서 가져온다. 설치/상태의 project는 앱 또는 모델 경로이며
-생략하면 기존 프로젝트 탐색 규칙을 따른다. `adapter`를 생략하면 Codex다.
+`hook_status(project)`, `install_init_adapters(initialized, adapter=None)`를 `inspan.ai.agent_adapter`에서 가져온다. 설치/상태의 project는 앱 또는 모델 경로이며
+생략하면 기존 프로젝트 탐색 규칙을 따른다. 개별 설치 API의 `adapter`를 생략하면 Codex다.
+`install_init_adapters`는 초기화 결과를 받아 선택한 설치를 순서대로 실행하는 연결 API다.
+CLI는 `init_project`와 선택한 loop CI 기록을 마친 뒤 호출하며, Core의 프로젝트 모듈은 AI 모듈을 import하지 않는다.
 
 ## 보존과 실패 처리
 
@@ -206,7 +225,7 @@ anchor) 잠금을 놓은 뒤 Git을 읽으며, 캐시를 쓰지 않는다. 예�
 | `PostToolUse`(Edit·Bash 공통) | 편집한 파일의 Artifact에 표지가 있으면 다른 검사 없이 한 줄만 낸다. 파일이 Core가 쓴 바이트(`generated_docs.written_by_core`가 `written`: `render --doc`, checkout 복원)면 메모가 없다. 손편집(`edited`)이면 `Inspan note on PATH: generated from View v_… (a rendering of the model). A hand edit here is not design: change the Nodes by Proposal, then inspan render --doc PATH. Until then open-items lists it under docs (edited).`, 아직 쓴 적 없는 원본(`unwritten`)이면 `render --doc`이 이 바이트를 바꾸니 편집의 결정을 먼저 Node로 옮기라는 줄이다. 판정할 수 없으면 마지막 문장 없이 첫 줄. 잘못된 표지면 malformed 문구와 `inspan open-items --category docs`. 지운 생성 문서에는 메모가 없다(open-items의 `missing`) |
 | `SessionStart` | `Generated docs (read freely; change the Nodes, never these files): PATH, … (N)`(5개까지, 나머지는 수). 파일 SHA가 기준선 관찰에 없는 문서(`generated_docs.hand_edited`: 기준선 관찰이 있을 때만)가 있으면 `; edited by hand: PATH, …: inspan open-items --category docs`. `MAX_CONTEXT` 안에서 자른다 |
 
-세션 폴더(hook 입력의 `cwd`)가 Inspan 프로젝트 밖이거나 실행 잠금 파일이 아직 없으면(새 clone) 두 문맥 hook은 조용하다. managed 프로젝트로 시작하는 init(`--preset greenfield|lite`)은 출력 `next`에서 이 설치를 권한다.
+세션 폴더(hook 입력의 `cwd`)가 Inspan 프로젝트 밖이거나 실행 잠금 파일이 아직 없으면(새 clone) 두 문맥 hook은 조용하다. `--adapter` 없이 managed 프로젝트로 시작하는 init(`--preset greenfield|lite`)은 출력 `next`에서 이 설치를 권한다. `--adapter`를 선택하면 그 안내를 선택한 호스트의 시작·재로드 안내로 바꾸며 hook은 설치하지 않는다.
 다른 호스트(Codex, Cursor, Gemini CLI, Copilot)에는 hook이 없다. 그 호스트에서 쓴 코드의 등록·연결은 인계 게이트
 (`inspan implementation-check`, `inspan open-items --fail-on loop`)와 CI(`--fail-on merge`)만 잡는다. 그 게이트는 Implementation 역할(`inspan agent show implementation --section implementation-handoff`)이 적는다.
 
@@ -347,6 +366,6 @@ hook 동작(`inspan hook claude-post-edit`):
 | 도구별 세션 내 파일 reader·선택 UI·명령 실행 | 해당 호스트 기능 필요; 없으면 한계를 설명하고 가능한 인계까지만 수행 |
 | 자동 LLM 실행·서브에이전트 생성 | 제공하지 않음 |
 
-`tests/test_agent_adapter.py`·`tests/test_portable_adapters.py`·`tests/test_claude_hook_install.py`·`tests/test_claude_hook.py`는 실제 임시 파일시스템에서 설치·반복 설치·보존·충돌·기록 실패와
+`tests/test_init_adapter.py`·`tests/test_agent_adapter.py`·`tests/test_portable_adapters.py`·`tests/test_claude_hook_install.py`·`tests/test_claude_hook.py`는 실제 임시 파일시스템에서 설치·반복 설치·보존·충돌·기록 실패와
 지침 조회를 검사한다. `INSPAN_TEST_CLI`를 설치한 `inspan`으로 지정하면
 CLI 관련 케이스를 wheel 설치 환경에서도 실행한다. 이 결과를 실제 LLM 행동 평가로 세지 않는다.

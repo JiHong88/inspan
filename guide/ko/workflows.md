@@ -32,10 +32,13 @@ L6의 확정 테스트 연결이 검사 대상입니다. 기존 코드를 단계
 
 ```bash
 mkdir my-app
-inspan init my-app --name "My App" --preset lite --key-scheme hashed
+inspan init my-app --name "My App" --preset lite --key-scheme hashed --adapter codex
 cd my-app
 mkdir -p design
 ```
+
+`--adapter codex`는 `AGENTS.md`에 AI 지침을 연결합니다. 사용하는 도구에 따라 `claude`나 `both`로 바꿉니다.
+이 옵션을 생략하면 지침 파일은 바꾸지 않습니다. 기존 프로젝트 연결과 선택 hook은 [시작하기](getting-started.md)를 보세요.
 
 `hashed`는 여러 세션이나 브랜치가 같은 순번 key를 만드는 문제를 줄입니다. 나중에 Config Proposal로 변경해도
 기존 Node의 key는 유지됩니다. `loop`는 먼저 적용한 변경을 사람의 검토 큐에 남기며, 사람이 자기 터미널에서 선택합니다.

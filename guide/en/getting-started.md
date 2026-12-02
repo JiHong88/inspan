@@ -18,7 +18,7 @@ python -m pip install inspan
 inspan --version
 
 mkdir my-app
-inspan init my-app --name "My App" --preset lite
+inspan init my-app --name "My App" --preset lite --adapter codex
 cd my-app
 inspan validate
 inspan context --summary
@@ -50,7 +50,6 @@ Proposal approved under the current policy.
 ## Design context and Proposal input
 
 ```bash
-inspan adapter install codex
 inspan adapter status codex
 inspan agent show modeling --brief
 inspan context --task "Require a title when saving a task"
@@ -58,7 +57,19 @@ inspan types
 inspan schema proposal --example
 ```
 
-The Codex adapter is optional. Other host integrations are documented in the [AI adapter contract](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md).
+The initialization command above connects Codex through `AGENTS.md`. Choose `--adapter claude` for
+`CLAUDE.md`, or `--adapter both` for both tools. `both` puts the shared Inspan rules in `AGENTS.md` and imports
+them from `CLAUDE.md`; existing user instructions are preserved.
+
+Omit `--adapter` to initialize without AI instructions. For an already initialized project, use
+`inspan adapter install codex` (or `claude`) rather than repeating `init`.
+Claude hooks remain optional: install them with `inspan adapter install claude --hook`.
+Start or reload the host session at the app root so it reads the connection.
+
+If initialization succeeds but an adapter cannot be installed, the command reports an error and keeps the
+initialized store and any completed adapter installation. Resolve the reported file conflict or write failure,
+then follow its adapter recovery commands (`install`, or `upgrade` when fixing an import). Do not delete the store or repeat `init` to repair the connection.
+Other host integrations are documented in the [AI adapter contract](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md).
 Reading a role's instructions does not authorize application or approval of a change.
 Read the relevant policy bodies at the start of each new task; `--summary` is for later state checks in the same work.
 
@@ -182,7 +193,7 @@ For local development, activate the intended virtual environment and use `python
 To install a downloaded wheel instead, use its actual file path, for example:
 
 ```bash
-python -m pip install /path/to/inspan-1.0.0-py3-none-any.whl
+python -m pip install /path/to/inspan-1.0.1-py3-none-any.whl
 inspan --version
 inspan agent show modeling --brief
 ```

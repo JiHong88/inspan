@@ -28,7 +28,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import check_tracked  # noqa: E402
 
 # Modules whose CLI journeys rerun against the installed wheel (INSPAN_TEST_CLI); `wheel_journeys` picks the tests.
-JOURNEY_MODULES = ('test_cli.py', 'test_cli_encoding.py', 'test_agent_adapter.py', 'test_git_cli.py',
+JOURNEY_MODULES = ('test_cli.py', 'test_cli_encoding.py', 'test_agent_adapter.py', 'test_init_adapter.py', 'test_git_cli.py',
                    'test_intake_cli.py', 'test_portable_adapters.py', 'test_render_cli.py', 'test_report_renderer.py')
 # What a test uses to start the CLI as a subprocess (tests/test_cli.py): the `CLI` command and its helpers.
 CLI_NAMES = frozenset({'CLI', 'execute', 'init_unbound'})

@@ -9,6 +9,7 @@ import json
 import os
 from pathlib import Path, PurePath
 import re
+import shlex
 import stat
 import tempfile
 
@@ -53,6 +54,7 @@ ADAPTERS = {
     'gemini': 'GEMINI.md',
     'copilot': '.github/copilot-instructions.md',
 }
+INIT_ADAPTERS = (*ADAPTERS, 'both')
 
 
 def _target(root, adapter):
@@ -388,6 +390,63 @@ def _conflict_cause(root, adapter, text, found):
 
 def adapter_status(project=None, adapter='codex'):
     return _inspect(find_project(project), adapter)[0]
+
+
+def install_init_adapters(initialized, adapter=None):
+    """Connect an initialized project's selected hosts using the ordinary adapter installers.
+
+    The store (and optional preset/CI files) has already been created. Each adapter install has its own
+    atomic file publication; this is not a transaction across the store and instruction files. A failure
+    retains completed work and reports commands for the remaining connection steps, never another init.
+    With no selection the existing init result is returned unchanged. No hooks or AI sessions are started.
+    """
+    if adapter is None:
+        return initialized
+    if adapter not in INIT_ADAPTERS:
+        raise ValueError(f'unknown init adapter: {adapter!r}; choose one of {", ".join(INIT_ADAPTERS)}')
+    selected = ('codex', 'claude') if adapter == 'both' else (adapter,)
+    project = Path(initialized['projectRoot'])
+    result = {**initialized, 'adapters': []}
+    for index, host in enumerate(selected):
+        action = 'install'
+        try:
+            if adapter == 'both' and host == 'codex' and _shares_agents(project.parent):
+                shared, _ = _read_regular(project.parent / 'AGENTS.md')
+                if _find_block((shared or b'').replace(b'\r\n', b'\n'), 'claude') is not None:
+                    raise StoreError(
+                        'CLAUDE.md and AGENTS.md share a file that already contains a Claude managed block; '
+                        'adding a Codex block would duplicate the rules. Reconcile the shared managed blocks '
+                        'to a single Codex block (preserving user text and any existing hooks) before connecting both hosts')
+            connected = install_adapter(project, host)
+            # A pre-existing current Claude block may carry the full body. Once Codex is installed,
+            # use the installer's known-body upgrade path so both hosts share one copy of the rules.
+            if adapter == 'both' and host == 'claude' and connected.get('block', {}).get('importOutdated'):
+                action = 'upgrade'
+                connected = upgrade_adapter(project, host)
+            result['adapters'].append(connected)
+        except (OSError, ValueError) as exc:
+            commands = [['inspan', 'adapter', action if offset == 0 else 'install', pending,
+                         '--project', str(project.parent)]
+                        for offset, pending in enumerate(selected[index:])]
+            cause = exc.as_dict() if isinstance(exc, AgentError) else {
+                'code': 'STORE_ERROR' if isinstance(exc, (StoreError, OSError)) else 'INVALID_INPUT',
+                'message': str(exc),
+            }
+            raise AgentError(
+                'INIT_ADAPTER_FAILED',
+                f'The project was initialized, but the {host} adapter did not complete: {exc}. '
+                'The initialized store and completed adapters were kept. Resolve the cause, then run '
+                + '; '.join(shlex.join(command) for command in commands)
+                + '. Do not rerun init.',
+                initialized=result, failedAdapter=host, cause=cause,
+                nextArgv=commands, next=[shlex.join(command) for command in commands],
+            ) from exc
+    next_steps = [step for step in result.get('next', []) if not step.startswith('Connect the host AI:')]
+    result['next'] = [
+        'Start or reload the selected host session at the application root and verify its Inspan rules are loaded.',
+        *next_steps,
+    ]
+    return result
 
 
 def install_adapter(project=None, adapter='codex', hook=False):

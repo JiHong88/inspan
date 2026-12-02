@@ -27,7 +27,7 @@ wheel은 이 폴더들을 `inspan/` 안에 데이터로 넣는다(`schemas/`의 
 [Implementation](../agents/implementation.md)에 있으며,
 wheel에 함께 포함된다. `inspan agent show <role>`로 필요한 지침과 실제 설치 경로를 조회한다.
 `docs/`의 계약 문서와 `adapters/`의 연결 규칙도 포함한다.
-Codex·Claude Code·Cursor·Gemini CLI·Copilot 연결은 별도 선택 명령이다. [AI Adapter 문서](ai-adapters.md)를 참고한다.
+Codex·Claude Code·Cursor·Gemini CLI·Copilot 연결은 `init --adapter` 또는 기존 프로젝트의 `adapter install`로 선택한다. [AI Adapter 문서](ai-adapters.md)를 참고한다.
 
 `inspan ingest`와 `inspan interview`는 파일·대화·혼합 입력의 출처·질문·답변·인계를 관리한다.
 문서별 전문 reader·질문 표시·의미 판단은 AI 도구가 담당한다. [입력 CLI 계약](intake.md)을 참고한다.
@@ -146,7 +146,7 @@ inspan validate
 inspan list
 ```
 
-`init`으로 다음 항목만 생성된다. Node·Edge·View·Artifact는 비어 있으며 AI가 설계를 만들어 주거나
+`--adapter`와 `--preset`이 없는 `init`으로 다음 항목이 생성된다. Node·Edge·View·Artifact는 비어 있으며 AI가 설계를 만들어 주거나
 앱의 프론트엔드·백엔드를 스캐폴딩하는 명령이 아니다.
 
 ```text
@@ -183,13 +183,37 @@ my-project/
 `ai.adapter: auto`는 설정 값일 뿐이며 AI를 실행하거나 자동 선택하는 기능을 의미하지 않는다.
 `--key-scheme sequential|hashed`는 config `keyScheme`(새 Node key 발급 방식)을 쓴다. 주지 않으면 필드가 없고 `sequential`이다
 ([병합 가드](#병합-가드와-key-발급-방식)).
+`--adapter codex|claude|cursor|gemini|copilot|both`는 초기화 뒤 선택한 AI의 관리 블록을 연결한다.
+생략하면 지침 파일을 쓰지 않는다. `codex`는 `AGENTS.md`, `claude`는 `CLAUDE.md`를 사용한다.
+`both`는 Codex를 먼저 설치하고 Claude를 연결해, `AGENTS.md`의 공통 블록을 `CLAUDE.md`에서 `@AGENTS.md`로 가져온다.
+두 경로가 같은 파일을 가리키는 지원되는 심볼릭 링크 배치는 공통 블록을 그대로 공유한다.
+`CLAUDE.md → AGENTS.md` 공유 파일에 기존 Claude 관리 블록이 있으면 `both`는 중복을 피하려고 Codex 쓰기 전에 `INIT_ADAPTER_FAILED`로 거부한다. 저장소는 보존하고 `initialized.adapters: []`이며 지침 파일·hook은 바꾸지 않는다. 공유 블록을 단일 Codex 블록으로 정리한 뒤 오류의 복구 명령으로 연결한다.
+다른 도구의 위치와 기존 지침 보존·충돌 규칙은 [AI Adapter 계약](ai-adapters.md#설치와-사용)을 따른다.
+기존 Claude 블록이 알려진 현재 본문이고 import 형태만 맞지 않으면 `both`가 `upgrade_adapter`로 import 형태를 맞춘다.
+사용자가 고친 알 수 없는 블록은 덮어쓰지 않는다. 성공 결과의 `adapters` 목록에는 선택한 순서대로 각 연결 결과가 들어간다.
+`next`는 선택한 호스트를 앱 루트에서 시작하거나 다시 로드하라는 안내를 담고, managed 프로젝트의 연결·게이트 안내도 유지한다.
+
+```bash
+inspan init my-project --name "My Project" --adapter codex
+# 사용하는 도구에 맞춰 위 명령의 선택값을 바꾼다.
+inspan init my-project --name "My Project" --adapter claude
+inspan init my-project --name "My Project" --adapter both
+```
+
+위 세 명령은 서로 다른 선택 예시이며 같은 프로젝트에서 순서대로 실행하지 않는다.
+기존 `.inspan`이 있는 앱에는 `init`을 반복하지 않고 `inspan adapter install <이름>`으로 연결한다.
+초기화 성공 뒤 연결이 실패하면 `INIT_ADAPTER_FAILED`(2)로 끝난다. 오류의 `initialized`는 초기화 결과와 완료된 `adapters`,
+`failedAdapter`는 실패한 도구, `cause`는 원래 오류를 담는다. `nextArgv`와 `next`는 실패한 단계부터 남은 연결 명령(`adapter install`, import 정리가 실패했으면 `adapter upgrade`)이다.
+이 단계들은 하나의 트랜잭션이 아니다. 만든 저장소·프리셋 부수 파일·이미 연결한 블록을 되돌리지 않으며,
+파일 충돌이나 쓰기 실패를 해결한 뒤 안내된 adapter 복구 명령을 사용한다. 실패한 파일의 상태도 `adapter status`로 확인한다.
+
 init은 hook을 설치하지 않는다.
-managed 프로젝트로 시작하는 init(`--preset greenfield|lite`)은 출력에 `next`(문장 목록)도 넣는다: 편집 hook까지 설치하는
+`--adapter` 없이 managed 프로젝트로 시작하는 init(`--preset greenfield|lite`)은 출력에 `next`(문장 목록)도 넣는다: 편집 hook까지 설치하는
 `inspan adapter install claude --hook --project <앱>` 권장, 설계 변경마다 도는 [연결 흐름](code-linking.md#managed-프로젝트의-연결-흐름),
 인계 전의 루프 게이트 `inspan open-items --fail-on code,implementation,coverage,tests,edits,lag,docs`(`--fail-on loop`)와 CI의 머지 게이트
 `inspan open-items --fail-on merge --no-ledger`([루프 게이트와 머지 게이트](open-items.md#루프-게이트와-머지-게이트). `inspan guard ci`는 앱이 Git 작업 트리 안에 있을 때만 안내한다.
 `code`가 드는 이유와 실행 시점은 [연결 흐름](code-linking.md#managed-프로젝트의-연결-흐름)),
-첫 확인 전에 `.gitignore`에 자기 항목(`node_modules`, 빌드 산출물, 가상 환경)을 넣으라는 안내(init은 실행 파일 줄만 넣고, 첫 커밋 전에는 Git이 무시하지 않는 파일 전부가 바뀐 파일이다). 안내일 뿐 아무것도 설치하지 않는다. 다른 init에는 `next`가 없다.
+첫 확인 전에 `.gitignore`에 자기 항목(`node_modules`, 빌드 산출물, 가상 환경)을 넣으라는 안내(init은 실행 파일 줄만 넣고, 첫 커밋 전에는 Git이 무시하지 않는 파일 전부가 바뀐 파일이다). 이 `next`는 안내이며 hook을 설치하지 않는다. `--adapter`가 없는 다른 init에는 `next`가 없다.
 
 
 `validation.contentSchemas`에는 [타입 카탈로그](../schemas/type-catalog.json)의 모든 (layer, type)을 내장 content 규칙에
