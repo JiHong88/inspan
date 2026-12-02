@@ -46,6 +46,10 @@ balanced에서 `artifact_change`(why에 경로와 View), 표지 없는 무결합
 같은 결과를 내는지, 스냅샷 캐시·잠금 미보유·상태(ok/busy/recovery_required), Host·Origin·토큰 검사와 보안 헤더,
 CLI와 같은 오류 코드(없는 ID만 404), 저장이 `inspan render/report --out`과 같은 바이트이며 기존 파일·관리 경로를 거부하는지
 확인한다. `StartupBurstTests`는 연결 수락 루프가 시작되기 전에 들어온 GET 요청 12개가 모두 정상 응답과 시작 토큰을 받는지 확인한다.
+
+`test_gui_review_sessions.RouteTableTests`는 잘못된 Host·Origin·토큰을 가진 쓰기 요청에 본문 길이만 선언하고,
+본문을 읽기 전에 정확한 403 응답을 보내는지 검사한다. 거부 조건·경로별로 결과를 남기며 파일·세션 보존과 정상 출처의 쓰기도 확인한다.
+
 `test_report_renderer.py`는 두 형식의 섹션·숫자 일치, 어떤 변경에도 바뀌는 `sourceHash`, escape, 잠금·복구 gate,
 다이어그램(Node마다 링크, 색 리터럴 없음), 줄인 그림의 설명이 GUI 첫 탭의 이름(연결)을 말하는지를 고정한다. `test_graph_layout.py`·`test_gui_tokens.py`는 결정적 열 배치와
 색 원본·대비·생성 파일 일치를 고정한다. `src/inspan/gui/static/tests/*.test.mjs`(`node --test "src/inspan/gui/static/tests/*.test.mjs"`)는
@@ -167,6 +171,10 @@ check 해시 캐시(바뀐 check만 다시 검사), 기준 커밋과 비교한 `
 배포 검사는 wheel 메타데이터와 `__version__`의 일치, 콘솔 스크립트와 `python -m inspan`의 정확한 버전 출력도 확인한다.
 `--wheel PATH` 또는 `--dist-dir DIR`로 지정한 wheel은 재빌드하지 않고 검사한다. 두 선택지의 배타 조건,
 없는 파일·wheel이 없거나 여러 개인 폴더의 거부, 주어진 wheel을 실제로 설치하는지도 검사한다.
+
+상대 경로는 임시 프로젝트 안에서 만들고, 작업 폴더를 벗어나도 wheel의 절대 경로를 유지하는지 확인한다.
+체크아웃과 시스템 임시 폴더가 서로 다른 Windows 드라이브에 있어도 두 드라이브 사이의 상대 경로를 만들지 않는다.
+
 `--upgrade-from GIT_REF`를 주면 해당 Git ref의 wheel로 프로젝트와 변경 이력을 만든 뒤 현재 wheel로 업데이트해 조회·복구 진단·추가 변경을 확인한다.
 `tools/check_tracked.py`는 `src`·`schemas`·`agents`·`adapters`·`docs`의 미추적 파일을 경고만 하고, Git 밖에서는 건너뛴다.
 

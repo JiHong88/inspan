@@ -166,8 +166,18 @@ class SuppliedWheelTests(unittest.TestCase):
         process.assert_not_called()
 
     def test_relative_input_is_resolved_before_subprocesses_leave_the_checkout(self):
-        relative = Path(os.path.relpath(self.wheel, Path.cwd()))
-        self.assertEqual(check_distribution.select_wheel(relative), self.wheel)
+        # Windows runners keep the checkout and system temp directory on different drives.
+        # Resolve from the fixture's checkout, where a relative artifact path actually exists.
+        previous = Path.cwd()
+        try:
+            os.chdir(self.root)
+            relative = self.wheel.relative_to(self.root)
+            selected = check_distribution.select_wheel(relative)
+            from_directory = check_distribution.select_wheel(dist_dir=self.dist.relative_to(self.root))
+        finally:
+            os.chdir(previous)
+        self.assertEqual(selected, self.wheel)
+        self.assertEqual(from_directory, self.wheel)
 
 
 class WheelJourneyTests(unittest.TestCase):

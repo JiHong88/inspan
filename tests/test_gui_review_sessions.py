@@ -204,12 +204,23 @@ class RouteTableTests(SessionCase):
                     'a same-site request': {'headers': {'Sec-Fetch-Site': 'same-site'}},
                     'a foreign Host': {'headers': {'Host': f'evil.example:{self.port}'}},
                     'a Host without the port': {'headers': {'Host': '127.0.0.1'}}}
-        for name, options in refusals.items():
-            answers = {path: self.request(path, method='POST', body=body, **options) for path, body in bodies.items()}
-            status, data = answers['/api/export']
-            self.assertEqual((status, json.loads(data)['error']['code']), (403, 'FORBIDDEN_ORIGIN'), name)
-            for path, answer in answers.items():
-                self.assertEqual(answer, (status, data), (name, path))
+        # Authorization must reject the headers before reading the declared body. Sending
+        # no body also avoids racing an early response/close with http.client's second send.
+        with patch.object(gui_server.Handler, '_body', side_effect=AssertionError('unauthorized body read')) as read_body:
+            for name, options in refusals.items():
+                expected = None
+                for path, body in bodies.items():
+                    with self.subTest(refusal=name, path=path):
+                        headers = {'Content-Type': 'application/json',
+                                   'Content-Length': str(len(json.dumps(body).encode('utf-8'))),
+                                   **options.get('headers', {})}
+                        answer = self.request(path, method='POST', token=options.get('token', True), headers=headers)
+                        status, data = answer
+                        self.assertEqual((status, json.loads(data)['error']['code']), (403, 'FORBIDDEN_ORIGIN'))
+                        if expected is None:
+                            expected = answer
+                        self.assertEqual(answer, expected)
+            read_body.assert_not_called()
         self.assertEqual(self.on_disk(), before)
         self.assertFalse((self.app / 'design' / 'docs').exists())
         self.assertEqual(self.card(session)['state'], 'open')
