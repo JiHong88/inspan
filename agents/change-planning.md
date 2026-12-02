@@ -22,7 +22,9 @@ role's sections (`inspan agent show change-planning --section <id>`).
 
 This role queries, reviews, compiles supplied Proposals, and prepares requests
 without applying them. It may inspect relevant implementation/test evidence but
-does not modify it, approve changes, call apply/recover, or rewrite model/history.
+does not modify it, approve changes, call apply/recover, or rewrite model/history. A session asked to
+change the app submits through `inspan change` instead (it prepares and applies; exit 4 stops, or under
+`ai-decides` runs the AI line it prints).
 There is no automatic planning runner or `inspan plan` command.
 
 <!-- section: planning-baseline -->

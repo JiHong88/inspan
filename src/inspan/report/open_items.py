@@ -183,8 +183,8 @@ from ..code.git_read import GitError
 from ..core.history import HistoryError, HistoryQuery
 from ..core.impact_review import ImpactReviewError, ReviewStatus
 from ..code.implementation_check import (CHANGE_PLACEHOLDER, DEFAULT_FINDINGS, DEFAULT_LAYERS, OWING_SHOWN, RULES, SUBMIT_WAIT,
-                                   binding_draft_arg, changed_scope, check_change, code_debts, design_copy_here,
-                                   draft_change, latest_implementation_change, linked_worktree, managed_files,
+                                   binding_draft_arg, changed_scope, check_change, code_debts, committed_count,
+                                   design_copy_here, draft_change, latest_implementation_change, linked_worktree, managed_files,
                                    managed_settings, no_design_here, node_coverage, open_choice)
 from ..intake.ledger import reverted_change_sets
 from ..core.model_store import (RecoveryRequiredError, StoreBusyError, StoreError, decode_json, project_access,
@@ -978,8 +978,15 @@ def _coverage(root, query, completed, managed, listing, project_arg, cwd=None):
     layers = list(settings.get('layers', DEFAULT_LAYERS))
     warn = settings.get('findings', DEFAULT_FINDINGS) == 'warn'
 
+    round_ = []  # committed_count, read once: every draft of one report names the same round
+
+    def committed():
+        if not round_:
+            round_.append(committed_count(root))
+        return round_[0]
+
     def draft(change_id=None):
-        return binding_draft_arg(root, change_id, project_arg, cwd)
+        return binding_draft_arg(root, change_id, project_arg, cwd, committed=committed())
 
     def bind(change_id):  # the command that drafts the registrations and bindings of one ChangeSet
         return _command(['implementation-check', change_id, '--suggest-out', draft(change_id)], project_arg)
@@ -998,7 +1005,7 @@ def _coverage(root, query, completed, managed, listing, project_arg, cwd=None):
 
     def register_file(path):  # no ChangeSet is picked: the command form of this one file, the ChangeSet left open
         return _command(['implementation-check', CHANGE_PLACEHOLDER, '--suggest-out',
-                         binding_draft_arg(root, None, project_arg, cwd, path), '--file', path], project_arg)
+                         binding_draft_arg(root, None, project_arg, cwd, path, committed()), '--file', path], project_arg)
     items = [item('unmanaged_file', path=found['path'], role=found['role'],
                   next=register_file(found['path']) if owing else register)
              for found in listing['unregistered']]

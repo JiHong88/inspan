@@ -1947,7 +1947,8 @@ stdout/stderr의 JSON은 리다이렉트 환경과 로컬 문자 인코딩에 �
 ApplyResult가 `status: recovery_required`이면 `txIds: [transactionId]`가 붙는다.
 
 `exitCode`(프로세스 종료 코드)는 드라이버 결과의 stdout JSON 마지막 키로 붙는다: `change`, `apply`, `recover`, `finish`, `fix`, `open-items`,
-`validate`, `implementation-check`, `decisions`, `artifact-observation record`, `config loop-mode`, `config ai-decides`. `apply`·`recover`의 stdout은
+`validate`, `implementation-check`, `decisions`, `answers`, `audit`, `artifact-observation record`, `config loop-mode`, `config ai-decides`,
+`config migration`. `apply`·`recover`의 stdout은
 `apply-result.schema.json` 객체에 `next`·`observations`(해당할 때)·`exitCode`를 더한 것이다. 저장했다 다시 읽는 문서 출력(`get`, `context`,
 `compile`, `prepare`, `approve`, `rollback`, `delete`, `restore`, export 등)에는 붙지 않는다(`approve`는 prepare 출력의 해시를 본다).
 `OUTPUT_WRITE_FAILED`·apply 거부로 stdout에 결과가 함께 나오면 그 결과의 `exitCode`는 2다. 텍스트 출력에는 없다. 종료 코드 집합은 아래 표 그대로다.
