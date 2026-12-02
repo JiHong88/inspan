@@ -19,6 +19,7 @@ FULL_PREFIXES = (
 FULL_FILES = {
     'src/inspan/__init__.py', 'src/inspan/cli/setup.py',
     'requirements.txt', 'pyproject.toml', 'MANIFEST.in', 'LICENSE', '.gitattributes',
+    'tests/http_support.py', 'tests/test_http_support.py',
 }
 # A regression test for persistence or portability deserves every supported environment too.
 FULL_TEST_PREFIXES = tuple('tests/test_' + name for name in (

@@ -42,7 +42,8 @@ class CoverageTests(unittest.TestCase):
                      'src/inspan/ai/agent_adapter.py', 'src/inspan/intake/ledger_store.py',
                      'schemas/node.schema.json', 'pyproject.toml', '.gitattributes', 'src/inspan/cli/setup.py',
                      'tools/check_distribution.py', '.github/workflows/publish.yml',
-                     'tests/test_journal_order.py', 'tests/test_cli_encoding.py'):
+                     'tests/test_journal_order.py', 'tests/test_cli_encoding.py',
+                     'tests/http_support.py', 'tests/test_http_support.py'):
             with self.subTest(path=path):
                 plan = ci_plan.plan_for_paths(['docs/cli.md', path])
                 self.assertEqual(plan['level'], 'full')

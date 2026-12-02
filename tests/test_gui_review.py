@@ -16,6 +16,7 @@ import unittest
 from unittest.mock import patch
 from urllib.parse import urlencode
 
+from http_support import CoalescedHTTPConnection
 from project_support import minimal_project
 from inspan.cli import main as cli
 from inspan.gui import api as gui_api
@@ -176,7 +177,7 @@ class ReviewCase(unittest.TestCase):
 
     def request(self, path, method='GET', token=True, headers=None, body=None):
         """(status, bytes). `body` is sent as JSON; bytes are sent as they are (the caller names their type)."""
-        connection = http.client.HTTPConnection('127.0.0.1', self.port, timeout=30)
+        connection = CoalescedHTTPConnection('127.0.0.1', self.port, timeout=30)
         self.addCleanup(connection.close)
         sent = {'Host': f'127.0.0.1:{self.port}', **({'X-Inspan-Token': self.token} if token else {})}
         if body is not None and not isinstance(body, bytes):

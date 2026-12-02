@@ -13,6 +13,7 @@ import threading
 import unittest
 from unittest.mock import patch
 
+from http_support import CoalescedHTTPConnection
 from test_gui_api import GuiCase, TITLE_NODE
 from inspan.cli import main as cli
 from inspan.gui import server as gui_server
@@ -47,7 +48,7 @@ class ServerCase(GuiCase):
         self.token = self.server.app.token
 
     def request(self, path, method='GET', headers=None, body=None, host=None, token=True):
-        connection = http.client.HTTPConnection('127.0.0.1', self.port, timeout=30)
+        connection = CoalescedHTTPConnection('127.0.0.1', self.port, timeout=30)
         self.addCleanup(connection.close)
         sent = {'Host': host or f'127.0.0.1:{self.port}'}
         if token:

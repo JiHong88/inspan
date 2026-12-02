@@ -2007,6 +2007,9 @@ brief 파일이 없으면 `--brief`는 `AGENT_BRIEF_MISSING`이고, 메시지가
 `tools/run_ci_tests.py`는 같은 테스트를 모듈 단위의 별도 프로세스로 실행한다. `tests/ci_timings.json`의
 모듈별 시간 추정값으로 부하를 나누며, 새 모듈은 테스트 수를 가중치로 쓴다. 검사 선택이나 통과 판단에는 시간 값을 쓰지 않는다.
 
+[`http_support.py`](../tests/http_support.py)는 공유 GUI fixture의 HTTP 요청 헤더와 본문을 모아 전송한다.
+[`test_http_support.py`](../tests/test_http_support.py)가 바이트 보존과 실패 전파를 고정한다. 제품 서버와 전용 소켓 검사는 이 도우미를 사용하지 않는다.
+
 [`harness_quick.json`](../tests/harness_quick.json)은 빠른 검사의 정확한 test ID와 보호 범위를 관리한다.
 [`test_harness_host.py`](../tests/test_harness_host.py)는 모델 전달·실제 앱 테스트·완료 기록을 연결하고,
 [`test_harness_runner.py`](../tests/test_harness_runner.py)는 선택·보고·Git 제외를 검증한다. 비공개 실험 파일을 import하지 않는다.
@@ -2048,7 +2051,7 @@ brief 파일이 없으면 `--brief`는 `AGENT_BRIEF_MISSING`이고, 메시지가
 | --- | --- | --- |
 | `docs` | 문서·호스트 지침만 변경 | Linux·Python 3.10에서 문서·어댑터 계약과 설치 wheel 검사 |
 | `standard` | 일반 소스·테스트 변경 | Linux·Python 3.10/3.14 전체 검사, macOS·Windows·Python 3.14 경로·인코딩·파일 쓰기·CLI 검사 |
-| `full` | Core/code/intake/AI, 스키마, 버전·패키징·CI 도구, 지정된 저장·이식성 테스트 변경 또는 수동 실행 | Linux/macOS/Windows × Python 3.10/3.14 전체 검사 |
+| `full` | Core/code/intake/AI, 스키마, 버전·패키징·CI 도구, 공통 HTTP 테스트 전송, 지정된 저장·이식성 테스트 변경 또는 수동 실행 | Linux/macOS/Windows × Python 3.10/3.14 전체 검사 |
 
 `harness-quick`은 Ubuntu·Python 3.10·Node 22에서 문서·릴리스·init 계약과 `python tools/check_harness.py`를
 실행한다. 이 빠른 검사 뒤 플랫폼 검사를 시작한다. 전체 검사 job은 `run_ci_tests.py --workers 3`으로

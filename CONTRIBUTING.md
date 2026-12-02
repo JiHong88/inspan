@@ -112,7 +112,7 @@ The changed paths select the Core scope:
 | --- | --- |
 | Bundled docs, agent instructions or adapter instructions only | Fast harness and document/adapter contracts, plus an installed-wheel check on Linux |
 | General source or test changes | Complete suite on Linux with Python 3.10 and 3.14; native paths, encoding, filesystem and CLI checks on macOS and Windows with Python 3.14 |
-| Package version, Core/code/intake/AI modules, schemas, packaging, `.gitattributes`, CI tools or selected persistence/portability tests; manual Core run | Complete suite on Linux, macOS and Windows with Python 3.10 and 3.14 |
+| Package version, Core/code/intake/AI modules, schemas, packaging, `.gitattributes`, CI tools, shared HTTP test transport or selected persistence/portability tests; manual Core run | Complete suite on Linux, macOS and Windows with Python 3.10 and 3.14 |
 
 The fast harness uses Python 3.10 and runs before the platform jobs. GUI tokens and browser modules run once.
 Each full platform job runs three test processes and validates their combined results before checking the wheel.

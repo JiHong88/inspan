@@ -918,13 +918,16 @@ class RouteTests(SourceCase):
         for options in hostile:
             expected = self.get(reference, 403, **options)
             for path in self.paths():
-                self.assertEqual(self.get(path, 403, **options), expected, (path, options))
+                with self.subTest(path=path, options=options):
+                    self.assertEqual(self.get(path, 403, **options), expected)
         self.assertIsNone(getattr(self.server.app.ctx, 'source_index', None), 'a refused request reads nothing')
         self.assertIsNone(getattr(self.server.app.ctx, 'history_table', None))
         for path in self.paths():
             self.get(path, 200, headers={'Origin': f'http://127.0.0.1:{self.port}', 'Sec-Fetch-Site': 'same-origin'})
             for method in ('POST', 'PUT', 'DELETE'):
-                self.assertEqual(self.get(path, 405, method=method, body={} if method == 'POST' else None)['error']['code'], 'METHOD_NOT_ALLOWED', (method, path))
+                with self.subTest(method=method, path=path):
+                    self.assertEqual(self.get(path, 405, method=method, body={} if method == 'POST' else None)['error']['code'],
+                                     'METHOD_NOT_ALLOWED')
 
     def test_nothing_is_written_by_any_request_but_the_history_index(self):
         self.serve(bulk=self.bulk)
