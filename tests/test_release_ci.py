@@ -40,6 +40,21 @@ class ReleaseCIWorkflowTests(unittest.TestCase):
         self.assertEqual(endpoint.path, f'repos/{REPOSITORY}/actions/workflows/core.yml/runs')
         self.assertEqual(parse_qs(endpoint.query), {'branch': ['main'], 'per_page': ['1']})
 
+    def test_github_jobs_reads_every_page_of_the_latest_attempt(self):
+        first = [{'name': f'Other {index}'} for index in range(100)]
+        last = [{'name': 'Full / windows-latest / Python 3.14'}]
+        with patch.object(release_ci, '_github_json', side_effect=[{'jobs': first}, {'jobs': last}]) as fetch:
+            self.assertEqual(release_ci.github_jobs(REPOSITORY, 123), first + last)
+        self.assertIn('filter=latest&per_page=100&page=1', fetch.call_args_list[0].args[0])
+        self.assertIn('filter=latest&per_page=100&page=2', fetch.call_args_list[1].args[0])
+
+    def test_malformed_github_jobs_fail_closed(self):
+        for payload in ({}, {'jobs': None}, {'jobs': [None]}, []):
+            with self.subTest(payload=payload):
+                with patch.object(release_ci, '_github_json', return_value=payload):
+                    with self.assertRaises(release_ci.ReleaseCIError):
+                        release_ci.github_jobs(REPOSITORY, 123)
+
     def test_both_core_events_use_exactly_the_release_gate_inputs(self):
         source = (ROOT / '.github/workflows/core.yml').read_text(encoding='utf-8')
         expected = list(release_ci.CORE_INPUT_PATHS)
@@ -83,17 +98,27 @@ class ReleaseCIGateTests(unittest.TestCase):
         return self.git('rev-parse', 'HEAD')
 
     def run_info(self, sha=None, **changes):
-        run = {'head_sha': sha or self.base, 'status': 'completed', 'conclusion': 'success',
+        run = {'id': 123, 'path': '.github/workflows/core.yml',
+               'repository': {'full_name': REPOSITORY},
+               'head_sha': sha or self.base, 'status': 'completed', 'conclusion': 'success',
                'event': 'push', 'head_branch': 'main', 'head_repository': {'full_name': REPOSITORY},
                'html_url': 'https://github.com/JiHong88/inspan/actions/runs/123'}
         run.update(changes)
         return run
 
-    def check(self, runs, commit='HEAD'):
+    def full_jobs(self):
+        return [{'run_id': 123, 'name': name, 'status': 'completed', 'conclusion': 'success'}
+                for name in sorted(release_ci.FULL_MATRIX_JOBS)]
+
+    def check(self, runs, commit='HEAD', jobs=None):
         fetch = Mock(return_value={'workflow_runs': runs})
-        result = release_ci.check_release_ci(self.root, REPOSITORY, commit, fetch_runs=fetch)
+        job_fetch = Mock(return_value=self.full_jobs() if jobs is None else jobs)
+        result = release_ci.check_release_ci(self.root, REPOSITORY, commit,
+                                             fetch_runs=fetch, fetch_jobs=job_fetch)
         fetch.assert_called_once_with(REPOSITORY)
+        job_fetch.assert_called_once_with(REPOSITORY, 123)
         self.assertIsInstance(result, dict)
+        self.assertTrue(result['fullMatrixPassed'])
         return result
 
     def test_success_for_the_exact_tested_commit(self):
@@ -101,6 +126,77 @@ class ReleaseCIGateTests(unittest.TestCase):
 
     def test_a_successful_manual_main_run_can_satisfy_the_gate(self):
         self.check([self.run_info(event='workflow_dispatch')])
+
+    def test_exact_trigger_run_uses_its_own_evidence_even_if_a_newer_run_exists(self):
+        fetch = Mock(return_value=self.run_info())
+        latest = Mock(side_effect=AssertionError('An exact run must not query latest main'))
+        result = release_ci.check_release_ci(
+            self.root, REPOSITORY, self.base, run_id=123, fetch_run=fetch,
+            fetch_runs=latest, fetch_jobs=Mock(return_value=self.full_jobs()))
+        fetch.assert_called_once_with(REPOSITORY, 123)
+        self.assertEqual(result['ciRunId'], 123)
+        self.assertEqual(result['releaseCommit'], self.base)
+
+    def test_trigger_run_cannot_release_a_newer_commit_even_if_only_readme_changed(self):
+        self.write('README.md', 'New documentation\n')
+        head = self.commit('Documentation after triggering run')
+        with self.assertRaisesRegex(release_ci.ReleaseCIError, 'exact release commit'):
+            release_ci.check_release_ci(self.root, REPOSITORY, head, run_id=123,
+                                         fetch_run=Mock(return_value=self.run_info()),
+                                         fetch_jobs=Mock(return_value=self.full_jobs()))
+
+    def test_incorrect_requested_run_is_refused(self):
+        with self.assertRaisesRegex(release_ci.ReleaseCIError, 'requested run'):
+            release_ci.check_release_ci(self.root, REPOSITORY, run_id=999,
+                                         fetch_run=Mock(return_value=self.run_info()))
+
+    def test_foreign_or_non_core_workflow_evidence_is_refused(self):
+        for changes in ({'path': '.github/workflows/pages.yml'},
+                        {'path': None}, {'id': None}, {'id': True},
+                        {'repository': {'full_name': 'someone/inspan'}},
+                        {'head_repository': {'full_name': 'someone/inspan'}},
+                        {'repository': None}, {'head_repository': None}):
+            with self.subTest(changes=changes):
+                with self.assertRaises(release_ci.ReleaseCIError):
+                    self.check([self.run_info(**changes)])
+
+    def test_repository_case_is_not_significant(self):
+        self.check([self.run_info(repository={'full_name': 'jihong88/inspan'},
+                                 head_repository={'full_name': 'JIHONG88/INSPAN'})])
+
+    def test_standard_native_matrix_cannot_satisfy_release_coverage(self):
+        jobs = self.full_jobs()
+        for job in jobs:
+            if 'ubuntu-latest' not in job['name']:
+                job['name'] = job['name'].replace('Full / ', 'Native / ')
+        with self.assertRaisesRegex(release_ci.ReleaseCIError, 'Full release coverage'):
+            self.check([self.run_info()], jobs=jobs)
+
+    def test_each_full_job_is_required_successful_and_from_the_same_run(self):
+        for index in range(len(self.full_jobs())):
+            for changes in (None, {'conclusion': 'skipped'}, {'conclusion': 'failure'},
+                            {'status': 'in_progress'}, {'run_id': 456}):
+                with self.subTest(index=index, changes=changes):
+                    jobs = self.full_jobs()
+                    if changes is None:
+                        jobs.pop(index)
+                    else:
+                        jobs[index].update(changes)
+                    with self.assertRaisesRegex(release_ci.ReleaseCIError, 'Full release coverage'):
+                        self.check([self.run_info()], jobs=jobs)
+
+    def test_duplicate_required_job_cannot_hide_a_failed_attempt(self):
+        jobs = self.full_jobs()
+        jobs.append({**jobs[0], 'conclusion': 'failure'})
+        with self.assertRaisesRegex(release_ci.ReleaseCIError, 'Full release coverage'):
+            self.check([self.run_info()], jobs=jobs)
+
+    def test_invalid_run_id_is_rejected_before_network_access(self):
+        fetch = Mock(side_effect=AssertionError('No network access expected'))
+        for run_id in (0, -1, True, '123', '--help'):
+            with self.subTest(run_id=run_id):
+                with self.assertRaisesRegex(release_ci.ReleaseCIError, 'positive integer'):
+                    release_ci.check_release_ci(self.root, REPOSITORY, run_id=run_id, fetch_run=fetch)
 
     def test_readme_guide_and_logo_changes_can_reuse_an_ancestor(self):
         self.write('README.md', 'Install from PyPI\n')

@@ -1,6 +1,10 @@
 name: Publish to PyPI
 
 on:
+  workflow_run:
+    workflows: [Core contracts]
+    types: [completed]
+    branches: [main]
   workflow_dispatch:
     inputs:
       version:
@@ -16,59 +20,80 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    if: github.repository == 'JiHong88/inspan' && github.ref == 'refs/heads/main'
+  prepare:
+    # workflow_run also reports failed and PR runs. Only trusted main runs may publish.
+    if: >-
+      github.repository == 'JiHong88/inspan' &&
+      ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+       (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_branch == 'main' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'workflow_dispatch')))
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 5
     permissions:
       contents: read
       actions: read
     outputs:
-      artifact-id: ${{ steps.distributions.outputs.artifact-id }}
+      commit: ${{ steps.commit.outputs.sha }}
+      version: ${{ steps.release.outputs.version }}
+      should-publish: ${{ steps.release.outputs.should-publish }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           persist-credentials: false
           fetch-depth: 0
+          # GITHUB_SHA for workflow_run is the current default-branch tip, not the tested commit.
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: '3.14'
-      - name: Require successful Core CI for the release inputs
+      - name: Record the tested commit
+        id: commit
+        run: echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+      - name: Skip versions already published to PyPI
+        id: release
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: python tools/prepare_release.py
+      - name: Require successful full Core CI for the release inputs
+        if: steps.release.outputs.should-publish == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: python tools/check_release_ci.py
+          RELEASE_CI_RUN_ID: ${{ github.event.workflow_run.id }}
+        run: python tools/check_release_ci.py --commit HEAD
+
+  build:
+    needs: prepare
+    if: needs.prepare.outputs.should-publish == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      artifact-id: ${{ steps.distributions.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          ref: ${{ needs.prepare.outputs.commit }}
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: '3.14'
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: '22'
           package-manager-cache: false
-      - name: Check the requested version
-        env:
-          RELEASE_VERSION: ${{ inputs.version }}
-        run: |
-          python - <<'PY'
-          import os
-          import runpy
-
-          actual = runpy.run_path('src/inspan/__init__.py')['__version__']
-          requested = os.environ['RELEASE_VERSION']
-          if actual != requested:
-              raise SystemExit(f'Requested {requested!r}, but the package version is {actual!r}')
-          print(f'Building Inspan {actual}')
-          PY
       - name: Install build and verification dependencies
         run: python -m pip install -r requirements.txt build twine
       - name: Check documentation and release-gate contracts
         working-directory: tests
-        run: python -m unittest test_agent_docs test_release_ci
-      - name: Verify the installed distribution
-        run: python tools/check_distribution.py
+        run: python -m unittest test_agent_docs test_release_ci test_prepare_release
       - name: Build the source archive and its wheel
         run: |
           python -m build --outdir dist
           python -m twine check --strict dist/*
       - name: Check release archive contents
         env:
-          RELEASE_VERSION: ${{ inputs.version }}
+          RELEASE_VERSION: ${{ needs.prepare.outputs.version }}
         run: |
           python - <<'PY'
           import os
@@ -95,24 +120,13 @@ jobs:
                   raise SystemExit(f'Excluded files in {path.name}: {rejected}')
               print(f'{path.name}: {len(names)} entries checked')
           PY
-      - name: Smoke-test the release wheel outside the checkout
-        run: |
-          python -m venv "$RUNNER_TEMP/inspan-release-check"
-          release_python="$RUNNER_TEMP/inspan-release-check/bin/python"
-          "$release_python" -m pip install dist/*.whl
-          "$release_python" -m pip check
-          cd "$RUNNER_TEMP"
-          "$release_python" -m inspan --version
-          mkdir release-example
-          "$release_python" -m inspan init release-example --name 'Release check' --adapter both
-          "$release_python" -m inspan validate --project release-example
-          "$release_python" -m inspan adapter status codex --project release-example
-          "$release_python" -m inspan adapter status claude --project release-example
+      - name: Verify the final release wheel outside the checkout
+        run: python tools/check_distribution.py --dist-dir dist
       - name: Save the verified distributions
         id: distributions
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: inspan-${{ inputs.version }}
+          name: inspan-${{ needs.prepare.outputs.version }}
           path: dist/*
           if-no-files-found: error
           retention-days: 30

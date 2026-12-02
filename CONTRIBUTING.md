@@ -33,7 +33,7 @@ The [CLI reference](docs/cli.md) covers installed entry points and project selec
 | `adapters/` | Tool-specific connection instructions |
 | `docs/` | Data, execution, and workflow contracts; begin with the [index](docs/README.md) |
 | `tests/` | Core, filesystem, CLI, adapter, and workflow contract tests; test data in `tests/fixtures/` |
-| `tools/` | Distribution and tracked-file checks, GUI color token generation |
+| `tools/` | CI scope selection, release and distribution checks, tracked-file checks, GUI color token generation |
 | `.github/workflows/` | CI configuration |
 | `AGENTS.md`, `.agents/skills/`; `CLAUDE.md`, `.claude/skills/` | Codex and Claude Code entry points and skills for AI work on this repository (map of the docs, rules, checks) |
 | `guide/` | English/Korean guides and Pages source; not shipped; commands and links checked by tests |
@@ -69,6 +69,8 @@ python tools/check_distribution.py
 
 The wheel check builds from a temporary source copy, installs in a fresh virtual environment,
 compares packaged code/resources, checks the MIT metadata and bundled license text, and exercises the installed CLI outside the checkout.
+Use `--wheel path/to/inspan.whl` to verify an existing wheel without rebuilding it, or `--dist-dir dist` to select
+the single wheel in a distribution directory. These options are mutually exclusive.
 It may need network access for the build backend and declared dependencies. It does not publish a package.
 Add `--upgrade-from <git ref>` to also upgrade a project written by that ref's wheel in place
 ([release procedure](#release-procedure)). This upgrade check applies only between published releases.
@@ -89,14 +91,21 @@ real host only when you start them, and their reference runs and scorer are cove
 See [what the tests protect](tests/README.md) and the [CI configuration](.github/workflows/core.yml).
 
 Core CI runs for changes to product source, bundled contracts, tests, verification tools, package metadata,
-the license, runtime requirements, or the Core and publishing workflows. README, guide and branding edits run the
-[Pages checks](.github/workflows/pages.yml) without repeating the six-platform Core matrix.
-Both workflows can also be started manually. The Core path lists are checked against
+the license, runtime requirements, `.gitattributes`, or the Core and publishing workflows. README, guide and branding edits run the
+[Pages checks](.github/workflows/pages.yml). The Core path lists are checked against
 [the release gate's input list](tools/check_release_ci.py) by `test_release_ci`.
-The fast Core job uses the minimum supported Python version, 3.10, and checks documented commands and the
-release gate before the six-platform matrix starts.
-Each platform job first checks command parsing, native path round-trips, portable file writes and GUI startup
-connections, then runs the complete suite and installed-distribution checks.
+
+The changed paths select the Core scope:
+
+| Scope | Checks |
+| --- | --- |
+| Bundled docs, agent instructions or adapter instructions only | Fast harness and document/adapter contracts, plus an installed-wheel check on Linux |
+| General source or test changes | Complete suite on Linux with Python 3.10 and 3.14; native paths, encoding, filesystem and CLI checks on macOS and Windows with Python 3.14 |
+| Package version, Core/code/intake/AI modules, schemas, packaging, `.gitattributes`, CI tools or selected persistence/portability tests; manual Core run | Complete suite on Linux, macOS and Windows with Python 3.10 and 3.14 |
+
+The fast harness uses Python 3.10 and runs before the platform jobs. GUI tokens and browser modules run once.
+Core CI builds one source archive and its wheel; platform jobs install and verify that same wheel in fresh
+environments. A reduced scope passing does not satisfy the six-environment release gate.
 
 ## Preserve the contracts
 
@@ -137,9 +146,10 @@ fixtures are available from the Git repository. README links and images use publ
 
 ## Release procedure
 
-A maintainer decides when to publish a release. The checks below do not authorize publication. Each release uses a
-new package version; never replace files belonging to an already published version. A version covers the changes in
-that release, rather than advancing for every commit or build.
+A maintainer chooses a new package version and merges the release commit to `main` to publish a release.
+Successful full Core CI then starts the PyPI workflow automatically. Each release uses a new package version;
+never replace files belonging to an already published version. A version covers the changes in that release,
+rather than advancing for every commit or build.
 
 The package version has one source: `__version__` in [src/inspan/__init__.py](src/inspan/__init__.py).
 `pyproject.toml` reads that value through setuptools dynamic metadata, and the CLI imports the same value.
@@ -177,28 +187,28 @@ Complete these checks before publication:
    user-facing release notes for the GitHub Release body; the repository does not keep a separate changelog file.
 2. Set the chosen version in `src/inspan/__init__.py` and check `inspan --version`. Reinstall an editable development
    install with `python -m pip install -e .` after a version change so its installed metadata is refreshed too.
-3. Require successful `main` CI results covering the release's Core inputs: `harness-quick`, the six
-   macOS/Linux/Windows × Python 3.10/3.14 combinations, and `gui-assets`. A subsequent documentation-only commit
-   can use that result only while every Core input remains unchanged. Having a workflow file is not evidence
+3. Require successful `main` CI results covering the release's Core inputs: the fast harness, the six full
+   macOS/Linux/Windows × Python 3.10/3.14 combinations, shared distribution build, and GUI checks.
+   Reduced-scope runs and skipped platform jobs are not release evidence. Having a workflow file is not evidence
    that its jobs passed.
 4. Check and build the distributions from the repository root:
 
    ```bash
-   python tools/check_distribution.py
-   # If a previous published release exists, use its tag instead:
-   python tools/check_distribution.py --upgrade-from <previous-release-tag>
    python -m pip install build twine
    release_version=$(python -c 'import runpy; print(runpy.run_path("src/inspan/__init__.py")["__version__"])')
-   python -m build --sdist --wheel --outdir "dist/$release_version"
-   python -m twine check "dist/$release_version/"*
+   python -m build --outdir "dist/$release_version"
+   python tools/check_distribution.py --dist-dir "dist/$release_version"
+   # With a previous published release, use this instead of the check above:
+   python tools/check_distribution.py --dist-dir "dist/$release_version" --upgrade-from <previous-release-tag>
+   python -m twine check --strict "dist/$release_version/"*
    ```
 
-   Keep `release_version` set to this value for the publication commands below. The version-specific output
-   directory keeps artifacts for other releases out of the upload.
+   The version-specific output directory keeps artifacts for other releases out of the check.
+   `python -m build` builds the wheel from the source archive; the verifier installs that exact wheel.
    Inspect the source archive before uploading: it must not contain tests, local experiment results or credentials.
    The distribution check installs a wheel in a fresh environment and exercises the CLI. With `--upgrade-from`, it
    creates a project with the previous wheel, upgrades in place, then validates, checks repair and applies another change.
-   Compare published releases only. The wheel is built from the working tree: include needed untracked files under
+   Compare published releases only. The distributions are built from the working tree: include needed untracked files under
    `src/`, `schemas/`, `agents/`, `adapters/` and `docs/` in the release commit and rerun the check.
 5. Exercise both README quick starts and the installation/update instructions in the
    [English](guide/en/getting-started.md#install-update-and-uninstall) and
@@ -206,8 +216,11 @@ Complete these checks before publication:
 
 ### Publish through GitHub Actions
 
-Publication is an explicit maintainer action. The workflow runs only through **Run workflow** on `main`;
-commits and pull requests do not publish packages.
+The workflow starts after a successful **Core contracts** push or manual run on `main` and checks out that run's
+exact commit. It skips versions already present on PyPI. An unpublished version must have all six full platform
+jobs passing before publication. Pull requests do not publish packages.
+
+**Run workflow** on `main` remains available for a manual retry with an explicit version.
 
 Configure a PyPI Trusted Publisher with these exact values. For the first upload, use the account's
 **Publishing** page to add a pending publisher; later releases use the same publisher.
@@ -224,16 +237,16 @@ The workflow's publishing job uses the GitHub environment `pypi` and requests a 
 No PyPI API token secret is needed. The build job has no publishing permission; the publishing job downloads
 the exact artifact produced by the build job and does not check out or execute project source.
 
-1. Push the release commit to `main`. If it changes a Core input, wait for **Core contracts** to finish successfully.
-   The publishing workflow requires the latest `main` Core run, triggered by a push or manually, to be successful.
-   Its tested commit must be an ancestor of the release commit, and all [Core input paths](tools/check_release_ci.py) must have no changes
-   between those commits. Missing, unfinished or unsuccessful runs block publication; an older success cannot
-   replace the latest failed run. README, guide and branding-only changes can reuse the ancestor's result.
-   If no eligible run covers the release, start **Actions → Core contracts → Run workflow** on `main` and wait
-   for success. This also covers a push whose relevant changes were omitted by GitHub's path-filter file limit.
-2. Open **Actions → Publish to PyPI → Run workflow**, select `main`, and enter the package version, such as `1.0.0`.
-   The input must match `src/inspan/__init__.py`. The workflow checks the docs and installed distribution, builds
-   a source archive and a wheel from that archive, checks their contents, and smoke-tests the release wheel.
+1. Push the release commit with its new version to `main`. The version change selects the full Core matrix.
+   After it succeeds, **Publish to PyPI** checks that exact run and commit. Missing, unfinished, unsuccessful or
+   reduced-scope evidence blocks publication. If GitHub's path filter omitted the push, start
+   **Actions → Core contracts → Run workflow** on `main`; a successful manual Core run also starts publication.
+2. The publishing workflow checks whether the version already exists on PyPI. An existing version is skipped;
+   network or invalid-response errors stop the workflow. For an unpublished version, it checks the release gate,
+   builds a source archive and its wheel once, checks their contents, and verifies that wheel outside the checkout.
+   A manual **Publish to PyPI → Run workflow** retry requires a version matching `src/inspan/__init__.py` and the
+   latest main Core run to have completed the full matrix successfully. That tested commit must be an ancestor with unchanged
+   [Core input paths](tools/check_release_ci.py); an older success cannot replace a newer failed run.
 3. The publishing job uploads those verified files to PyPI. Confirm that both files appear on the release page,
    then install the published version in a fresh environment and exercise the quick start.
 4. Create the matching `v<version>` tag and GitHub Release at the workflow's commit. Use the prepared release notes

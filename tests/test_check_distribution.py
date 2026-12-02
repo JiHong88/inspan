@@ -7,7 +7,9 @@ files the wheel would carry are only a warning.
 """
 import _paths  # noqa: F401  (puts src/ first on sys.path)
 import ast
+from contextlib import ExitStack
 import io
+import json
 import os
 from pathlib import Path
 import shutil
@@ -17,6 +19,7 @@ import tempfile
 import textwrap
 import unittest
 from unittest.mock import patch
+import zipfile
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'tools'))
@@ -46,6 +49,125 @@ class GuiDataFilesTests(unittest.TestCase):
         self.assertEqual([name for name in names if name.endswith(('.py', '.pyc')) or '__pycache__' in name
                           or name.startswith('static/tests/')], [])
 
+
+class SuppliedWheelTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory(prefix='inspan-supplied-wheel-')
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name).resolve()
+        self.source = b"__version__ = '1.2.3'\n"
+        (self.root / 'src/inspan').mkdir(parents=True)
+        (self.root / 'src/inspan/__init__.py').write_bytes(self.source)
+        (self.root / 'LICENSE').write_bytes(b'MIT license text\n')
+        self.dist = self.root / 'release files'
+        self.dist.mkdir()
+        self.wheel = self.dist / 'inspan-1.2.3-py3-none-any.whl'
+        self.write_wheel()
+
+    def write_wheel(self, source=None):
+        with zipfile.ZipFile(self.wheel, 'w') as archive:
+            archive.writestr('inspan/__init__.py', self.source if source is None else source)
+            archive.writestr('inspan-1.2.3.dist-info/METADATA',
+                             'Metadata-Version: 2.4\nName: inspan\nVersion: 1.2.3\n'
+                             'License-Expression: MIT\nLicense-File: LICENSE\n')
+            archive.writestr('inspan-1.2.3.dist-info/licenses/LICENSE', b'MIT license text\n')
+
+    def run_check(self, argv):
+        def run(command, **kwargs):
+            output = 'inspan 1.2.3\n' if '--version' in command else b'{"role": "modeling"}'
+            return subprocess.CompletedProcess(command, 0, stdout=output)
+
+        stream = io.StringIO()
+        with ExitStack() as stack:
+            stack.enter_context(patch.object(check_distribution, 'ROOT', self.root))
+            stack.enter_context(patch.object(check_distribution, 'JOURNEY_MODULES', ()))
+            stack.enter_context(patch.object(check_tracked, 'check'))
+            stack.enter_context(patch.object(check_distribution.venv.EnvBuilder, 'create'))
+            stack.enter_context(patch.object(check_distribution, 'gui_smoke'))
+            build = stack.enter_context(patch.object(check_distribution, 'build_wheel', return_value=self.wheel))
+            upgrade = stack.enter_context(patch.object(check_distribution, 'upgrade_check', return_value={'status': 'passed'}))
+            process = stack.enter_context(patch.object(check_distribution.subprocess, 'run', side_effect=run))
+            stack.enter_context(patch('sys.stdout', stream))
+            check_distribution.main(argv)
+        return json.loads(stream.getvalue()), build, process, upgrade
+
+    def test_an_explicit_artifact_is_verified_and_installed_without_rebuilding(self):
+        original = self.wheel.read_bytes()
+        report, build, process, _ = self.run_check(['--wheel', str(self.wheel)])
+        build.assert_not_called()
+        commands = [call.args[0] for call in process.call_args_list]
+        installs = [command for command in commands if command[1:4] == ['-m', 'pip', 'install']]
+        self.assertEqual([command[4:] for command in installs], [[str(self.wheel)]])
+        self.assertTrue(any(command[1:] == ['-m', 'pip', 'check'] for command in commands))
+        self.assertEqual(self.wheel.read_bytes(), original)
+        self.assertEqual(report['matchedFiles'], 1)
+        self.assertEqual(report['status'], 'passed')
+
+    def test_a_distribution_directory_selects_its_wheel_and_ignores_the_source_archive(self):
+        (self.dist / 'inspan-1.2.3.tar.gz').write_bytes(b'source archive')
+        report, build, process, _ = self.run_check(['--dist-dir', str(self.dist)])
+        build.assert_not_called()
+        self.assertEqual(report['wheel'], self.wheel.name)
+        self.assertIn(str(self.wheel), process.call_args_list[0].args[0])
+
+    def test_no_artifact_option_preserves_the_local_build(self):
+        report, build, _, _ = self.run_check([])
+        build.assert_called_once()
+        self.assertEqual(build.call_args.args[0], self.root)
+        self.assertEqual(build.call_args.args[2], 'current')
+        self.assertEqual(report['status'], 'passed')
+
+    def test_the_supplied_artifact_is_also_used_for_the_upgrade_check(self):
+        report, build, _, upgrade = self.run_check(['--wheel', str(self.wheel), '--upgrade-from', 'v1.2.2'])
+        build.assert_not_called()
+        upgrade.assert_called_once()
+        self.assertEqual(upgrade.call_args.args[:2], ('v1.2.2', self.wheel))
+        self.assertEqual(report['upgrade'], {'status': 'passed'})
+
+    def test_supplied_artifacts_still_reject_source_mismatches_before_installation(self):
+        self.write_wheel(source=b"__version__ = '1.2.3'\nchanged = True\n")
+        with patch.object(check_distribution, 'ROOT', self.root), \
+                patch.object(check_tracked, 'check'), \
+                patch.object(check_distribution, 'build_wheel') as build, \
+                patch.object(check_distribution.subprocess, 'run') as process:
+            with self.assertRaisesRegex(RuntimeError, 'wheel content differs: inspan/__init__.py'):
+                check_distribution.main(['--wheel', str(self.wheel)])
+        build.assert_not_called()
+        process.assert_not_called()
+
+    def test_invalid_or_ambiguous_inputs_fail_before_building_or_installing(self):
+        empty = self.root / 'empty'
+        empty.mkdir()
+        multiple = self.root / 'multiple'
+        multiple.mkdir()
+        for name in ('first.whl', 'second.whl'):
+            (multiple / name).write_bytes(b'wheel')
+        wheel_directory = self.root / 'directory.whl'
+        wheel_directory.mkdir()
+        non_wheel = self.root / 'archive.tar.gz'
+        non_wheel.write_bytes(b'archive')
+        cases = [
+            ['--wheel', str(self.root / 'missing.whl')],
+            ['--wheel', str(non_wheel)],
+            ['--wheel', str(wheel_directory)],
+            ['--dist-dir', str(self.root / 'missing')],
+            ['--dist-dir', str(self.wheel)],
+            ['--dist-dir', str(empty)],
+            ['--dist-dir', str(multiple)],
+            ['--wheel', str(self.wheel), '--dist-dir', str(self.dist)],
+        ]
+        with patch.object(check_distribution, 'build_wheel') as build, \
+                patch.object(check_distribution.subprocess, 'run') as process, patch('sys.stderr', io.StringIO()):
+            for argv in cases:
+                with self.subTest(argv=argv), self.assertRaises(SystemExit) as error:
+                    check_distribution.main(argv)
+                self.assertEqual(error.exception.code, 2)
+        build.assert_not_called()
+        process.assert_not_called()
+
+    def test_relative_input_is_resolved_before_subprocesses_leave_the_checkout(self):
+        relative = Path(os.path.relpath(self.wheel, Path.cwd()))
+        self.assertEqual(check_distribution.select_wheel(relative), self.wheel)
 
 
 class WheelJourneyTests(unittest.TestCase):

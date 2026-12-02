@@ -165,17 +165,31 @@ check 해시 캐시(바뀐 check만 다시 검사), 기준 커밋과 비교한 `
 `__pycache__`·`*.pyc`(import나 다른 Python 버전의 `compileall`이 남긴 것), Python 모듈, `static/tests/`는 목록에 없다.
 설치본으로 다시 도는 테스트(`wheel_journeys`)는 CLI를 자식 프로세스로 띄우는 것(`CLI`·`execute`·`init_unbound`에 직접, 도우미·`setUp`을 거쳐 닿는 것)뿐이다.
 배포 검사는 wheel 메타데이터와 `__version__`의 일치, 콘솔 스크립트와 `python -m inspan`의 정확한 버전 출력도 확인한다.
+`--wheel PATH` 또는 `--dist-dir DIR`로 지정한 wheel은 재빌드하지 않고 검사한다. 두 선택지의 배타 조건,
+없는 파일·wheel이 없거나 여러 개인 폴더의 거부, 주어진 wheel을 실제로 설치하는지도 검사한다.
 `--upgrade-from GIT_REF`를 주면 해당 Git ref의 wheel로 프로젝트와 변경 이력을 만든 뒤 현재 wheel로 업데이트해 조회·복구 진단·추가 변경을 확인한다.
 `tools/check_tracked.py`는 `src`·`schemas`·`agents`·`adapters`·`docs`의 미추적 파일을 경고만 하고, Git 밖에서는 건너뛴다.
 
 `test_release_ci.py`는 임시 Git 저장소와 가짜 GitHub 응답으로 PyPI 배포의 Core CI 근거를 확인한다.
-최근 main push·수동 실행이 성공하고 테스트한 커밋이 조상이며 Core 입력이 같을 때만 통과한다.
+자동 배포는 지정한 Core 실행이 성공하고 배포 커밋이 그 실행의 커밋과 정확히 같아야 한다.
+수동 배포는 최근 main 실행이 성공하고, 테스트한 커밋이 조상이며 Core 입력이 같을 때만 통과한다.
+Linux·macOS·Windows × Python 3.10·3.14의 전체 검사 job 여섯 개가 모두 성공해야 한다.
+일부 환경의 축소 검사나 건너뛴 job은 전체 검사 성공으로 인정하지 않는다.
 README·가이드·로고만 바뀐 후속 커밋은 통과하지만, Core 경로의 수정·삭제·경로 밖 이동, 비조상 커밋,
-누락·실패·실행 중 결과는 거부한다. 최신 실패를 과거 성공으로 대신하지 않으며,
+누락·실패·실행 중 결과와 다른 저장소·워크플로의 실행은 거부한다. 최신 실패를 과거 성공으로 대신하지 않으며,
 Core 워크플로의 push·pull_request 경로 목록과 배포 검사 목록이 같은지도 확인한다.
 
-각 OS·Python 조합은 전체 검사 전에 명령 파싱, 출력된 명령의 경로·인용과 재실행, draft 캐시·생성 문서의
-파일 쓰기, GUI 시작 시 동시 연결을 짧게 검사한다. 이 단계가 실패하면 긴 전체 검사를 시작하지 않는다.
+`test_prepare_release.py`는 PyPI의 현재 버전 조회를 가짜 응답으로 검사한다. 이미 게시된 버전은 건너뛰고,
+404만 미게시로 판정하며, 잘못된 응답·네트워크 오류는 배포 가능으로 처리하지 않는다. 수동 입력 버전은 패키지 버전과 같아야 한다.
+
+`test_ci_plan.py`는 문서만 바뀐 경우의 축소 검사, 일반 소스 변경의 Linux 전체·다른 OS 핵심 검사,
+저장·플랫폼·패키징 변경의 여섯 전체 검사를 구분한다. push에 여러 커밋이 있거나 파일을 Core 밖으로 옮겨도
+전체 변경을 보며, PR은 merge base와 비교한다. 초기 push·없는 기준 커밋·체크아웃 불일치·알 수 없는 경로는
+전체 검사를 선택하고, 수동 Core 실행도 항상 전체 검사다.
+
+일반 변경의 macOS·Windows job은 명령 파싱, 출력된 명령의 경로·인용과 재실행, 문자 인코딩,
+파일 쓰기와 Git·CLI 동작을 검사한다. 전체 검사 job은 같은 사전 검사를 따로 반복하지 않는다.
+모든 플랫폼 job은 한 번 빌드한 같은 wheel을 설치하여 검사한다.
 
 `test_broken_records.py`는 `project_support.broken_project`(todolist 복사본에 깨진 레코드)로 조회가 깨진 레코드를 따로 보이고
 (`brokenRecords`, `BROKEN_RECORD`, `incomplete`, 보고서·렌더 자리표시, 모든 GUI GET 200) 쓰기는 거부하며, 진짜 `KeyError`는 `INTERNAL_ERROR`인지 확인한다.

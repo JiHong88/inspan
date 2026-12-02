@@ -1,4 +1,7 @@
-"""Build and test a wheel in a fresh venv outside the source checkout.
+"""Test a wheel in a fresh venv outside the source checkout.
+
+Without an input, build a wheel from a temporary source copy. `--wheel PATH` or `--dist-dir DIR`
+checks an existing wheel without rebuilding it, so CI and publication can use the same artifact.
 
 `--upgrade-from REF` also installs the wheel of a Git ref (for example `origin/main` or a release tag),
 writes a project with it, upgrades in place to this checkout's wheel and checks that the project still
@@ -87,10 +90,14 @@ def wheel_journeys(path):
 
 
 def gui_smoke(inspan, work, env):
-    """`inspan gui` from the wheel: serves index.html with a token and answers /api/project."""
+    """Initialize both adapters, then serve the wheel's GUI and read /api/project."""
     project = work / 'gui-project'
     project.mkdir()
-    subprocess.run([str(inspan), 'init', str(project)], cwd=work, env=env, check=True, capture_output=True, timeout=120)
+    subprocess.run([str(inspan), 'init', str(project), '--adapter', 'both'],
+                   cwd=work, env=env, check=True, capture_output=True, timeout=120)
+    for command in (['validate'], ['adapter', 'status', 'codex'], ['adapter', 'status', 'claude']):
+        subprocess.run([str(inspan), *command, '--project', str(project)],
+                       cwd=work, env=env, check=True, capture_output=True, timeout=120)
     server = subprocess.Popen([str(inspan), 'gui', '--project', str(project), '--port', '0', '--no-browser'],
                               cwd=work, env=env, stderr=subprocess.PIPE, text=True, encoding='utf-8')
     try:
@@ -190,10 +197,33 @@ def upgrade_check(ref, wheel, work, env, run):
     return {'from': ref, 'fromVersion': old_version, 'toVersion': new_version, 'status': 'passed'}
 
 
+def select_wheel(wheel=None, dist_dir=None):
+    """Resolve an explicit artifact before changing the subprocess working directory."""
+    if dist_dir is not None:
+        if not dist_dir.is_dir():
+            raise ValueError(f'Distribution directory does not exist: {dist_dir}')
+        wheels = sorted(dist_dir.glob('*.whl'))
+        if len(wheels) != 1:
+            raise ValueError(f'Expected exactly one wheel in {dist_dir}, found {len(wheels)}')
+        wheel = wheels[0]
+    if wheel is not None:
+        if wheel.suffix != '.whl' or not wheel.is_file():
+            raise ValueError(f'Wheel must be an existing .whl file: {wheel}')
+        return wheel.resolve()
+    return None
+
+
 def main(argv=None):
-    parser = argparse.ArgumentParser(description='Build and test a wheel in a fresh venv outside the source checkout.')
+    parser = argparse.ArgumentParser(description='Test a wheel in a fresh venv outside the source checkout.')
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument('--wheel', type=Path, help='verify this wheel without rebuilding it')
+    source.add_argument('--dist-dir', type=Path, help='verify the only wheel in this directory without rebuilding it')
     parser.add_argument('--upgrade-from', metavar='GIT_REF', help='also upgrade a project written by the wheel of this ref')
     arguments = parser.parse_args(argv)
+    try:
+        supplied_wheel = select_wheel(arguments.wheel, arguments.dist_dir)
+    except ValueError as error:
+        parser.error(str(error))
     upgrade_from = arguments.upgrade_from
     package_version = runpy.run_path(str(ROOT / 'src/inspan/__init__.py'))['__version__']
     check_tracked.check(ROOT)
@@ -207,7 +237,7 @@ def main(argv=None):
 
     with tempfile.TemporaryDirectory(prefix='inspan-wheel-check-') as directory:
         work = Path(directory).resolve()
-        wheel = build_wheel(ROOT, work, 'current', run)
+        wheel = supplied_wheel if supplied_wheel is not None else build_wheel(ROOT, work, 'current', run)
         # Source and distribution must carry exactly the same code/contracts.
         resources = 0
         with zipfile.ZipFile(wheel) as archive:
@@ -248,6 +278,7 @@ def main(argv=None):
         python = binary / ('python.exe' if os.name == 'nt' else 'python')
         suffix = '.exe' if os.name == 'nt' else ''
         run([python, '-m', 'pip', 'install', wheel], work)
+        run([python, '-m', 'pip', 'check'], work)
         # All entrypoints import the installed package, with no checkout on sys.path.
         run([python, '-c',
              'import pathlib, sys, inspan; from importlib.metadata import version; '
