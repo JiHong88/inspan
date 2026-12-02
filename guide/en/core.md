@@ -4,7 +4,7 @@ This page describes model records, the Proposal-to-Apply process, approval polic
 The examples assume an application initialized with Inspan and its `.inspan/` directory.
 For installation and initialization, see [getting started](getting-started.md).
 
-[Overview](README.md) · [한국어](../ko/core.md) · [Getting started](getting-started.md) · [Full file map](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md)
+[Overview](README.md) · [한국어](../ko/core.md) · [Getting started](getting-started.md) · [Full file map](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md)
 
 ## Contents
 
@@ -72,7 +72,7 @@ Reports also derive `standing` from lifecycle and open `x-inferred` questions:
 Blocking model questions appear in `questions`; non-blocking ones appear in `estimates`.
 [Scan and settlement](scan-workflow.md) explains how to answer them with `inspan answers`.
 
-See [data contracts](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md) for fields and relationships and [content schemas](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md) for content shapes.
+See [data contracts](https://github.com/hypeup-labs/inspan/blob/main/docs/contracts.md) for fields and relationships and [content schemas](https://github.com/hypeup-labs/inspan/blob/main/docs/content-schemas.md) for content shapes.
 
 ## Layers
 
@@ -87,7 +87,7 @@ See [data contracts](https://github.com/JiHong88/inspan/blob/main/docs/contracts
 | L6 Feature Specification | Exactly what happens and when? | Reject saving with an empty title |
 
 Do not invent content to fill every layer. Layers classify design and participate in approval policy; relationships can cross layers.
-The [type catalog](https://github.com/JiHong88/inspan/blob/main/schemas/type-catalog.json) lists recommended types. New projects bind built-in content schemas,
+The [type catalog](https://github.com/hypeup-labs/inspan/blob/main/schemas/type-catalog.json) lists recommended types. New projects bind built-in content schemas,
 including required acceptance criteria for L2 and L6.
 
 ## Change processing
@@ -142,7 +142,7 @@ promotion, deprecation, trash, or hold operations. See [draft states and settlem
 An Edge's `from` depends on its `to`. When the target rule changes, confirmed relationships identify dependent review candidates.
 `related_to` does not propagate impact; `watchPaths` narrows the first connection to relevant content paths.
 Confirming an existing suggested relationship can add its source as a review candidate without propagating that confirmation to dependents.
-The [impact contract](https://github.com/JiHong88/inspan/blob/main/docs/impact-review.md) defines the exact candidate and disposition rules.
+The [impact contract](https://github.com/hypeup-labs/inspan/blob/main/docs/impact-review.md) defines the exact candidate and disposition rules.
 
 ## Approval policy
 
@@ -175,7 +175,7 @@ Keeping a design term after removing its spelling from code uses a Proposal for 
 An AI-approved retention appears as `design kept` in the decision feed.
 
 Approval is bound to `requestHash`. Preparation does not freeze the model. Before application, the Core re-evaluates the request
-against the current state. See [approval policy](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md) and [Apply Engine](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md).
+against the current state. See [approval policy](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md) and [Apply Engine](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md).
 
 ## Interruptions and recovery
 
@@ -194,8 +194,8 @@ Normal commands detect unfinished operations and require recovery.
 
 Recovery handles unfinished execution; rollback handles committed changes. Erasure has its own journal.
 These operations concern design data. They do not restore application source, databases, or external test environments.
-See [recovery](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md), [rollback](https://github.com/JiHong88/inspan/blob/main/docs/rollback.md), [repair](https://github.com/JiHong88/inspan/blob/main/docs/repair.md), and
-[deletion and restoration](https://github.com/JiHong88/inspan/blob/main/docs/node-restructuring.md).
+See [recovery](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md), [rollback](https://github.com/hypeup-labs/inspan/blob/main/docs/rollback.md), [repair](https://github.com/hypeup-labs/inspan/blob/main/docs/repair.md), and
+[deletion and restoration](https://github.com/hypeup-labs/inspan/blob/main/docs/node-restructuring.md).
 
 Rejections remain recorded. For `NAME.prepared.json`, the decision slot is `NAME.approval.json`.
 A rejection there prevents application of that named request. Prepare a new Proposal name to propose again.
@@ -237,29 +237,29 @@ Git is optional for design changes, but checks that depend on Git history have r
 | `report/` | Views, reports, remaining work | Core and code evidence |
 
 Packages live under `src/inspan/`. The general dependency direction is CLI/GUI → report/intake/code/ai → Core.
-The [architecture map](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md) explains local imports and exceptions.
+The [architecture map](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md) explains local imports and exceptions.
 Root `schemas/`, `agents/`, `adapters/`, and `docs/` ship with the Python package. Guides are read from the checkout or Pages site.
 
 ## Implementation entry points
 
 | Change | Entry file / API | Also check |
 | --- | --- | --- |
-| CLI command or option | [cli/main.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/main.py), `main` | Command-family module, [CLI contract](https://github.com/JiHong88/inspan/blob/main/docs/cli.md), `test_cli*` |
-| Proposal operations | [proposal_compiler.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/proposal_compiler.py), `compile_proposal` | `validate_proposal.py`, [compiler contract](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md), IDs and references |
-| Approval rules | [approval.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/approval.py), `approval_requirement` | `apply_engine.approval_for`, CLI and GUI effects |
-| Prepare, apply, recover | [apply_engine.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/apply_engine.py), `prepare_apply`, `apply_changeset`, `recover_transaction` | Hashes, journals, conflicts, [apply contract](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md) |
-| Store reads and locks | [model_store.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/model_store.py), `project_access` | Query functions and all store access |
-| Content validation | [content_validation.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/content_validation.py), `ContentValidator` | Schemas, initialization, existing models |
-| Implementation and coverage | [implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) | Artifacts, observations, [code contract](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md) |
-| Finish a task | [cli/finish.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/finish.py), `run` | `cli/fix.py`, `report/scope_gate.py` |
-| Remaining-work reports | [open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py), `open_items` | GUI, CI, finish consumers |
-| AI decision records | [ai_decisions.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/ai_decisions.py), `effective_decider`, `decision_feed` | Approval, observations, review records |
-| Host instructions | [agents/README.md](https://github.com/JiHong88/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/agent_adapter.py) | Briefs, adapters, [behavior evals](https://github.com/JiHong88/inspan/blob/main/docs/evals.md) |
-| GUI or rendered views | [GUI guide](gui.md), [view_renderer.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/view_renderer.py) | Response contracts and [rendering contract](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md) |
-| Generated documents | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py), `write_generated_docs` | Marker Artifacts, docs gate, [generated-doc guide](generated-docs.md) |
+| CLI command or option | [cli/main.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/main.py), `main` | Command-family module, [CLI contract](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md), `test_cli*` |
+| Proposal operations | [proposal_compiler.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/proposal_compiler.py), `compile_proposal` | `validate_proposal.py`, [compiler contract](https://github.com/hypeup-labs/inspan/blob/main/docs/proposal-compiler.md), IDs and references |
+| Approval rules | [approval.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/approval.py), `approval_requirement` | `apply_engine.approval_for`, CLI and GUI effects |
+| Prepare, apply, recover | [apply_engine.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/apply_engine.py), `prepare_apply`, `apply_changeset`, `recover_transaction` | Hashes, journals, conflicts, [apply contract](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md) |
+| Store reads and locks | [model_store.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/model_store.py), `project_access` | Query functions and all store access |
+| Content validation | [content_validation.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/content_validation.py), `ContentValidator` | Schemas, initialization, existing models |
+| Implementation and coverage | [implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) | Artifacts, observations, [code contract](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md) |
+| Finish a task | [cli/finish.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/finish.py), `run` | `cli/fix.py`, `report/scope_gate.py` |
+| Remaining-work reports | [open_items.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/open_items.py), `open_items` | GUI, CI, finish consumers |
+| AI decision records | [ai_decisions.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/ai_decisions.py), `effective_decider`, `decision_feed` | Approval, observations, review records |
+| Host instructions | [agents/README.md](https://github.com/hypeup-labs/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/agent_adapter.py) | Briefs, adapters, [behavior evals](https://github.com/hypeup-labs/inspan/blob/main/docs/evals.md) |
+| GUI or rendered views | [GUI guide](gui.md), [view_renderer.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/view_renderer.py) | Response contracts and [rendering contract](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md) |
+| Generated documents | [generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py), `write_generated_docs` | Marker Artifacts, docs gate, [generated-doc guide](generated-docs.md) |
 
 Keep contract docs, architecture, and both language guides aligned with behavior changes.
-Package versions follow the [release procedure](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure).
+Package versions follow the [release procedure](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md#release-procedure).
 Stored data uses `schemaVersion: "0.0.1"` independently; schema files live directly in `schemas/`.
 
 ## Validation results

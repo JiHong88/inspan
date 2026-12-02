@@ -3,7 +3,7 @@
 Inspan 저장소를 수정할 때 참조할 소스 파일, 계약 문서, 검증 명령과 문서 사이트 설정을 정리합니다.
 별도 폴더가 표시된 경우를 제외하면 명령은 Inspan 저장소 루트에서 실행합니다.
 
-[목차](README.md) · [English](../en/development.md) · [전체 아키텍처](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md)
+[목차](README.md) · [English](../en/development.md) · [전체 아키텍처](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md)
 
 ## 참조 문서
 
@@ -23,15 +23,15 @@ Inspan 저장소를 수정할 때 참조할 소스 파일, 계약 문서, 검증
 
 | 바꾸려는 것 | 시작 파일 | 함께 확인할 계약·검증 |
 | --- | --- | --- |
-| CLI 이름·옵션·출력 | [cli/main.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/main.py), 명령별 모듈 | [CLI 계약](https://github.com/JiHong88/inspan/blob/main/docs/cli.md), `test_cli*`, 문서 명령 검사 |
-| Proposal 해석 | [proposal_compiler.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/proposal_compiler.py) | [컴파일 계약](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md), 참조·승인·영향 테스트 |
-| 승인·저널·복구 | [approval.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/approval.py), [apply_engine.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/apply_engine.py) | [승인](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md), [apply](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md), 장애·복구 테스트 |
-| 등록·연결·구현 확인 | [implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) | [코드 연결](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md), Artifact·finish·coverage 테스트 |
-| 설계 지연 | [design_lag.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/design_lag.py), [not_in_code.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/not_in_code.py) | `test_design_lag`, `test_not_in_code`, `test_lag_surfaces` |
-| 생성 문서 | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) | [View 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md), `test_generated_docs`, `test_docs_surfaces` |
-| GUI API·화면 | [gui/server.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/server.py), `gui/static/` | [GUI 가이드](gui.md), Python 응답 검사, 브라우저 계약 표본 |
-| AI 지침·adapter | [agents/README.md](https://github.com/JiHong88/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/agent_adapter.py) | 문서 예산·구역 검사와 [호스트 eval](https://github.com/JiHong88/inspan/blob/main/docs/evals.md) |
-| 문서 사이트 | [mkdocs.yml](https://github.com/JiHong88/inspan/blob/main/mkdocs.yml), [테마](https://github.com/JiHong88/inspan/blob/main/docs_theme/main.html), [스타일](../assets/guide.css), [그림 렌더](../assets/guide.js) | 아래 빌드·링크·브라우저 확인 |
+| CLI 이름·옵션·출력 | [cli/main.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/main.py), 명령별 모듈 | [CLI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md), `test_cli*`, 문서 명령 검사 |
+| Proposal 해석 | [proposal_compiler.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/proposal_compiler.py) | [컴파일 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/proposal-compiler.md), 참조·승인·영향 테스트 |
+| 승인·저널·복구 | [approval.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/approval.py), [apply_engine.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/apply_engine.py) | [승인](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md), [apply](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md), 장애·복구 테스트 |
+| 등록·연결·구현 확인 | [implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) | [코드 연결](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md), Artifact·finish·coverage 테스트 |
+| 설계 지연 | [design_lag.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/design_lag.py), [not_in_code.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/not_in_code.py) | `test_design_lag`, `test_not_in_code`, `test_lag_surfaces` |
+| 생성 문서 | [generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py) | [View 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md), `test_generated_docs`, `test_docs_surfaces` |
+| GUI API·화면 | [gui/server.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/server.py), `gui/static/` | [GUI 가이드](gui.md), Python 응답 검사, 브라우저 계약 표본 |
+| AI 지침·adapter | [agents/README.md](https://github.com/hypeup-labs/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/agent_adapter.py) | 문서 예산·구역 검사와 [호스트 eval](https://github.com/hypeup-labs/inspan/blob/main/docs/evals.md) |
+| 문서 사이트 | [mkdocs.yml](https://github.com/hypeup-labs/inspan/blob/main/mkdocs.yml), [테마](https://github.com/hypeup-labs/inspan/blob/main/docs_theme/main.html), [스타일](../assets/guide.css), [그림 렌더](../assets/guide.js) | 아래 빌드·링크·브라우저 확인 |
 
 의존 방향은 대체로 CLI·GUI → report·intake·code·ai → Core입니다.
 의미 판단은 host AI, 결정적 검사는 Core가 맡습니다. CLI나 GUI에 별도 승인 규칙을 만들지 않습니다.
@@ -39,13 +39,13 @@ JSON이 설계의 쓰기 원본이고 View·HTML·보고서는 파생 표현입�
 
 ## 버전 관리
 
-패키지 버전은 [`src/inspan/__init__.py`](https://github.com/JiHong88/inspan/blob/main/src/inspan/__init__.py)의
+패키지 버전은 [`src/inspan/__init__.py`](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/__init__.py)의
 `__version__` 한 곳에서 관리합니다. setuptools는 배포 파일을 만들 때 이 값을 읽고, `inspan --version`도 같은 값을 보여 줍니다.
 
 호환되는 수정은 patch, 호환되는 기능 추가는 minor, 호환성을 깨는 변경은 major를 올립니다.
 배포한 패키지 버전은 재사용하지 않습니다. Git 릴리스 태그 `v<패키지 버전>`은 스키마를 포함한 해당 소스를 가리킵니다.
 
-검사와 게시는 [배포 절차](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure)를 따릅니다.
+검사와 게시는 [배포 절차](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md#release-procedure)를 따릅니다.
 
 스키마 파일은 `schemas/` 바로 아래에 둡니다. 저장 기록의 `schemaVersion`은 별개이며 현재 `0.0.1`입니다.
 패키지를 배포한다고 자동으로 올리지 않습니다. 다른 데이터 형식을 지원하려면 기존 기록의 호환성과 변환 경로를 별도로 정해야 합니다.
@@ -57,9 +57,9 @@ JSON이 설계의 쓰기 원본이고 View·HTML·보고서는 파생 표현입�
 `--list`로 범위를 확인하고 `--group host`처럼 일부만 고를 수 있습니다. 결과는 Git에서 제외되는 `runs/harness-quick/`에 남습니다.
 
 이 명령은 실제 LLM을 호출하지 않으며, 통과가 LLM의 지침 준수나 전체 Core 동작을 보장하지 않습니다.
-검사 목록과 한계는 [빠른 하네스 점검](https://github.com/JiHong88/inspan/blob/main/tests/README.md#빠른-하네스-점검)을 참고합니다.
+검사 목록과 한계는 [빠른 하네스 점검](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md#빠른-하네스-점검)을 참고합니다.
 
-개발 환경은 [CONTRIBUTING](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md)을 따릅니다.
+개발 환경은 [CONTRIBUTING](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md)을 따릅니다.
 Python 테스트는 형제 테스트 모듈을 import하므로 문서의 개별 모듈 검사는 `tests/`에서 실행합니다.
 
 ```bash
@@ -133,7 +133,7 @@ PowerShell에서는 `.venv-docs\Scripts\python.exe`를 사용합니다.
 3. **Documentation site** workflow의 build·deploy 결과를 확인합니다. 필요하면 main에서 수동 실행할 수 있습니다.
 4. 성공한 deployment의 URL에서 영어·한국어 메뉴, 검색, 모바일 화면을 확인합니다.
 
-배포 주소는 [Inspan 문서 사이트](https://JiHong88.github.io/inspan/)입니다.
+배포 주소는 [Inspan 문서 사이트](https://hypeup-labs.github.io/inspan/)입니다.
 설정 파일이 있다는 것과 실제 배포 성공은 다릅니다. Pages 사용 가능 여부와 저장소 설정은 GitHub 계정·플랜에 따릅니다.
 다른 계정이나 저장소로 옮기면 `site_url`, `repo_url`, 가이드의 GitHub 소스 링크를 함께 수정합니다.
 
@@ -153,5 +153,5 @@ PR에서는 문서 테스트와 strict 빌드만 실행합니다. main push·mai
 | 좁은 화면 | 본문이 넘치지 않고 넓은 표·그림은 스크롤 가능 |
 | 브라우저 동작 | 한국어·영어 검색과 다이어그램 동작 |
 
-새 계약 문서는 [docs/README.md](https://github.com/JiHong88/inspan/blob/main/docs/README.md)에 연결합니다. 배포 workflow 성공만으로 제품 런타임의 전체 테스트가
+새 계약 문서는 [docs/README.md](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md)에 연결합니다. 배포 workflow 성공만으로 제품 런타임의 전체 테스트가
 통과했다고 보고하지 않습니다. 제품 검증은 별도의 Core contracts workflow가 맡습니다.

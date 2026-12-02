@@ -69,7 +69,7 @@ inspan bulk ledger init design/document-index.json --project . --out design/docu
 
 분류는 `design`, `reference`, `exclude` 중 하나입니다. `reviewer`는 실제 분류한 사람으로 바꿉니다.
 문서 index는 코드 scan index와 달라 skeleton을 요구하지 않습니다. AI 결정 모드에서의 분류 조건은
-[대량 입력 계약](https://github.com/JiHong88/inspan/blob/main/docs/bulk-input.md)을 참고합니다.
+[대량 입력 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/bulk-input.md)을 참고합니다.
 
 장부에서 작은 묶음의 원문을 추출합니다. `--path`는 index 안의 경로이며, 분량이 크면 더 좁게 지정합니다.
 
@@ -187,5 +187,5 @@ inspan decisions
 읽지 않은 AI 활동은 `notifications`로 요약하고, 처리할 작업 수는 `activity`로 확인합니다. 읽지 않은 알림은 `loop`·`merge` 게이트를 막지 않습니다. 명시적 `--fail-on any`나 `cutover` 검사는 읽지 않은 결정을 포함하므로 확인이 필요할 수 있습니다.
 `inspan open-items --category decisions` 또는 `--details`로 전체 알림을 읽을 수 있으며, 기록은 자동 확인·삭제하지 않습니다.
 
-상세 조건은 [승인 계약](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md),
-프리셋 값은 [초기화 구현](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/project.py)을 참고합니다.
+상세 조건은 [승인 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md),
+프리셋 값은 [초기화 구현](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/project.py)을 참고합니다.

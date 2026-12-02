@@ -4,7 +4,7 @@
 예시는 Inspan을 초기화하여 `.inspan/` 디렉터리가 있는 앱을 기준으로 합니다.
 설치와 초기화는 [시작하기](getting-started.md)를 참고하세요.
 
-[가이드 목차](README.md) · [English](../en/core.md) · [시작하기](getting-started.md) · [전체 파일 색인](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md)
+[가이드 목차](README.md) · [English](../en/core.md) · [시작하기](getting-started.md) · [전체 파일 색인](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md)
 
 ## 목차
 
@@ -75,7 +75,7 @@ Node에는 영구 ID(`n_…`), 읽기용 key(`DOM-003` 같은 별칭), 내용(`c
 차단 질문은 `questions`, 비차단 질문은 `estimates` 범주에 표시합니다.
 `inspan answers`로 답하는 절차는 [스캔과 초안 정리](scan-workflow.md)에 있습니다.
 
-필드와 허용 관계는 [데이터 계약](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md), 내용 모양은 [Content Schema](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md)에 있습니다.
+필드와 허용 관계는 [데이터 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/contracts.md), 내용 모양은 [Content Schema](https://github.com/hypeup-labs/inspan/blob/main/docs/content-schemas.md)에 있습니다.
 
 ## 레이어
 
@@ -92,7 +92,7 @@ Node에는 영구 ID(`n_…`), 읽기용 key(`DOM-003` 같은 별칭), 내용(`c
 | L6 Feature Specification | 정확히 언제 무엇이 일어나는가? | 빈 제목으로 저장하면 거부한다는 인수 조건 |
 
 모든 레이어를 억지로 채울 필요는 없습니다. 레이어는 **분류와 승인 정책의 단위**이며 관계는 레이어를 건너갑니다.
-권장 Node 유형은 [type catalog](https://github.com/JiHong88/inspan/blob/main/schemas/type-catalog.json)에 있습니다.
+권장 Node 유형은 [type catalog](https://github.com/hypeup-labs/inspan/blob/main/schemas/type-catalog.json)에 있습니다.
 새 프로젝트는 내장 내용 스키마를 연결하므로 L2·L6에는 인수 조건 같은 필수 내용이 필요합니다.
 
 ## 변경 처리
@@ -137,7 +137,7 @@ sequenceDiagram
 
 `inspan change`가 검증·compile·prepare와 허용되는 apply를 묶습니다.
 승인이 필요하면 종료 코드 4로 멈추며 출력된 명령을 따라 이어갑니다.
-직접 실행해 보려면 [lite 작업 흐름](https://github.com/JiHong88/inspan/blob/main/docs/lite-workflow.md)을 읽으세요.
+직접 실행해 보려면 [lite 작업 흐름](https://github.com/hypeup-labs/inspan/blob/main/docs/lite-workflow.md)을 읽으세요.
 
 draft Node는 open-items의 `drafts` 범주에 표시하며, 승격·폐기·삭제하면 이 범주에서 빠집니다.
 유효하게 보류한 draft는 `held`로 표시하고 drafts 게이트를 실패시키지 않습니다.
@@ -151,7 +151,7 @@ Edge의 `from`이 `to`에 기댑니다.
 영향 전파에는 confirmed 관계를 쓰고 `related_to`는 제외합니다. `watchPaths`는 첫 연결에서 내용 경로를 좁힙니다.
 
 기존 suggested 관계를 확정하면 출발 Node가 검토 후보가 될 수 있지만, 그 확정만으로 종속 Node까지 전파하지는 않습니다.
-후보마다 고칠지, 이미 맞는지, 더 확인할지 판단하는 것이 [영향 검토](https://github.com/JiHong88/inspan/blob/main/docs/impact-review.md)입니다.
+후보마다 고칠지, 이미 맞는지, 더 확인할지 판단하는 것이 [영향 검토](https://github.com/hypeup-labs/inspan/blob/main/docs/impact-review.md)입니다.
 
 ## 승인 정책
 
@@ -184,7 +184,7 @@ AI 결정은 `inspan decisions`, 사후 검토는 `inspan change-review`에서 �
 승인은 `requestHash`라는 요청 식별 해시에 묶입니다. 준비 뒤 모델이나 요청이 바뀌면 그대로 적용할 수 없을 수 있습니다.
 Core는 적용 직전에 다시 계산해 승인한 내용과 같은지 확인합니다.
 
-정확한 예외·프리셋·판정은 [승인 정책](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md)과 [Apply Engine](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md)에 있습니다.
+정확한 예외·프리셋·판정은 [승인 정책](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md)과 [Apply Engine](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md)에 있습니다.
 
 ## 중단과 복구
 
@@ -204,8 +204,8 @@ Core는 파일을 바꾸기 전에 복구용 **저널**에 변경 전후 정보�
 복구는 **미완료 실행**, rollback은 **완료된 변경**을 다룹니다. 영구 삭제는 별도 저널을 사용합니다.
 
 이 작업은 설계 데이터를 다루며 앱 소스·데이터베이스·외부 테스트 환경을 되돌리는 기능은 아닙니다.
-[복구](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md), [rollback](https://github.com/JiHong88/inspan/blob/main/docs/rollback.md), [repair](https://github.com/JiHong88/inspan/blob/main/docs/repair.md),
-[삭제·복원](https://github.com/JiHong88/inspan/blob/main/docs/node-restructuring.md)을 참고하세요.
+[복구](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md), [rollback](https://github.com/hypeup-labs/inspan/blob/main/docs/rollback.md), [repair](https://github.com/hypeup-labs/inspan/blob/main/docs/repair.md),
+[삭제·복원](https://github.com/hypeup-labs/inspan/blob/main/docs/node-restructuring.md)을 참고하세요.
 
 GUI에서 거부한 기록도 보존합니다. `NAME.prepared.json`의 결정 자리는 `NAME.approval.json`입니다.
 그 자리에 거부가 있으면 같은 이름의 요청을 적용할 수 없습니다. 다시 제안하려면 새 Proposal 이름으로 준비합니다.
@@ -252,31 +252,31 @@ my-app/
 | `tests/` · `tools/` | 동작 검사와 개발 도구 | 소스·문서·배포물 |
 
 의존 방향은 대체로 CLI·GUI → report·intake·code·ai → Core입니다.
-함수 안의 지연 import 등 예외는 [아키텍처 모듈 지도](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md#4-소스-모듈-구조)에 설명합니다.
+함수 안의 지연 import 등 예외는 [아키텍처 모듈 지도](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md#4-소스-모듈-구조)에 설명합니다.
 Core 코드·스키마·계약 문서·AI 지침은 설치 패키지에 포함되며, `guide/`는 소스 체크아웃이나 GitHub Pages에서 읽습니다.
 
 ## 구현 진입점
 
-아래 표는 핵심 경로입니다. 모든 파일은 [아키텍처 §6](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md#6-파일별-역할과-연결)에 있습니다.
+아래 표는 핵심 경로입니다. 모든 파일은 [아키텍처 §6](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md#6-파일별-역할과-연결)에 있습니다.
 
 | 하고 싶은 일 | 시작 파일·API | 이어서 볼 곳과 변경 영향 |
 | --- | --- | --- |
-| 명령이나 옵션 변경 | [cli/main.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/main.py) `main` | 명령별 `cli/*.py`, [CLI 계약](https://github.com/JiHong88/inspan/blob/main/docs/cli.md), `test_cli*` |
-| 제안을 연산으로 바꾸기 | [proposal_compiler.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/proposal_compiler.py) `compile_proposal` | `validate_proposal.py`, [컴파일 계약](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md); ID·참조·영향 후보 |
-| 승인 조건 변경 | [approval.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/approval.py) `approval_requirement` | `apply_engine.approval_for`, [승인 계약](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md); CLI·GUI 모두 영향 |
-| 준비·적용·복구 변경 | [apply_engine.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/apply_engine.py) `prepare_apply`, `apply_changeset`, `recover_transaction` | `model_store.py`, [적용 계약](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md); 저널·해시·충돌 |
-| 저장소 읽기·잠금 변경 | [model_store.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/model_store.py) `project_access` | `core/query.py`, 저장소 접근 테스트; 읽기·쓰기 전체 영향 |
-| 내용 검증 변경 | [content_validation.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/content_validation.py) `ContentValidator` | `schemas/`, [내용 계약](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md); 초기 설정과 기존 모델 |
-| 코드 연결 검사 변경 | [implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) `implementation_check`, `node_coverage` | Artifact·관찰, [코드 연결 계약](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md) |
-| 구현 마무리 변경 | [cli/finish.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/finish.py) `run` | `cli/fix.py`, `report/scope_gate.py`, [구현 흐름](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md) |
-| 남은 일 표시 변경 | [open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py) `open_items` | GUI·CI·finish가 함께 읽음, [남은 일 계약](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md) |
-| AI 결정 기록 변경 | [ai_decisions.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/ai_decisions.py) `effective_decider`, `decision_feed` | 승인·관찰·검토 기록과 사람의 확인 |
-| AI에게 주는 지침 변경 | [agents/README.md](https://github.com/JiHong88/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/agent_adapter.py) | 역할 brief·전체 지침·adapter, [호스트 행동 평가](https://github.com/JiHong88/inspan/blob/main/docs/evals.md) |
-| 화면이나 문서 출력 변경 | [GUI 가이드](gui.md), [view_renderer.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/view_renderer.py) | 화면 API와 [View 출력 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md) |
-| 저장소 문서를 모델에서 생성 | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) `write_generated_docs` | 표지 Artifact, `render --doc`, open-items `docs`, [생성 문서](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서) |
+| 명령이나 옵션 변경 | [cli/main.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/main.py) `main` | 명령별 `cli/*.py`, [CLI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md), `test_cli*` |
+| 제안을 연산으로 바꾸기 | [proposal_compiler.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/proposal_compiler.py) `compile_proposal` | `validate_proposal.py`, [컴파일 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/proposal-compiler.md); ID·참조·영향 후보 |
+| 승인 조건 변경 | [approval.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/approval.py) `approval_requirement` | `apply_engine.approval_for`, [승인 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md); CLI·GUI 모두 영향 |
+| 준비·적용·복구 변경 | [apply_engine.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/apply_engine.py) `prepare_apply`, `apply_changeset`, `recover_transaction` | `model_store.py`, [적용 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md); 저널·해시·충돌 |
+| 저장소 읽기·잠금 변경 | [model_store.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/model_store.py) `project_access` | `core/query.py`, 저장소 접근 테스트; 읽기·쓰기 전체 영향 |
+| 내용 검증 변경 | [content_validation.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/content_validation.py) `ContentValidator` | `schemas/`, [내용 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/content-schemas.md); 초기 설정과 기존 모델 |
+| 코드 연결 검사 변경 | [implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) `implementation_check`, `node_coverage` | Artifact·관찰, [코드 연결 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md) |
+| 구현 마무리 변경 | [cli/finish.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/finish.py) `run` | `cli/fix.py`, `report/scope_gate.py`, [구현 흐름](https://github.com/hypeup-labs/inspan/blob/main/docs/implementation-workflow.md) |
+| 남은 일 표시 변경 | [open_items.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/open_items.py) `open_items` | GUI·CI·finish가 함께 읽음, [남은 일 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md) |
+| AI 결정 기록 변경 | [ai_decisions.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/ai_decisions.py) `effective_decider`, `decision_feed` | 승인·관찰·검토 기록과 사람의 확인 |
+| AI에게 주는 지침 변경 | [agents/README.md](https://github.com/hypeup-labs/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/agent_adapter.py) | 역할 brief·전체 지침·adapter, [호스트 행동 평가](https://github.com/hypeup-labs/inspan/blob/main/docs/evals.md) |
+| 화면이나 문서 출력 변경 | [GUI 가이드](gui.md), [view_renderer.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/view_renderer.py) | 화면 API와 [View 출력 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md) |
+| 저장소 문서를 모델에서 생성 | [generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py) `write_generated_docs` | 표지 Artifact, `render --doc`, open-items `docs`, [생성 문서](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md#생성-문서) |
 
 소스 동작을 바꾸면 해당 계약 문서·아키텍처·가이드를 함께 맞춥니다.
-패키지 버전은 [배포 절차](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure)를 따릅니다.
+패키지 버전은 [배포 절차](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md#release-procedure)를 따릅니다.
 저장 데이터는 별개인 `schemaVersion: "0.0.1"`을 사용하며, 스키마 파일은 `schemas/` 바로 아래에 둡니다.
 
 ## 검증 결과
@@ -290,9 +290,9 @@ Core 코드·스키마·계약 문서·AI 지침은 설치 패키지에 포함�
 | `finish`의 `done` | 해당 작업의 구현 인계 조건 | 별도로 보고되는 프로젝트 전체의 남은 일 |
 
 코드 연결과 완료 판정은 [코드 연결 가이드](code-linking.md)에서 이어집니다.
-GUI는 [화면 가이드](gui.md), 전체 명령과 종료 코드는 [CLI 계약](https://github.com/JiHong88/inspan/blob/main/docs/cli.md)에 있습니다.
+GUI는 [화면 가이드](gui.md), 전체 명령과 종료 코드는 [CLI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md)에 있습니다.
 
-Inspan 자체의 문서·코드를 고쳤다면 [검증 안내](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md)와 [테스트 지도](https://github.com/JiHong88/inspan/blob/main/tests/README.md)를 따릅니다.
+Inspan 자체의 문서·코드를 고쳤다면 [검증 안내](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md)와 [테스트 지도](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md)를 따릅니다.
 문서 기본 검사는 `tests/` 디렉터리에서 실행합니다.
 
 ```bash

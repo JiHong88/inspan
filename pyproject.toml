@@ -13,9 +13,9 @@ requires-python = ">=3.10"
 dependencies = ["jsonschema>=4.18,<5", "rfc3339-validator>=0.1.4"]
 
 [project.urls]
-Repository = "https://github.com/JiHong88/inspan"
-Issues = "https://github.com/JiHong88/inspan/issues"
-Documentation = "https://jihong88.github.io/inspan/"
+Repository = "https://github.com/hypeup-labs/inspan"
+Issues = "https://github.com/hypeup-labs/inspan/issues"
+Documentation = "https://hypeup-labs.github.io/inspan/"
 
 [project.scripts]
 inspan = "inspan.cli.main:main"

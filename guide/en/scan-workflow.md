@@ -180,7 +180,7 @@ inspan open-items --fail-on cutover --ledger design/scan/ledger-3.json --index d
 
 Inspect estimate ratios, file coverage, slot fill, quality findings, and audit state in the output.
 Defaults include at most 10% estimates overall, no estimates in L0–L2, at least 98% file coverage, and 100% slot fill.
-The [contract](https://github.com/JiHong88/inspan/blob/main/docs/scan-workflow.md) lists all thresholds.
+The [contract](https://github.com/hypeup-labs/inspan/blob/main/docs/scan-workflow.md) lists all thresholds.
 
 A person starts the sample, reads each sampled Node and its evidence, and records a verdict.
 Replace `reviewer` with the actual reviewer and `EX-001` with a key or ID from the sample:

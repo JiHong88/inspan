@@ -263,7 +263,7 @@ class DocumentLinkTests(unittest.TestCase):
     def test_guide_github_source_links_resolve_in_the_checkout(self):
         # Pages cannot resolve a relative link outside docs_dir. Those source links use GitHub URLs,
         # but must still point to a real file in this checkout rather than escape the local link check.
-        prefix = 'https://github.com/JiHong88/inspan/blob/main/'
+        prefix = 'https://github.com/hypeup-labs/inspan/blob/main/'
         checked = 0
         for path in (ROOT / 'guide').rglob('*.md'):
             text = CODE_SPAN.sub('code', ANY_FENCE.sub('', path.read_text(encoding='utf-8')))

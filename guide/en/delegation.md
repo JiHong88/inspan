@@ -4,7 +4,7 @@ Use this procedure when several AI workers implement one applied design change.
 Before delegation, collect its ChangeSet ID, the target Node keys, and the source and test paths each worker may edit.
 Workers return file and test results; the delegating AI reads those files and records their design connections.
 
-[Overview](README.md) · [한국어](../ko/delegation.md) · [Code linking](code-linking.md) · [Detailed contract](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md)
+[Overview](README.md) · [한국어](../ko/delegation.md) · [Code linking](code-linking.md) · [Detailed contract](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md)
 
 ## Information passed to each worker
 
@@ -109,10 +109,10 @@ Passing Core tests is not evidence that every host tool delivered instructions s
 
 | Topic | Location |
 | --- | --- |
-| Delegation and reporting rules | [agents/implementation.md](https://github.com/JiHong88/inspan/blob/main/agents/implementation.md), delegation section |
-| Shared evidence and conflict rules | [agents/common.md](https://github.com/JiHong88/inspan/blob/main/agents/common.md) |
-| Shared host integration instructions | [adapters/common.md](https://github.com/JiHong88/inspan/blob/main/adapters/common.md) |
-| File scope and binding drafts | [code/implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) |
-| Worker and worktree notifications | [ai/claude_hook.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/claude_hook.py) |
-| Merging and worktree behavior | [Git integration](https://github.com/JiHong88/inspan/blob/main/docs/git-integration.md) |
-| Gate scope and verification limits | [Open items](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md), [test map](https://github.com/JiHong88/inspan/blob/main/tests/README.md) |
+| Delegation and reporting rules | [agents/implementation.md](https://github.com/hypeup-labs/inspan/blob/main/agents/implementation.md), delegation section |
+| Shared evidence and conflict rules | [agents/common.md](https://github.com/hypeup-labs/inspan/blob/main/agents/common.md) |
+| Shared host integration instructions | [adapters/common.md](https://github.com/hypeup-labs/inspan/blob/main/adapters/common.md) |
+| File scope and binding drafts | [code/implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) |
+| Worker and worktree notifications | [ai/claude_hook.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/claude_hook.py) |
+| Merging and worktree behavior | [Git integration](https://github.com/hypeup-labs/inspan/blob/main/docs/git-integration.md) |
+| Gate scope and verification limits | [Open items](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md), [test map](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md) |

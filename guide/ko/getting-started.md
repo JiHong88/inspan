@@ -43,7 +43,7 @@ Windows PowerShell에서는 처음 두 줄을 `py -m venv .venv`와 `.venv\Scrip
 | Git 제외 목록 | 잠금·캐시·임시 경로 | 빠진 항목을 `.gitignore`에 추가 |
 
 프로젝트 전체의 기존 코드를 처음부터 모두 연결할 준비가 안 됐다면 기본 init으로 시작하고
-[기존 코드에서 시작하기](existing-code.md)와 [단계별 입력](https://github.com/JiHong88/inspan/blob/main/docs/intake.md)을 이용할 수 있습니다.
+[기존 코드에서 시작하기](existing-code.md)와 [단계별 입력](https://github.com/hypeup-labs/inspan/blob/main/docs/intake.md)을 이용할 수 있습니다.
 managed는 프리셋 이름이 아니라 설정의 존재로 결정합니다. 기존 프로젝트에 켤 때는 Config Proposal과 현재 정책의 승인이 필요합니다.
 
 ## 설계 문맥과 Proposal 입력
@@ -68,7 +68,7 @@ Claude hook은 `inspan adapter install claude --hook`으로 따로 설치합니�
 초기화 뒤 adapter 설치가 실패하면 명령은 오류를 알리고, 만든 저장소와 이미 연결한 adapter는 남겨 둡니다.
 안내된 파일 충돌이나 쓰기 실패를 해결한 뒤 오류에 담긴 adapter 복구 명령(`install`, import 정리는 `upgrade`)을 따릅니다.
 연결을 고치려고 저장소를 지우거나 `init`을 반복하지 않습니다.
-다른 호스트의 연결 방법은 [AI adapter 계약](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md)에 있습니다.
+다른 호스트의 연결 방법은 [AI adapter 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/ai-adapters.md)에 있습니다.
 역할 문서를 읽는 것 자체가 설계 적용이나 승인을 허가하지는 않습니다.
 새 작업을 시작할 때는 관련 정책 본문을 읽고, 같은 작업의 이후 상태 확인에 `--summary`를 사용합니다.
 
@@ -159,7 +159,7 @@ inspan log
 | 승인 뒤 적용 거부 | 요청 해시·모델 변경·거부 기록 |
 | 완료 게이트 실패 | 실패 범주의 다음 명령; 경고 숨기기로 완료 처리하지 않음 |
 
-전체 옵션은 [CLI 계약](https://github.com/JiHong88/inspan/blob/main/docs/cli.md), 승인과 복구 원리는 [Core 가이드](core.md)에 있습니다.
+전체 옵션은 [CLI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md), 승인과 복구 원리는 [Core 가이드](core.md)에 있습니다.
 
 ## 설치·업데이트·제거
 
@@ -224,8 +224,8 @@ inspan --project /path/to/app repair --check
 패키지 업데이트가 레코드를 이관하지는 않습니다. 같은 프로젝트에 쓰는 모든 설치본은 그 프로젝트가 사용하는
 스캔 추정·골격·draft 보류·이관 감사 등의 필드를 지원해야 합니다. 패키지 버전 번호가 같다는 것만으로 호환성을 보장하지 않습니다.
 
-[데이터 계약](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md#식별자-및-버전)과
-[스캔 호환성](https://github.com/JiHong88/inspan/blob/main/docs/scan-workflow.md#6-저장호환성구현-경계)을 참고합니다.
+[데이터 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/contracts.md#식별자-및-버전)과
+[스캔 호환성](https://github.com/hypeup-labs/inspan/blob/main/docs/scan-workflow.md#6-저장호환성구현-경계)을 참고합니다.
 
 프로그램을 제거하려면 설치 환경에서 `python -m pip uninstall inspan` 또는 `pipx uninstall inspan`을 실행합니다.
 각 앱의 `.inspan/` 디렉터리와 `.inspan.lock`은 남습니다. 프로그램 제거로 설계 이력이 지워지지는 않습니다.

@@ -43,7 +43,7 @@ The commands use `lite`. Compare other presets in [Workflows](workflows.md) befo
 | Git exclusions | Locks, caches, temporary paths | Missing entries are added to `.gitignore` |
 
 For an existing app whose code is not ready for comprehensive linking, start with default init and use
-[Starting from existing code](existing-code.md) and [incremental intake](https://github.com/JiHong88/inspan/blob/main/docs/intake.md).
+[Starting from existing code](existing-code.md) and [incremental intake](https://github.com/hypeup-labs/inspan/blob/main/docs/intake.md).
 Managed behavior is determined by configuration, not by the name of a workflow. Enabling it later requires a Config
 Proposal approved under the current policy.
 
@@ -69,7 +69,7 @@ Start or reload the host session at the app root so it reads the connection.
 If initialization succeeds but an adapter cannot be installed, the command reports an error and keeps the
 initialized store and any completed adapter installation. Resolve the reported file conflict or write failure,
 then follow its adapter recovery commands (`install`, or `upgrade` when fixing an import). Do not delete the store or repeat `init` to repair the connection.
-Other host integrations are documented in the [AI adapter contract](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md).
+Other host integrations are documented in the [AI adapter contract](https://github.com/hypeup-labs/inspan/blob/main/docs/ai-adapters.md).
 Reading a role's instructions does not authorize application or approval of a change.
 Read the relevant policy bodies at the start of each new task; `--summary` is for later state checks in the same work.
 
@@ -161,7 +161,7 @@ Interpret `done`, `scopeGate`, `projectGate`, and unexecuted tests together. For
 | Application refused after approval | Check request hash, model changes, and rejection records |
 | Completion gate failed | Follow the failing category's next command; hiding warnings does not complete work |
 
-The [CLI contract](https://github.com/JiHong88/inspan/blob/main/docs/cli.md) lists all options. The [Core guide](core.md) explains approval and recovery.
+The [CLI contract](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md) lists all options. The [Core guide](core.md) explains approval and recovery.
 
 ## Install, update, and uninstall
 
@@ -225,8 +225,8 @@ with `PRECONDITION_CONFLICT`. Stored records use `schemaVersion: "0.0.1"`; updat
 
 Every installation writing the same project must support the fields it uses, including scan estimates, skeletons,
 draft holds and migration audits. Matching package version numbers alone do not establish that compatibility.
-See the [data contract](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md#식별자-및-버전) and
-[scan compatibility](https://github.com/JiHong88/inspan/blob/main/docs/scan-workflow.md#6-저장호환성구현-경계).
+See the [data contract](https://github.com/hypeup-labs/inspan/blob/main/docs/contracts.md#식별자-및-버전) and
+[scan compatibility](https://github.com/hypeup-labs/inspan/blob/main/docs/scan-workflow.md#6-저장호환성구현-경계).
 
 To remove the program, run `python -m pip uninstall inspan` in its environment, or `pipx uninstall inspan`.
 This leaves each application's `.inspan/` directory and `.inspan.lock` in place; removing the program does not erase its design history.

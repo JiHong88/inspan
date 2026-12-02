@@ -3,7 +3,7 @@
 This reference lists source files, contract documents, verification commands, and documentation-site settings.
 It is for changes to the Inspan repository. Commands run from the repository root unless a different directory is shown.
 
-[Overview](README.md) · [한국어](../ko/development.md) · [Full architecture](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md)
+[Overview](README.md) · [한국어](../ko/development.md) · [Full architecture](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md)
 
 ## Reference documents
 
@@ -23,15 +23,15 @@ Documentation describes the current state; local work plans belong in the gitign
 
 | Change | Start here | Contracts and verification |
 | --- | --- | --- |
-| CLI name, option, output | [cli/main.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/main.py), command-family module | [CLI contract](https://github.com/JiHong88/inspan/blob/main/docs/cli.md), `test_cli*`, documented-command checks |
-| Proposal interpretation | [proposal_compiler.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/proposal_compiler.py) | [Compiler contract](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md), references, approval, impact tests |
-| Approval, journals, recovery | [approval.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/approval.py), [apply_engine.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/apply_engine.py) | [Approval](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md), [apply](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md), failure/recovery tests |
-| Registration, binding, implementation | [implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) | [Code linking](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md), Artifact, finish, coverage tests |
-| Design lag | [design_lag.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/design_lag.py), [not_in_code.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/not_in_code.py) | `test_design_lag`, `test_not_in_code`, `test_lag_surfaces` |
-| Generated documents | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) | [View contract](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md), `test_generated_docs`, `test_docs_surfaces` |
-| GUI APIs and screens | [gui/server.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/server.py), `gui/static/` | [GUI guide](gui.md), Python responses, browser contract fixtures |
-| Host instructions and adapters | [agents/README.md](https://github.com/JiHong88/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/agent_adapter.py) | Document budgets/sections and [host evals](https://github.com/JiHong88/inspan/blob/main/docs/evals.md) |
-| Documentation site | [mkdocs.yml](https://github.com/JiHong88/inspan/blob/main/mkdocs.yml), [theme](https://github.com/JiHong88/inspan/blob/main/docs_theme/main.html), [styles](../assets/guide.css), [diagram renderer](../assets/guide.js) | Build, links, and browser checks below |
+| CLI name, option, output | [cli/main.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/main.py), command-family module | [CLI contract](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md), `test_cli*`, documented-command checks |
+| Proposal interpretation | [proposal_compiler.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/proposal_compiler.py) | [Compiler contract](https://github.com/hypeup-labs/inspan/blob/main/docs/proposal-compiler.md), references, approval, impact tests |
+| Approval, journals, recovery | [approval.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/approval.py), [apply_engine.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/apply_engine.py) | [Approval](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md), [apply](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md), failure/recovery tests |
+| Registration, binding, implementation | [implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) | [Code linking](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md), Artifact, finish, coverage tests |
+| Design lag | [design_lag.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/design_lag.py), [not_in_code.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/not_in_code.py) | `test_design_lag`, `test_not_in_code`, `test_lag_surfaces` |
+| Generated documents | [generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py) | [View contract](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md), `test_generated_docs`, `test_docs_surfaces` |
+| GUI APIs and screens | [gui/server.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/server.py), `gui/static/` | [GUI guide](gui.md), Python responses, browser contract fixtures |
+| Host instructions and adapters | [agents/README.md](https://github.com/hypeup-labs/inspan/blob/main/agents/README.md), [agent_adapter.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/agent_adapter.py) | Document budgets/sections and [host evals](https://github.com/hypeup-labs/inspan/blob/main/docs/evals.md) |
+| Documentation site | [mkdocs.yml](https://github.com/hypeup-labs/inspan/blob/main/mkdocs.yml), [theme](https://github.com/hypeup-labs/inspan/blob/main/docs_theme/main.html), [styles](../assets/guide.css), [diagram renderer](../assets/guide.js) | Build, links, and browser checks below |
 
 The general dependency direction is CLI/GUI → report/intake/code/ai → Core.
 Semantic decisions belong to the host AI; deterministic checks belong to Core. Avoid separate approval policies in CLI or GUI.
@@ -40,12 +40,12 @@ JSON is the writable design source; Views, HTML, and reports are derived represe
 ## Version management
 
 The package version has one source: `__version__` in
-[`src/inspan/__init__.py`](https://github.com/JiHong88/inspan/blob/main/src/inspan/__init__.py).
+[`src/inspan/__init__.py`](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/__init__.py).
 Setuptools reads it when building the distribution; `inspan --version` reports the same value.
 
 Choose a new patch version for compatible fixes, a minor version for compatible features, and a major version for breaking changes.
 Each published package version is unique. The Git release tag `v<package version>` identifies its source, including its schemas.
-Follow the [release procedure](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md#release-procedure) for checks and publishing.
+Follow the [release procedure](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md#release-procedure) for checks and publishing.
 
 Schema files live directly in `schemas/`. Stored records have their own `schemaVersion`, currently `0.0.1`;
 package releases do not automatically change it. A different data format requires a separate compatibility and migration decision.
@@ -57,9 +57,9 @@ From the repository root, `.venv/bin/python tools/check_harness.py` runs selecte
 Use `--list` to inspect the scope or `--group host` to select a group. Reports stay in the Git-ignored `runs/harness-quick/` directory.
 
 This command does not call an LLM; a pass does not prove host compliance or cover every Core path.
-See [fast harness checks](https://github.com/JiHong88/inspan/blob/main/tests/README.md#빠른-하네스-점검) for the selected contracts and limits.
+See [fast harness checks](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md#빠른-하네스-점검) for the selected contracts and limits.
 
-Use [CONTRIBUTING](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md) to set up the development environment.
+Use [CONTRIBUTING](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md) to set up the development environment.
 Run individual document-test modules from `tests/`, where sibling helper imports work:
 
 ```bash
@@ -133,7 +133,7 @@ Strict mode fails on warnings such as missing pages, broken internal links, and 
 3. Check the build and deploy jobs in **Documentation site**. It also supports manual execution on main.
 4. Open the successful deployment's URL and check both languages, search, and a narrow viewport.
 
-The configured address is [Inspan documentation](https://JiHong88.github.io/inspan/).
+The configured address is [Inspan documentation](https://hypeup-labs.github.io/inspan/).
 Having a workflow file is distinct from a successful deployment. Pages availability and repository settings depend on the GitHub account and plan.
 For a different owner or repository, update `site_url`, `repo_url`, and the guides' GitHub source links together.
 
@@ -153,6 +153,6 @@ for the deployment mechanism.
 | Narrow viewport | Body text fits; wide tables and diagrams can scroll |
 | Browser behavior | Korean/English searches and diagrams work |
 
-Index new contracts in [docs/README.md](https://github.com/JiHong88/inspan/blob/main/docs/README.md).
+Index new contracts in [docs/README.md](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md).
 A successful Pages workflow does not establish that the product's full runtime suite passed;
 that belongs to the separate Core contracts workflow.

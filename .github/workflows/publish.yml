@@ -23,7 +23,7 @@ jobs:
   prepare:
     # workflow_run also reports failed and PR runs. Only trusted main runs may publish.
     if: >-
-      github.repository == 'JiHong88/inspan' &&
+      github.repository == 'hypeup-labs/inspan' &&
       ((github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
        (github.event_name == 'workflow_run' && github.event.workflow_run.conclusion == 'success' &&
         github.event.workflow_run.head_branch == 'main' &&

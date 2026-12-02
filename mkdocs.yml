@@ -1,7 +1,7 @@
 site_name: Inspan
 site_description: Inspan installation, usage, and reference guides in English and Korean.
-site_url: https://JiHong88.github.io/inspan/
-repo_url: https://github.com/JiHong88/inspan
+site_url: https://hypeup-labs.github.io/inspan/
+repo_url: https://github.com/hypeup-labs/inspan
 repo_name: GitHub
 edit_uri: edit/main/guide/
 docs_dir: guide

@@ -15,7 +15,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location('check_release_ci', ROOT / 'tools' / 'check_release_ci.py')
 release_ci = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(release_ci)
-REPOSITORY = 'JiHong88/inspan'
+REPOSITORY = 'hypeup-labs/inspan'
 
 
 def workflow_paths(source, event):
@@ -102,7 +102,7 @@ class ReleaseCIGateTests(unittest.TestCase):
                'repository': {'full_name': REPOSITORY},
                'head_sha': sha or self.base, 'status': 'completed', 'conclusion': 'success',
                'event': 'push', 'head_branch': 'main', 'head_repository': {'full_name': REPOSITORY},
-               'html_url': 'https://github.com/JiHong88/inspan/actions/runs/123'}
+               'html_url': 'https://github.com/hypeup-labs/inspan/actions/runs/123'}
         run.update(changes)
         return run
 
@@ -161,8 +161,8 @@ class ReleaseCIGateTests(unittest.TestCase):
                     self.check([self.run_info(**changes)])
 
     def test_repository_case_is_not_significant(self):
-        self.check([self.run_info(repository={'full_name': 'jihong88/inspan'},
-                                 head_repository={'full_name': 'JIHONG88/INSPAN'})])
+        self.check([self.run_info(repository={'full_name': 'hypeup-labs/inspan'},
+                                 head_repository={'full_name': 'HYPEUP-LABS/INSPAN'})])
 
     def test_standard_native_matrix_cannot_satisfy_release_coverage(self):
         jobs = self.full_jobs()

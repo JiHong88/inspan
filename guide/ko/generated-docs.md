@@ -65,7 +65,7 @@ Artifact는 `bindings: []`를 사용하고 `units`와 `condition`은 두지 않�
 ```
 
 컴파일은 잘못된 표지나 최종 모델에 존재하지 않는 View를 `GENERATED_DOC_INVALID`로 거부합니다.
-세부 제약은 [Artifact 표지](https://github.com/JiHong88/inspan/blob/main/docs/artifacts.md#생성-문서-표지)와 [View 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서)에 있습니다.
+세부 제약은 [Artifact 표지](https://github.com/hypeup-labs/inspan/blob/main/docs/artifacts.md#생성-문서-표지)와 [View 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md#생성-문서)에 있습니다.
 
 AI가 전체 Proposal을 `design/generated-docs.proposal.json`에 작성한 뒤 검증하고 적용합니다.
 
@@ -158,11 +158,11 @@ AI 결정은 `inspan decisions`에서 확인할 수 있습니다.
 
 | 책임 | 파일 | 검증 |
 | --- | --- | --- |
-| 표지 해석과 Artifact 제약 | [artifact_model.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/artifact_model.py) | 생성 표지·컴파일 거부 테스트 |
-| View 출력 | [view_renderer.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/view_renderer.py) | `test_view_renderer.py` |
-| 상태 판정·쓰기·관찰 | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) | `test_generated_docs.py` |
-| CLI 인자와 결과 | [cli/render.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/render.py) | 생성 문서 CLI 테스트 |
-| 남은 일·작업 범위 | [open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py), [scope_gate.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/scope_gate.py) | `test_docs_surfaces.py` |
-| 편집 알림·세션 시작 | [ai/claude_hook.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/claude_hook.py), [session_start.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/session_start.py) | 생성 문서 surface 테스트 |
+| 표지 해석과 Artifact 제약 | [artifact_model.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/artifact_model.py) | 생성 표지·컴파일 거부 테스트 |
+| View 출력 | [view_renderer.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/view_renderer.py) | `test_view_renderer.py` |
+| 상태 판정·쓰기·관찰 | [generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py) | `test_generated_docs.py` |
+| CLI 인자와 결과 | [cli/render.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/render.py) | 생성 문서 CLI 테스트 |
+| 남은 일·작업 범위 | [open_items.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/open_items.py), [scope_gate.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/scope_gate.py) | `test_docs_surfaces.py` |
+| 편집 알림·세션 시작 | [ai/claude_hook.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/claude_hook.py), [session_start.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/session_start.py) | 생성 문서 surface 테스트 |
 
-[View 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md)과 [Open items 계약](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md#생성-문서docs)이 정확한 상태·오류·정책을 정의합니다.
+[View 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md)과 [Open items 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md#생성-문서docs)이 정확한 상태·오류·정책을 정의합니다.

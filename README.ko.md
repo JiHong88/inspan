@@ -1,19 +1,19 @@
-<img alt="Inspan" src="https://raw.githubusercontent.com/JiHong88/inspan/main/assets/brand/wordmark.svg" width="320">
+<img alt="Inspan" src="https://raw.githubusercontent.com/hypeup-labs/inspan/main/assets/brand/wordmark.svg" width="320">
 
 # Inspan
 
 **앱이 바뀌어도 설계와 코드가 함께 이어지도록.**
 
-[English](https://github.com/JiHong88/inspan/blob/main/README.md) · 한국어
+[English](https://github.com/hypeup-labs/inspan/blob/main/README.md) · 한국어
 
-[저장소](https://github.com/JiHong88/inspan) · [이슈](https://github.com/JiHong88/inspan/issues)
+[저장소](https://github.com/hypeup-labs/inspan) · [이슈](https://github.com/hypeup-labs/inspan/issues)
 
 Inspan은 AI가 프로젝트의 설계 의도를 유지하며 개발하도록 돕는 공통 설계 코어입니다.
 설계를 7개 레이어의 JSON 모델로 관리하고, 항목 사이의 의존성을 추적하며, 변경을 검토·승인·적용·검증하는 과정을 연결합니다.
 프로젝트의 언어·프레임워크·AI 코딩 도구는 사용자가 선택합니다.
 
 [PyPI](https://pypi.org/project/inspan/)에서 pip 또는 pipx로 설치합니다.
-설치한 패키지 버전은 `inspan --version`으로 확인합니다. 저장 데이터의 스키마 버전은 패키지 릴리스와 별개인 `0.0.1`입니다. [MIT 라이선스](https://github.com/JiHong88/inspan/blob/main/LICENSE)를 적용합니다.
+설치한 패키지 버전은 `inspan --version`으로 확인합니다. 저장 데이터의 스키마 버전은 패키지 릴리스와 별개인 `0.0.1`입니다. [MIT 라이선스](https://github.com/hypeup-labs/inspan/blob/main/LICENSE)를 적용합니다.
 
 ## 작은 예로 이해하기
 
@@ -40,12 +40,12 @@ Inspan 자체는 LLM을 호출하거나 앱 코드를 고치거나 앱 테스트
 | **View** | 기존 Node를 모아 읽는 순서 | 할 일 만들기 기능의 설명 문서 |
 | **Artifact** | Node에 연결해 등록한 파일 | API 소스 또는 테스트 파일 |
 
-**가이드:** [한국어](https://github.com/JiHong88/inspan/blob/main/guide/ko/README.md) · [English](https://github.com/JiHong88/inspan/blob/main/guide/en/README.md) · [문서 사이트](https://JiHong88.github.io/inspan/).
+**가이드:** [한국어](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/README.md) · [English](https://github.com/hypeup-labs/inspan/blob/main/guide/en/README.md) · [문서 사이트](https://hypeup-labs.github.io/inspan/).
 
-[시작하기](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md) → [사용 흐름](https://github.com/JiHong88/inspan/blob/main/guide/ko/workflows.md) → [Core](https://github.com/JiHong88/inspan/blob/main/guide/ko/core.md) → [코드 연결](https://github.com/JiHong88/inspan/blob/main/guide/ko/code-linking.md) 순서로 읽으세요.
-이미 코드가 있는 앱은 [기존 코드에서 시작하기](https://github.com/JiHong88/inspan/blob/main/guide/ko/existing-code.md)를 따라가세요.
+[시작하기](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/getting-started.md) → [사용 흐름](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/workflows.md) → [Core](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/core.md) → [코드 연결](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/code-linking.md) 순서로 읽으세요.
+이미 코드가 있는 앱은 [기존 코드에서 시작하기](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/existing-code.md)를 따라가세요.
 
-[문서 목차](https://github.com/JiHong88/inspan/blob/main/docs/README.md)에는 상세 계약이 있습니다.
+[문서 목차](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md)에는 상세 계약이 있습니다.
 
 ## 큰 프로젝트와 장기 프로젝트에서
 
@@ -70,7 +70,7 @@ Inspan 자체는 LLM을 호출하거나 앱 코드를 고치거나 앱 테스트
 | L6 | Feature Specification | 기능 상세 로직, 예외, 인수 조건 |
 
 레이어는 분류 체계입니다. 필요한 레이어 사이에 직접 의존성을 연결할 수 있으며, 불필요한 항목을 억지로 만들지 않습니다.
-실제 코드와 테스트는 **Implementation Artifact**로 연결합니다. [데이터 모델과 연결 규칙](https://github.com/JiHong88/inspan/blob/main/docs/contracts.md)을 참고하세요.
+실제 코드와 테스트는 **Implementation Artifact**로 연결합니다. [데이터 모델과 연결 규칙](https://github.com/hypeup-labs/inspan/blob/main/docs/contracts.md)을 참고하세요.
 
 ## 빠른 시작
 
@@ -89,7 +89,7 @@ inspan validate --project my-project
 inspan list --project my-project
 ```
 
-명령은 `inspan`입니다. Windows 명령, pipx, 소스·wheel 설치는 [시작 가이드](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거)에 있습니다.
+명령은 `inspan`입니다. Windows 명령, pipx, 소스·wheel 설치는 [시작 가이드](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거)에 있습니다.
 CI에서 macOS·Linux·Windows와 Python 3.10·3.14 조합의 실행을 검증합니다.
 
 위 예제는 초기화와 함께 `AGENTS.md`에 Codex 지침을 연결합니다. Claude Code는 `--adapter claude`,
@@ -100,7 +100,7 @@ CI에서 macOS·Linux·Windows와 Python 3.10·3.14 조합의 실행을 검증�
 
 `init`은 기존 앱 폴더에 빈 설계 저장소를 만듭니다. 앱 소스 구조를 강제하지 않으며, 기존 `.inspan`이 있으면 덮어쓰지 않습니다.
 `config.json`은 타입 카탈로그의 모든 타입에 내장 content 스키마를 연결합니다. L2·L6 타입은 인수 조건이 필요하고,
-L1 업무 규칙·계산·권한·정책은 정해진 구조를 씁니다. [Content 스키마](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md#새-프로젝트의-연결)를 참고하세요.
+L1 업무 규칙·계산·권한·정책은 정해진 구조를 씁니다. [Content 스키마](https://github.com/hypeup-labs/inspan/blob/main/docs/content-schemas.md#새-프로젝트의-연결)를 참고하세요.
 
 ```text
 my-project/
@@ -143,7 +143,7 @@ inspan adapter remove codex --project my-project    # 블록만 제거, 사용�
 `agent show`는 공통 규칙과 역할 지침을 반환합니다. `--brief`는 연결 블록이 가리키는 기본 적재량입니다. 실제 자료 읽기·질문·의미 판단은 현재 사용 중인 AI 도구가 수행합니다.
 
 Interview는 대화·기존 파일·혼합 입력에서 의도를 확인하고, **Modeling이 구조화와 Proposal 작성을 담당합니다.**
-다른 AI 도구에도 같은 지침을 제공할 수 있습니다. [역할 안내](https://github.com/JiHong88/inspan/blob/main/agents/README.md) · [Adapter 연결](https://github.com/JiHong88/inspan/blob/main/docs/ai-adapters.md)
+다른 AI 도구에도 같은 지침을 제공할 수 있습니다. [역할 안내](https://github.com/hypeup-labs/inspan/blob/main/agents/README.md) · [Adapter 연결](https://github.com/hypeup-labs/inspan/blob/main/docs/ai-adapters.md)
 
 ```text
 사용자 대화·파일 → Interview → Modeling → Proposal JSON
@@ -159,11 +159,11 @@ Interview는 대화·기존 파일·혼합 입력에서 의도를 확인하고, 
 
 `compile`과 `prepare`는 설계 모델을 수정하지 않습니다. 실제 JSON 변경은 `apply`가 수행합니다.
 앱 소스 수정과 테스트 실행은 호스트 AI의 구현 작업 흐름에 속하며 Core의 JSON 트랜잭션과 범위가 다릅니다.
-[실제 적용 명령과 승인 형식](https://github.com/JiHong88/inspan/blob/main/docs/cli.md#제안부터-적용까지)을 확인하세요.
+[실제 적용 명령과 승인 형식](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md#제안부터-적용까지)을 확인하세요.
 
 기본 승인 모드는 **Balanced**입니다. 초안의 수정·추가 중 내용을 잃지 않고 영향·위험 검토가 필요 없는 작업은 자동 적용하고 중요한 변경은 승인받습니다.
 Strict는 명시 승인을 요구하고 Autonomous는 설정된 범위 안에서 자동 적용합니다.
-세 모드 모두 영향받는 레이어, 위험 작업, 작업별 추가 승인 정책을 평가합니다. [정확한 승인 기준](https://github.com/JiHong88/inspan/blob/main/docs/apply-engine.md#승인-평가)
+세 모드 모두 영향받는 레이어, 위험 작업, 작업별 추가 승인 정책을 평가합니다. [정확한 승인 기준](https://github.com/hypeup-labs/inspan/blob/main/docs/apply-engine.md#승인-평가)
 
 처음 시작한다면 `--preset lite`로 대부분 Balanced 정책에서 코드 연결을 관리할 수 있습니다.
 `greenfield`는 구현 레이어의 더 많은 변경을 자동 허용합니다. `loop`는 허용되는 변경을 먼저 적용하고 검토 큐에 남깁니다.
@@ -194,7 +194,7 @@ repair, 가득 찬 큐, 파괴적 변경과 규칙 변경(`destructive: block`)�
 사람이 자기 터미널에서 실행합니다(터미널이 아니면 거부).
 
 `inspan config loop-mode on|off`는 사람이 자기 터미널에서 승인해 켜고 끕니다.
-[사후 검토](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md#사후-검토-loop-모드)
+[사후 검토](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md#사후-검토-loop-모드)
 
 `inspan config ai-decides on`은 사람이 자기 터미널에서 AI 결정을 켜는 명령입니다. 기본 범위 `standard`에서는 중요 값·Config·repair·영구 소거 등
 보호된 결정을 사람에게 남깁니다. 이 승인도 위임하려면 사람이 `inspan config ai-decides on --scope all`을 명시적으로 실행합니다.
@@ -202,11 +202,11 @@ repair, 가득 찬 큐, 파괴적 변경과 규칙 변경(`destructive: block`)�
 각 AI 승인은 `ai:<이름>`·이유·근거·범위를 기록하며 `inspan decisions`에서 확인합니다.
 남은 일은 처리할 작업과 읽지 않은 AI 활동을 구분합니다. 일반 알림은 요약하며 전체 감사 기록은 그대로 남습니다. 전체 범위도 무결성 검사와 명시적 거절을 유지하고,
 AI가 사람이 확인한 것처럼 기록하도록 허용하지 않습니다.
-[AI 결정 모드](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md#ai-결정-모드)
+[AI 결정 모드](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md#ai-결정-모드)
 
 중요로 표시한 값(`content.x-important`)은 두 범위 모두 명시적 승인이 필요합니다. 바꾸지 않고 유지한 값은 그 사실이 기록되고 해소할 때까지
-보입니다(`inspan important --unresolved`, open-items `important`). [중요 값](https://github.com/JiHong88/inspan/blob/main/docs/cli.md#중요-값과-유지-기록-important)
-[시작 프리셋](https://github.com/JiHong88/inspan/blob/main/docs/cli.md#시작-프리셋)
+보입니다(`inspan important --unresolved`, open-items `important`). [중요 값](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md#중요-값과-유지-기록-important)
+[시작 프리셋](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md#시작-프리셋)
 
 </details>
 
@@ -246,7 +246,7 @@ inspan change design/task-list.proposal.json
 필요 없으면 적용합니다. 승인이 필요하면 종료 코드 4로 멈추고 실행할 `approve`·`apply` 명령을 그대로 출력합니다.
 
 코드가 이미 새 설계와 맞으면 `--observe`를 붙여 적용 직후 관련 파일의 관찰을 기록합니다.
-[가벼운 작업 흐름](https://github.com/JiHong88/inspan/blob/main/docs/lite-workflow.md)을 참고하세요.
+[가벼운 작업 흐름](https://github.com/hypeup-labs/inspan/blob/main/docs/lite-workflow.md)을 참고하세요.
 
 ## 무엇을 확인할 수 있나요?
 
@@ -277,13 +277,13 @@ Node 내용은 편집하지 않습니다. `--read-only`는 결정·배치 쓰기
 | Git 연결 | 로컬 상태 조회, 기존 커밋 연결, 별도 불변 기록과 이력 근거 재검사; 두 브랜치가 같은 Node key를 발급했을 때를 잡는 선택 병합 가드(`inspan guard install`: Git post-merge hook과 병합 커밋에만 동작하는 post-commit hook)와 CI 검사(`inspan guard ci`: `inspan validate --fail-on error`와 managed 프로젝트의 머지 게이트 `inspan open-items --fail-on merge --no-ledger`. `init --preset loop`가 파일로 쓴다), 승인한 rekey로 복구 |
 | AI 작업 흐름 | 공통 규칙과 5개 역할, Codex·Claude Code·Cursor·Gemini CLI·Copilot Adapter, 프로젝트 지침 조회 |
 
-[입력 CLI](https://github.com/JiHong88/inspan/blob/main/docs/intake.md)로 파일·선택 답변·미해결 질문을 Modeling에 전달할 수 있습니다.
+[입력 CLI](https://github.com/hypeup-labs/inspan/blob/main/docs/intake.md)로 파일·선택 답변·미해결 질문을 Modeling에 전달할 수 있습니다.
 
 `inspan render <View ID> --format html --out design.html`로 현재 설계를 출력합니다.
-기본 형식은 Markdown이며 [출력 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md)을 따릅니다. 저장소 문서를 View의 생성 문서로 등록하면(Artifact 표지, 승인 대상)
+기본 형식은 Markdown이며 [출력 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md)을 따릅니다. 저장소 문서를 View의 생성 문서로 등록하면(Artifact 표지, 승인 대상)
 `inspan render --doc PATH`가 그 파일을 다시 쓰고, 낡거나 손으로 고친 생성 문서는 open-items `docs`가 잡습니다.
 
-기존 앱은 `inspan scan`이 인벤토리를 만들고 Scanner 역할이 설계를 복원합니다([계약](https://github.com/JiHong88/inspan/blob/main/docs/scanner.md)).
+기존 앱은 `inspan scan`이 인벤토리를 만들고 Scanner 역할이 설계를 복원합니다([계약](https://github.com/hypeup-labs/inspan/blob/main/docs/scanner.md)).
 
 Graph GUI(`inspan gui`: 연결·전체 플로우·구조·업무 단계·문서(View 문서와 설계 점검 보고서)·제안 연결 검토 큐·승인 대기 요청 카드)를 구현했습니다.
 
@@ -295,7 +295,7 @@ Graph GUI(`inspan gui`: 연결·전체 플로우·구조·업무 단계·문서(
 
 영구 삭제와 repair는 터미널에서 합니다. GUI는 Node를 편집하지 않습니다.
 
-구조 검증 성공은 의미적 정확성이나 앱 테스트 통과를 뜻하지 않습니다. 새 AI 세션의 실제 행동은 [호스트 행동 평가](https://github.com/JiHong88/inspan/blob/main/docs/evals.md)로 측정합니다.
+구조 검증 성공은 의미적 정확성이나 앱 테스트 통과를 뜻하지 않습니다. 새 AI 세션의 실제 행동은 [호스트 행동 평가](https://github.com/hypeup-labs/inspan/blob/main/docs/evals.md)로 측정합니다.
 
 결과와 대화 기록은 로컬 출력 폴더에 보관하며, 호스트 행동에 대한 주장은 해당 실행의 근거로 뒷받침해야 합니다. reference 재생이나 단위 테스트 결과로 대신하지 않습니다.
 
@@ -312,33 +312,33 @@ inspan trace chg_YOUR_CHANGE_ID --git
 
 예시 ID는 `apply`와 `list`가 반환한 실제 ID로 바꿉니다. 프로젝트가 사용 중이면 전역 `--wait SECONDS` 옵션으로 기다릴 수 있습니다
 (저장소를 읽기만 하는 명령은 기본 10초). 완료 이력·승인을 보존하며, Git 커밋 생성이나
-구현 검증 승인을 대신하지 않습니다. [Git 연결 계약](https://github.com/JiHong88/inspan/blob/main/docs/git-integration.md)을 참고하세요.
+구현 검증 승인을 대신하지 않습니다. [Git 연결 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/git-integration.md)을 참고하세요.
 
 </details>
 
 ## 문서와 기여
 
-[한국어](https://github.com/JiHong88/inspan/blob/main/guide/ko/README.md) 또는 [English](https://github.com/JiHong88/inspan/blob/main/guide/en/README.md) 전체 안내를 읽거나, 필요한 주제로 바로 이동하세요.
+[한국어](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/README.md) 또는 [English](https://github.com/hypeup-labs/inspan/blob/main/guide/en/README.md) 전체 안내를 읽거나, 필요한 주제로 바로 이동하세요.
 
 | 가이드 | 다루는 내용 |
 | --- | --- |
-| [시작하기](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md) | 설치, AI 연결, 첫 변경 |
-| [사용 흐름 고르기](https://github.com/JiHong88/inspan/blob/main/guide/ko/workflows.md) | 시작 경로, 새 앱 프리셋, 승인, draft 검토 |
-| [기존 코드에서 시작하기](https://github.com/JiHong88/inspan/blob/main/guide/ko/existing-code.md) | 초기 스캔, batch, 설계 등록, 주의점 |
-| [스캔 설계 검토하기](https://github.com/JiHong88/inspan/blob/main/guide/ko/scan-workflow.md) | 골격, 추정 질문, 답 작성, draft 정리와 코드 이관 |
-| [Core와 구조](https://github.com/JiHong88/inspan/blob/main/guide/ko/core.md) | 모델, 승인, 적용, 복구 |
-| [코드 연결과 완료](https://github.com/JiHong88/inspan/blob/main/guide/ko/code-linking.md) | 파일 연결, 관찰, 관련 변경을 명시한 한 번의 실제 테스트, 완료 게이트 |
-| [생성 문서](https://github.com/JiHong88/inspan/blob/main/guide/ko/generated-docs.md) | 모델에서 문서를 만들고 최신 상태로 유지하기 |
-| [로컬 GUI](https://github.com/JiHong88/inspan/blob/main/guide/ko/gui.md) | 설계 탐색과 결정 검토 |
-| [작업 위임](https://github.com/JiHong88/inspan/blob/main/guide/ko/delegation.md) | 여러 AI의 작업 조율과 결과 확인 |
-| [개발과 문서 배포](https://github.com/JiHong88/inspan/blob/main/guide/ko/development.md) | 구현 파일, 테스트, 문서 사이트 관리 |
+| [시작하기](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/getting-started.md) | 설치, AI 연결, 첫 변경 |
+| [사용 흐름 고르기](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/workflows.md) | 시작 경로, 새 앱 프리셋, 승인, draft 검토 |
+| [기존 코드에서 시작하기](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/existing-code.md) | 초기 스캔, batch, 설계 등록, 주의점 |
+| [스캔 설계 검토하기](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/scan-workflow.md) | 골격, 추정 질문, 답 작성, draft 정리와 코드 이관 |
+| [Core와 구조](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/core.md) | 모델, 승인, 적용, 복구 |
+| [코드 연결과 완료](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/code-linking.md) | 파일 연결, 관찰, 관련 변경을 명시한 한 번의 실제 테스트, 완료 게이트 |
+| [생성 문서](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/generated-docs.md) | 모델에서 문서를 만들고 최신 상태로 유지하기 |
+| [로컬 GUI](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/gui.md) | 설계 탐색과 결정 검토 |
+| [작업 위임](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/delegation.md) | 여러 AI의 작업 조율과 결과 확인 |
+| [개발과 문서 배포](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/development.md) | 구현 파일, 테스트, 문서 사이트 관리 |
 
-- [GitHub Pages 문서 사이트](https://JiHong88.github.io/inspan/): 같은 가이드를 검색·목차·그림·언어 메뉴로 탐색
-- [문서 사이트 관리](https://github.com/JiHong88/inspan/blob/main/guide/ko/development.md#문서-사이트): 로컬 빌드, 검사, GitHub Actions 배포
+- [GitHub Pages 문서 사이트](https://hypeup-labs.github.io/inspan/): 같은 가이드를 검색·목차·그림·언어 메뉴로 탐색
+- [문서 사이트 관리](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/development.md#문서-사이트): 로컬 빌드, 검사, GitHub Actions 배포
 
-- [설치와 업데이트](https://github.com/JiHong88/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거): 설치, 업데이트, 업데이트가 보존하는 것
-- [문서 목차](https://github.com/JiHong88/inspan/blob/main/docs/README.md): CLI, 데이터·실행 계약, 에이전트
-- [기여 안내](https://github.com/JiHong88/inspan/blob/main/CONTRIBUTING.md): 개발 환경, 소스 구조, 테스트와 변경 기준
-- [릴리스](https://github.com/JiHong88/inspan/releases): 릴리스 노트, 최신 릴리스부터
+- [설치와 업데이트](https://github.com/hypeup-labs/inspan/blob/main/guide/ko/getting-started.md#설치업데이트제거): 설치, 업데이트, 업데이트가 보존하는 것
+- [문서 목차](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md): CLI, 데이터·실행 계약, 에이전트
+- [기여 안내](https://github.com/hypeup-labs/inspan/blob/main/CONTRIBUTING.md): 개발 환경, 소스 구조, 테스트와 변경 기준
+- [릴리스](https://github.com/hypeup-labs/inspan/releases): 릴리스 노트, 최신 릴리스부터
 
 상세 계약 문서는 주로 한국어이며 공통 에이전트 지침은 영어로 작성되어 있습니다.

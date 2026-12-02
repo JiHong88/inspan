@@ -4,7 +4,7 @@
 위임 전에 ChangeSet ID, 대상 Node key, 각 AI가 수정할 소스·테스트 경로를 정합니다.
 작업자는 파일과 테스트 결과를 보고하고, 위임자는 그 파일을 읽은 뒤 설계 연결을 기록합니다.
 
-[가이드 목차](README.md) · [English](../en/delegation.md) · [코드 연결의 기본](code-linking.md) · [상세 계약](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md)
+[가이드 목차](README.md) · [English](../en/delegation.md) · [코드 연결의 기본](code-linking.md) · [상세 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md)
 
 ## 작업자에게 전달할 정보
 
@@ -109,10 +109,10 @@ hook과 coverage가 연결의 의미적 정확성을 증명하지는 않습니�
 
 | 볼 내용 | 위치 |
 | --- | --- |
-| 위임 역할과 보고 규칙 | [agents/implementation.md](https://github.com/JiHong88/inspan/blob/main/agents/implementation.md)의 delegation 구역 |
-| 공통 근거·충돌 규칙 | [agents/common.md](https://github.com/JiHong88/inspan/blob/main/agents/common.md) |
-| 작업 도구에 연결되는 공통 지침 | [adapters/common.md](https://github.com/JiHong88/inspan/blob/main/adapters/common.md) |
-| 파일 범위·연결 초안 | [code/implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) |
-| 서브에이전트·worktree 알림 | [ai/claude_hook.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/claude_hook.py) |
-| 병합과 worktree 계약 | [Git 통합](https://github.com/JiHong88/inspan/blob/main/docs/git-integration.md) |
-| 검사 범위와 한계 | [Open items](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md), [테스트 안내](https://github.com/JiHong88/inspan/blob/main/tests/README.md) |
+| 위임 역할과 보고 규칙 | [agents/implementation.md](https://github.com/hypeup-labs/inspan/blob/main/agents/implementation.md)의 delegation 구역 |
+| 공통 근거·충돌 규칙 | [agents/common.md](https://github.com/hypeup-labs/inspan/blob/main/agents/common.md) |
+| 작업 도구에 연결되는 공통 지침 | [adapters/common.md](https://github.com/hypeup-labs/inspan/blob/main/adapters/common.md) |
+| 파일 범위·연결 초안 | [code/implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) |
+| 서브에이전트·worktree 알림 | [ai/claude_hook.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/claude_hook.py) |
+| 병합과 worktree 계약 | [Git 통합](https://github.com/hypeup-labs/inspan/blob/main/docs/git-integration.md) |
+| 검사 범위와 한계 | [Open items](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md), [테스트 안내](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md) |

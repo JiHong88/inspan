@@ -39,5 +39,5 @@ The Core checks JSON structure, references, approval requirements, and records. 
 application's tests and records the results.
 
 Replace `<chg>`, `<KEY>`, and example paths with actual output and your application's layout.
-Use the [contract index](https://github.com/JiHong88/inspan/blob/main/docs/README.md) for exact commands, fields,
-and errors, and the [architecture map](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md) for source files.
+Use the [contract index](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md) for exact commands, fields,
+and errors, and the [architecture map](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md) for source files.

@@ -4,7 +4,7 @@
 적용된 ChangeSet ID, 대상 Node key, 이번 작업에서 바꾼 파일을 준비합니다.
 예제에서는 제목 필수 규칙을 `src/tasks.py`, `tests/test_tasks.py`와 연결합니다.
 
-[가이드 목차](README.md) · [English](../en/code-linking.md) · [Core 설명서](core.md) · [상세 코드 연결 계약](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md)
+[가이드 목차](README.md) · [English](../en/code-linking.md) · [Core 설명서](core.md) · [상세 코드 연결 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md)
 
 ## Artifact와 binding
 
@@ -72,7 +72,7 @@ flowchart TD
 5. 두 번째 호출에 `--ran`과 실제 출력·명령을 전달합니다. Core는 실행 결과를 기록하고 인계 조건을 확인합니다.
 
 **Core가 테스트를 실행하는 것은 아닙니다.** 실제 종료 코드와 출력이 필요합니다.
-정확한 호출 예시는 [구현 작업 흐름](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md)에 있습니다.
+정확한 호출 예시는 [구현 작업 흐름](https://github.com/hypeup-labs/inspan/blob/main/docs/implementation-workflow.md)에 있습니다.
 
 `--ran`·`--output` 같은 Inspan 옵션은 `--` 앞에, 실제 테스트 명령과 그 옵션은 `--` 뒤에 적습니다.
 `finish`의 Inspan 옵션은 지원하는 모든 Python 버전에서 ChangeSet ID 앞뒤에 둘 수 있습니다.
@@ -150,7 +150,7 @@ drafts는 기한 초과나 유효하지 않은 정리 상태만 실패로 셉니
 확인하지 못한 범주가 있으면 게이트는 `draft`일 수 있습니다. **종료 코드 0만으로 모든 범주를 검사했다고 판단하지 않습니다.**
 
 lite에서 implementation-check 발견이 경고여도 open-items에는 남은 일로 잡힐 수 있습니다.
-자세한 범주와 담당은 [Open items 계약](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md)에 있습니다.
+자세한 범주와 담당은 [Open items 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md)에 있습니다.
 
 ## 연결 근거와 승인
 
@@ -165,7 +165,7 @@ Balanced에서는 범위 안 draft Node에 확정 연결을 더하는 등 제한
 기존 연결·단위 변경, 내용 상태, 위험, 작업별 승인 조건에 따라 다시 승인이 필요할 수 있습니다.
 
 Artifact의 경로·단위 변경과 binding만 바꾸는 변경은 정책이 보는 Node 범위도 다릅니다.
-[컴파일 계약](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md)과 [승인 계약](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md)을 기준으로 판단하세요.
+[컴파일 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/proposal-compiler.md)과 [승인 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md)을 기준으로 판단하세요.
 
 연결 초안은 후보가 명확할 때만 자동으로 채웁니다. 빈 binding이나 `candidates`가 남으면 AI가 실제 파일을 읽고 정합니다.
 여러 작업의 파일이 섞여 있으면 `implementation-check --file`로 자신의 파일만 좁힙니다.
@@ -215,7 +215,7 @@ Artifact를 지워도 과거에 등록한 폴더의 검사 범위는 사라지�
 이관 작업은 [cutover 절차](scan-workflow.md)에서 확인합니다.
 
 `fix --why`, 관찰 기록의 `--reason`·`--ai`, 테스트 실행은 지연을 지우지 않습니다. 기준과 예외는
-[설계 지연](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md#설계-지연lag)과 [x-notInCode](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md#코드에-없는-용어-x-notincode)에 있습니다.
+[설계 지연](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md#설계-지연lag)과 [x-notInCode](https://github.com/hypeup-labs/inspan/blob/main/docs/content-schemas.md#코드에-없는-용어-x-notincode)에 있습니다.
 
 ### 생성 문서
 
@@ -225,24 +225,24 @@ Artifact를 지워도 과거에 등록한 폴더의 검사 범위는 사라지�
 
 손편집은 그 결정을 Node Proposal로 옮긴 뒤 다시 씁니다. 편집 hook은 손편집 직후 한 줄로 알리고, Core가 쓴 바이트에는 알리지 않습니다.
 
-상태별 처리와 재생성은 [생성 문서 가이드](generated-docs.md), 정확한 기준은 [View 계약](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서)에 있습니다.
+상태별 처리와 재생성은 [생성 문서 가이드](generated-docs.md), 정확한 기준은 [View 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md#생성-문서)에 있습니다.
 
 ## 참고 파일
 
 | 책임 | 파일·주요 API | 연결되는 곳 |
 | --- | --- | --- |
-| 파일·binding 규칙 | [core/artifact_model.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/artifact_model.py) | [Artifact 계약](https://github.com/JiHong88/inspan/blob/main/docs/artifacts.md), Compiler |
-| authored 범위 검사 | [core/proposal_compiler.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/proposal_compiler.py) `check_authored` | Apply의 재검사·승인 정책 |
-| 관찰과 최신성 | [core/artifact_observation.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/artifact_observation.py) | drift, 영향 검토, 테스트 기록 |
-| 구현·coverage 확인 | [code/implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py) `implementation_check`, `node_coverage` | 연결 초안과 open-items |
-| 마무리 명령 | [cli/finish.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/finish.py), [cli/fix.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/fix.py) `run` | 관찰, 테스트, 영향 검토, 작업 범위 검사 |
-| 테스트 기록 | [code/test_runs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/test_runs.py) | 세션이 보고한 명령·출력·관찰 기준 |
-| 남은 일과 범위 | [report/open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py), [report/scope_gate.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/scope_gate.py) | CLI·GUI·CI |
-| 편집 알림 | [ai/claude_hook.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/claude_hook.py) | host AI와 위임 결과 안내, 설계 지연 줄 |
-| 생성 문서 | [report/generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) `doc_state`, `write_generated_docs` | `render --doc`, open-items `docs`, finish 범위 게이트, hook |
-| 설계 지연 | [code/design_lag.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/design_lag.py) `vanished`, `edit_vanished`, [core/not_in_code.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/not_in_code.py) | open-items `lag`, finish·fix 범위 게이트, hook, GUI 배지 |
+| 파일·binding 규칙 | [core/artifact_model.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/artifact_model.py) | [Artifact 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/artifacts.md), Compiler |
+| authored 범위 검사 | [core/proposal_compiler.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/proposal_compiler.py) `check_authored` | Apply의 재검사·승인 정책 |
+| 관찰과 최신성 | [core/artifact_observation.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/artifact_observation.py) | drift, 영향 검토, 테스트 기록 |
+| 구현·coverage 확인 | [code/implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py) `implementation_check`, `node_coverage` | 연결 초안과 open-items |
+| 마무리 명령 | [cli/finish.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/finish.py), [cli/fix.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/fix.py) `run` | 관찰, 테스트, 영향 검토, 작업 범위 검사 |
+| 테스트 기록 | [code/test_runs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/test_runs.py) | 세션이 보고한 명령·출력·관찰 기준 |
+| 남은 일과 범위 | [report/open_items.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/open_items.py), [report/scope_gate.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/scope_gate.py) | CLI·GUI·CI |
+| 편집 알림 | [ai/claude_hook.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/claude_hook.py) | host AI와 위임 결과 안내, 설계 지연 줄 |
+| 생성 문서 | [report/generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py) `doc_state`, `write_generated_docs` | `render --doc`, open-items `docs`, finish 범위 게이트, hook |
+| 설계 지연 | [code/design_lag.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/design_lag.py) `vanished`, `edit_vanished`, [core/not_in_code.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/not_in_code.py) | open-items `lag`, finish·fix 범위 게이트, hook, GUI 배지 |
 
 여러 AI에게 나누어 맡긴 작업의 보고 항목과 통합 절차는 [작업 위임](delegation.md)에 있습니다.
 
-세부 옵션·오류·예외는 [코드 연결](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md), [구현 작업 흐름](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md),
-[Git 연결](https://github.com/JiHong88/inspan/blob/main/docs/git-integration.md)에 있습니다.
+세부 옵션·오류·예외는 [코드 연결](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md), [구현 작업 흐름](https://github.com/hypeup-labs/inspan/blob/main/docs/implementation-workflow.md),
+[Git 연결](https://github.com/hypeup-labs/inspan/blob/main/docs/git-integration.md)에 있습니다.

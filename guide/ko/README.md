@@ -38,5 +38,5 @@ Inspan의 설치, 설계 변경, 코드 연결, 검토 절차를 다룹니다. �
 Core는 JSON 구조, 참조, 승인 조건과 기록을 검사합니다. 앱의 테스트는 사용자나 host AI가 실행한 뒤 결과를 기록합니다.
 
 예제의 `<chg>`, `<KEY>`, 파일 경로는 실제 출력과 앱 구성에 맞게 바꿉니다.
-정확한 명령·필드·오류는 [계약 색인](https://github.com/JiHong88/inspan/blob/main/docs/README.md),
-구현 파일은 [아키텍처](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md)에서 찾을 수 있습니다.
+정확한 명령·필드·오류는 [계약 색인](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md),
+구현 파일은 [아키텍처](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md)에서 찾을 수 있습니다.

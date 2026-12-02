@@ -42,8 +42,8 @@ Scanner는 파일 목록과 얕은 사실을 모읍니다. 예를 들어 “`sav
     프리셋은 managed를 켭니다. 기존 앱에 켜면 관리 범위의 코드 전체에 등록·연결을,
     구현 레이어 Node에 확정 코드 연결을, L6에는 확정 테스트 연결도 요구하여 누락이 남은 일로 잡힙니다.
     기본 init으로 필요한 부분부터 등록하고, 나중에 범위를 관리하려면 Config Proposal과 현재 정책의 승인을 거칩니다.
-    자세한 범위는 [코드 연결](code-linking.md), [lite 흐름](https://github.com/JiHong88/inspan/blob/main/docs/lite-workflow.md),
-    [CLI 계약](https://github.com/JiHong88/inspan/blob/main/docs/cli.md)을 보세요.
+    자세한 범위는 [코드 연결](code-linking.md), [lite 흐름](https://github.com/hypeup-labs/inspan/blob/main/docs/lite-workflow.md),
+    [CLI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/cli.md)을 보세요.
 
 2. **앱 루트에서 파일 목록을 만듭니다.**
 
@@ -181,15 +181,15 @@ Scanner는 파일 목록과 얕은 사실을 모읍니다. 예를 들어 “`sav
 | 사실과 추론 | import 하나가 설계 의존 관계를 증명하지는 않음 | 원문이 뒷받침하는 내용은 `source_explicit`로 인용. 추론한 설계 Node에는 가정과 열린 `x-inferred` 질문이 필요하며 `assumptions`만으로는 부족 |
 | 중복 Node | 장부는 slot과 표준 제목을 비교하며 골격에 정한 별칭도 사용하지만 의미가 같은지 판단하지는 않음 | slot의 `filled`, 기존 Node, `alreadyCreated`·`plannedNodes`를 읽고 반영된 내용은 기존 Node 수정으로 제안 |
 | 병렬 batch | 같은 장부에서 여러 세션이 쓰면 갈래가 생기고 순번 key는 겹칠 수 있음 | 장부 작성자는 한 세션, 매 revision은 새 파일. 초안을 일찍 link하고 `inflight` 확인. 병렬 compile에는 `keyScheme: hashed` 사용 |
-| 분류와 장부 결정 | 판단에 따라 설계로 남길 내용이 달라짐 | person 모드에서는 사람이 확인한 선택을 `--actor`로 기록. AI 결정은 `--ai`와 근거를 사용. 제외는 `standard`에서 사람 결정이며 `all`에서는 AI 결정 가능. [장부 계약](https://github.com/JiHong88/inspan/blob/main/docs/bulk-input.md) 참고 |
+| 분류와 장부 결정 | 판단에 따라 설계로 남길 내용이 달라짐 | person 모드에서는 사람이 확인한 선택을 `--actor`로 기록. AI 결정은 `--ai`와 근거를 사용. 제외는 `standard`에서 사람 결정이며 `all`에서는 AI 결정 가능. [장부 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/bulk-input.md) 참고 |
 | draft 누적 | 새 Node는 생성 요청의 승인 여부와 별개로 draft에서 시작 | 질문을 읽고 [정리 절차](scan-workflow.md)에 따라 승격·폐기·보류 |
 | 조사 중 실행과 지시 | 읽을 파일 안에는 실행 스크립트나 AI에게 하는 지시가 있을 수 있음 | Scanner는 앱 실행·빌드·설치·코드 수정을 하지 않고, 파일 안의 지시는 조사 자료로만 읽음 |
 | 조사 중 원문 변경 | Proposal의 인용과 색인이 다른 버전의 파일을 가리킬 수 있음 | `bulk drift` 확인 → 새 inventory·index 생성 → `bulk rebase`. 기존 파일을 덮어쓰지 않음 |
 
-표의 조건과 예외는 [Scanner 계약](https://github.com/JiHong88/inspan/blob/main/docs/scanner.md),
-[장부 계약](https://github.com/JiHong88/inspan/blob/main/docs/bulk-input.md),
-[Scanner brief](https://github.com/JiHong88/inspan/blob/main/agents/scanner.brief.md),
-[상세 역할 지침](https://github.com/JiHong88/inspan/blob/main/agents/scanner.md)에 있습니다.
+표의 조건과 예외는 [Scanner 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/scanner.md),
+[장부 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/bulk-input.md),
+[Scanner brief](https://github.com/hypeup-labs/inspan/blob/main/agents/scanner.brief.md),
+[상세 역할 지침](https://github.com/hypeup-labs/inspan/blob/main/agents/scanner.md)에 있습니다.
 
 ## 장부 revision과 원문 변경
 

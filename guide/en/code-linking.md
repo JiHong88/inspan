@@ -4,7 +4,7 @@ This page covers file registration, design bindings, observations, and test reco
 Have the applied ChangeSet ID, its Node keys, and the files changed for that work ready.
 The examples connect a required-title rule to `src/tasks.py` and `tests/test_tasks.py`.
 
-[Overview](README.md) · [한국어](../ko/code-linking.md) · [Core](core.md) · [Code-linking contract](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md)
+[Overview](README.md) · [한국어](../ko/code-linking.md) · [Core](core.md) · [Code-linking contract](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md)
 
 ## Artifacts and bindings
 
@@ -71,7 +71,7 @@ flowchart TD
 5. Pass `--ran`, the real command, and its saved output to the second call. The Core records results and checks handoff conditions.
 
 The Core does not execute tests. [Getting started](getting-started.md) includes a shell example;
-[implementation workflow](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md) covers evidence and error handling.
+[implementation workflow](https://github.com/hypeup-labs/inspan/blob/main/docs/implementation-workflow.md) covers evidence and error handling.
 
 Put Inspan options such as `--ran` and `--output` before `--`, and the actual test command and its options after it.
 For `finish`, Inspan options can appear before or after the ChangeSet ID on every supported Python version.
@@ -146,7 +146,7 @@ without promoting the Nodes or failing this task's implementation gate. Use [dra
 A gate may be `draft` if a category could not be checked: **exit 0 alone does not prove complete checking**.
 No test-run records can mean tests were not checked, rather than that tests passed.
 In lite mode, an implementation-check warning can still count as remaining work in open-items.
-See [Open items](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md) for category ownership, off states, and exact gate behavior.
+See [Open items](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md) for category ownership, off states, and exact gate behavior.
 
 ## Binding evidence and approval
 
@@ -160,7 +160,7 @@ Scope comes from the same Proposal or a valid ChangeSet named by `forChangeSet`.
 Balanced permits limited authored additions, such as confirmed connections to in-scope draft Nodes.
 Existing bindings, unit changes, lifecycle, explicit risks, and operation requirements can still require approval.
 Artifact path and unit changes can affect a different approval scope from a binding-only update.
-See the [compiler](https://github.com/JiHong88/inspan/blob/main/docs/proposal-compiler.md) and [approval](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md) contracts.
+See the [compiler](https://github.com/hypeup-labs/inspan/blob/main/docs/proposal-compiler.md) and [approval](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md) contracts.
 
 Connection drafts only fill clear candidates automatically. If bindings are empty or `candidates` remain, read the files and choose.
 Use `implementation-check --file` to narrow a manually prepared draft to your reported files.
@@ -214,7 +214,7 @@ Use complete Git history for CI checks that need anchors.
 With migration enabled, terms seen only in legacy roots are tracked under `migration` while their Node is not yet
 migrated. Once the Node is migrated, missing terms and missing replacement names use ordinary `lag` again.
 Use the [cutover procedure](scan-workflow.md) to inspect the migration work.
-See [design lag](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md#설계-지연lag) and [x-notInCode](https://github.com/JiHong88/inspan/blob/main/docs/content-schemas.md#코드에-없는-용어-x-notincode).
+See [design lag](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md#설계-지연lag) and [x-notInCode](https://github.com/hypeup-labs/inspan/blob/main/docs/content-schemas.md#코드에-없는-용어-x-notincode).
 
 ### Generated documents
 
@@ -223,23 +223,23 @@ Stale or hand-edited renderings remain in `docs` and can block both the loop and
 
 Move intended manual edits into Node Proposals before rewriting. The edit hook reports manual changes to these files;
 it does not report the bytes written by the Core. See [Generated documents](generated-docs.md) and the
-[View contract](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서).
+[View contract](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md#생성-문서).
 
 ## Reference files
 
 | Responsibility | File / API | Consumers |
 | --- | --- | --- |
-| Artifact and binding rules | [core/artifact_model.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/artifact_model.py) | Compiler and [Artifact contract](https://github.com/JiHong88/inspan/blob/main/docs/artifacts.md) |
-| Authored scope | [core/proposal_compiler.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/proposal_compiler.py), `check_authored` | Apply rechecks and approval |
-| Observations and freshness | [core/artifact_observation.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/artifact_observation.py) | Drift, impact review, test records |
-| Implementation and coverage | [code/implementation_check.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/implementation_check.py), `implementation_check`, `node_coverage` | Drafts and open-items |
-| Completion commands | [cli/finish.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/finish.py), [cli/fix.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/fix.py) | Observations, tests, task gates |
-| Test records | [code/test_runs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/test_runs.py) | Reported commands, outputs, observation basis |
-| Remaining work and scope | [report/open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py), [report/scope_gate.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/scope_gate.py) | CLI, GUI, CI |
-| Edit reminders | [ai/claude_hook.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/claude_hook.py) | Host and delegated-worker notifications |
-| Generated documents | [report/generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py), `doc_state`, `write_generated_docs` | render, docs gate, finish, hooks |
-| Design lag | [code/design_lag.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/code/design_lag.py), `vanished`, `edit_vanished`; [core/not_in_code.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/not_in_code.py) | Gates, hooks, context, GUI badges |
+| Artifact and binding rules | [core/artifact_model.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/artifact_model.py) | Compiler and [Artifact contract](https://github.com/hypeup-labs/inspan/blob/main/docs/artifacts.md) |
+| Authored scope | [core/proposal_compiler.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/proposal_compiler.py), `check_authored` | Apply rechecks and approval |
+| Observations and freshness | [core/artifact_observation.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/artifact_observation.py) | Drift, impact review, test records |
+| Implementation and coverage | [code/implementation_check.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/implementation_check.py), `implementation_check`, `node_coverage` | Drafts and open-items |
+| Completion commands | [cli/finish.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/finish.py), [cli/fix.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/fix.py) | Observations, tests, task gates |
+| Test records | [code/test_runs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/test_runs.py) | Reported commands, outputs, observation basis |
+| Remaining work and scope | [report/open_items.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/open_items.py), [report/scope_gate.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/scope_gate.py) | CLI, GUI, CI |
+| Edit reminders | [ai/claude_hook.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/claude_hook.py) | Host and delegated-worker notifications |
+| Generated documents | [report/generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py), `doc_state`, `write_generated_docs` | render, docs gate, finish, hooks |
+| Design lag | [code/design_lag.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/code/design_lag.py), `vanished`, `edit_vanished`; [core/not_in_code.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/not_in_code.py) | Gates, hooks, context, GUI badges |
 
 For work split between several AI workers, [Delegation](delegation.md) specifies the reports and integration steps.
-The [code-linking](https://github.com/JiHong88/inspan/blob/main/docs/code-linking.md), [implementation](https://github.com/JiHong88/inspan/blob/main/docs/implementation-workflow.md), and
-[Git](https://github.com/JiHong88/inspan/blob/main/docs/git-integration.md) contracts define detailed options and exceptions.
+The [code-linking](https://github.com/hypeup-labs/inspan/blob/main/docs/code-linking.md), [implementation](https://github.com/hypeup-labs/inspan/blob/main/docs/implementation-workflow.md), and
+[Git](https://github.com/hypeup-labs/inspan/blob/main/docs/git-integration.md) contracts define detailed options and exceptions.

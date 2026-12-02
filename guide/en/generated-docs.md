@@ -66,7 +66,7 @@ The following fields belong to the Artifact operation in that Proposal. Use the 
 ```
 
 Compilation rejects malformed markers or Views absent from the final model with `GENERATED_DOC_INVALID`.
-See [Artifact markers](https://github.com/JiHong88/inspan/blob/main/docs/artifacts.md#생성-문서-표지) and the [View contract](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md#생성-문서).
+See [Artifact markers](https://github.com/hypeup-labs/inspan/blob/main/docs/artifacts.md#생성-문서-표지) and the [View contract](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md#생성-문서).
 
 After the AI writes the complete Proposal to `design/generated-docs.proposal.json`, validate and apply it:
 
@@ -158,12 +158,12 @@ implementation changed-file checks and use their own baseline instead.
 
 | Responsibility | File | Verification |
 | --- | --- | --- |
-| Marker parsing and Artifact constraints | [artifact_model.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/artifact_model.py) | Marker and compiler-rejection tests |
-| View output | [view_renderer.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/view_renderer.py) | `test_view_renderer.py` |
-| State, writing, observation | [generated_docs.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/generated_docs.py) | `test_generated_docs.py` |
-| CLI arguments and results | [cli/render.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/cli/render.py) | Generated-document CLI tests |
-| Open items and task scope | [open_items.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/open_items.py), [scope_gate.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/scope_gate.py) | `test_docs_surfaces.py` |
-| Edit reminders and session start | [ai/claude_hook.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/ai/claude_hook.py), [session_start.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/report/session_start.py) | Generated-document surface tests |
+| Marker parsing and Artifact constraints | [artifact_model.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/artifact_model.py) | Marker and compiler-rejection tests |
+| View output | [view_renderer.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/view_renderer.py) | `test_view_renderer.py` |
+| State, writing, observation | [generated_docs.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/generated_docs.py) | `test_generated_docs.py` |
+| CLI arguments and results | [cli/render.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/cli/render.py) | Generated-document CLI tests |
+| Open items and task scope | [open_items.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/open_items.py), [scope_gate.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/scope_gate.py) | `test_docs_surfaces.py` |
+| Edit reminders and session start | [ai/claude_hook.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/ai/claude_hook.py), [session_start.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/report/session_start.py) | Generated-document surface tests |
 
-The [View contract](https://github.com/JiHong88/inspan/blob/main/docs/view-renderer.md) and [Open items contract](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md#생성-문서docs)
+The [View contract](https://github.com/hypeup-labs/inspan/blob/main/docs/view-renderer.md) and [Open items contract](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md#생성-문서docs)
 define exact states, errors, and policy conditions.

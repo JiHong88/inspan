@@ -4,7 +4,7 @@
 초기화된 `.inspan/`이 있는 앱 폴더와 브라우저가 필요합니다.
 Node 내용 변경은 Proposal로 준비하며, GUI에서는 아래에 설명한 승인·검토 작업을 처리합니다.
 
-[가이드 목차](README.md) · [English](../en/gui.md) · [Core 설명서](core.md) · [상세 GUI 계약](https://github.com/JiHong88/inspan/blob/main/docs/gui.md)
+[가이드 목차](README.md) · [English](../en/gui.md) · [Core 설명서](core.md) · [상세 GUI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/gui.md)
 
 ## 서버 시작과 종료
 
@@ -43,7 +43,7 @@ GUI는 사람용입니다. host AI는 공통 역할 지침에 따라 CLI를 사�
 알림을 읽거나 접는 동작은 변경 승인이나 사람의 확인 기록을 대신하지 않습니다.
 
 Node를 고르면 상세 패널에서 내용을 확인합니다. 많은 목록은 “더 보기”로 나머지를 읽습니다.
-코드가 그 Node에 적힌 식별자를 버렸으면 머리에 「설계 뒤처짐」(Design lag) 배지와 사라진 용어가 보입니다([설계 지연](https://github.com/JiHong88/inspan/blob/main/docs/open-items.md#설계-지연lag)).
+코드가 그 Node에 적힌 식별자를 버렸으면 머리에 「설계 뒤처짐」(Design lag) 배지와 사라진 용어가 보입니다([설계 지연](https://github.com/hypeup-labs/inspan/blob/main/docs/open-items.md#설계-지연lag)).
 
 추정(`estimate`) 배지는 아직 답하지 않은 가정이 있는 초안을 나타냅니다. 구현 요구사항으로 사용하기 전에
 연결된 질문을 읽습니다. 남은 일의 다음 범주에서 관련 작업을 확인할 수 있습니다.
@@ -133,7 +133,7 @@ sequenceDiagram
 - `--read-only`는 이 7개를 라우트에서 뺍니다. 문서 저장 `POST /api/export`는 남습니다.
 - 같은 사용자 권한의 로컬 프로세스를 막는 보안 경계는 아닙니다.
 
-정확한 요청·응답과 오류 코드는 [GUI 계약](https://github.com/JiHong88/inspan/blob/main/docs/gui.md)에 있습니다.
+정확한 요청·응답과 오류 코드는 [GUI 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/gui.md)에 있습니다.
 
 ## 작업 파일과 출력
 
@@ -156,18 +156,18 @@ sequenceDiagram
 
 | 화면·동작 | 서버 파일·API | 브라우저 파일·연결 | 변경할 때 볼 것 |
 | --- | --- | --- | --- |
-| 실행·보안·라우트 | [gui/server.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/server.py) `App.routes`, `serve` | [api.mjs](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/static/api.mjs) | 토큰, read-only, busy 오류 |
-| 모델 읽기·캐시 | [gui/api.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/api.py) `GuiContext` | [app.mjs](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/static/app.mjs), `wiring.mjs` | 응답 구조와 화면 새로고침 |
-| 연결·검색·상세 | [gui/focus.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/focus.py), `find.py`, `lens.py`, `reach.py`, `search.py` | `focus*.mjs`, `find.mjs`, `detail.mjs` | 목록 자르기, 선택과 탐색 |
-| 승인 대기 | [gui/pending.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/pending.py), [gui/approve.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/approve.py) `item_payload`, `apply_pending`, `reject_pending` | [pending-review.mjs](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/static/pending-review.mjs), `pending.mjs` | 요청 해시, 결정 자리, Core 승인 |
-| 사후 검토 | [gui/deferred.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/deferred.py) `accept_deferred`, `rollback_deferred` | `pending.mjs` | 수락 기록, rollback 준비와 적용 구분 |
-| 관계 검토 배치 | [gui/review.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/review.py), [gui/sessions.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/sessions.py) | `review*.mjs` | compile·prepare까지만 실행하는 경계 |
-| 전체 플로우·남은 일 | [gui/overview.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/overview.py) | `overview.mjs`, `open-items.mjs`, `harness.mjs` | Core 집계와 담당 주체 |
-| 구조·업무 단계 | [gui/structure.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/structure.py), [gui/steps.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/steps.py) | `structure.mjs`, `steps.mjs` | 그래프 배치와 단계 선택 |
-| 문서 저장 | [gui/export.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/export.py) | `docs.mjs` | View·보고서 렌더, 저장본의 현재성 |
-| 문구·색·공통 UI | [strings.ko.mjs](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/static/strings.ko.mjs), `strings.en.mjs`, [palette.json](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/palette.json) | `i18n.mjs`, `tokens.css`, `app.css` | 한·영 키 일치, 생성 색 토큰, 대비 |
+| 실행·보안·라우트 | [gui/server.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/server.py) `App.routes`, `serve` | [api.mjs](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/static/api.mjs) | 토큰, read-only, busy 오류 |
+| 모델 읽기·캐시 | [gui/api.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/api.py) `GuiContext` | [app.mjs](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/static/app.mjs), `wiring.mjs` | 응답 구조와 화면 새로고침 |
+| 연결·검색·상세 | [gui/focus.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/focus.py), `find.py`, `lens.py`, `reach.py`, `search.py` | `focus*.mjs`, `find.mjs`, `detail.mjs` | 목록 자르기, 선택과 탐색 |
+| 승인 대기 | [gui/pending.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/pending.py), [gui/approve.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/approve.py) `item_payload`, `apply_pending`, `reject_pending` | [pending-review.mjs](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/static/pending-review.mjs), `pending.mjs` | 요청 해시, 결정 자리, Core 승인 |
+| 사후 검토 | [gui/deferred.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/deferred.py) `accept_deferred`, `rollback_deferred` | `pending.mjs` | 수락 기록, rollback 준비와 적용 구분 |
+| 관계 검토 배치 | [gui/review.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/review.py), [gui/sessions.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/sessions.py) | `review*.mjs` | compile·prepare까지만 실행하는 경계 |
+| 전체 플로우·남은 일 | [gui/overview.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/overview.py) | `overview.mjs`, `open-items.mjs`, `harness.mjs` | Core 집계와 담당 주체 |
+| 구조·업무 단계 | [gui/structure.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/structure.py), [gui/steps.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/steps.py) | `structure.mjs`, `steps.mjs` | 그래프 배치와 단계 선택 |
+| 문서 저장 | [gui/export.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/export.py) | `docs.mjs` | View·보고서 렌더, 저장본의 현재성 |
+| 문구·색·공통 UI | [strings.ko.mjs](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/static/strings.ko.mjs), `strings.en.mjs`, [palette.json](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/palette.json) | `i18n.mjs`, `tokens.css`, `app.css` | 한·영 키 일치, 생성 색 토큰, 대비 |
 
-전체 브라우저 모듈 목록은 [아키텍처 파일 색인](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md#62-gui-패키지와-정적-파일)에 있습니다.
+전체 브라우저 모듈 목록은 [아키텍처 파일 색인](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md#62-gui-패키지와-정적-파일)에 있습니다.
 
 ## GUI 변경 검증
 
@@ -181,4 +181,4 @@ node --test "src/inspan/gui/static/tests/*.test.mjs"
 .venv/bin/python tools/build_tokens.py --check
 ```
 
-검사 범위와 실행 방법은 [테스트 안내](https://github.com/JiHong88/inspan/blob/main/tests/README.md), 화면별 계약은 [GUI 문서](https://github.com/JiHong88/inspan/blob/main/docs/gui.md)를 따릅니다.
+검사 범위와 실행 방법은 [테스트 안내](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md), 화면별 계약은 [GUI 문서](https://github.com/hypeup-labs/inspan/blob/main/docs/gui.md)를 따릅니다.

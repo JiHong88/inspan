@@ -18,8 +18,8 @@ Procedures for installation, design changes, code linking, and review. The [user
 | Development, tests, and documentation | [Development, tests, and documentation](en/development.md) | [개발·테스트·문서 사이트](ko/development.md) |
 
 The Markdown files in `guide/en/` and `guide/ko/` are the source for the
-[GitHub Pages documentation site](https://JiHong88.github.io/inspan/).
+[GitHub Pages documentation site](https://hypeup-labs.github.io/inspan/).
 See [site maintenance](en/development.md#documentation-site) for build and deployment configuration.
 
-The [contract index](https://github.com/JiHong88/inspan/blob/main/docs/README.md) specifies commands, fields, and errors.
-The [architecture map](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md) lists implementation files.
+The [contract index](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md) specifies commands, fields, and errors.
+The [architecture map](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md) lists implementation files.

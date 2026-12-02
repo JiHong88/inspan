@@ -69,7 +69,7 @@ inspan bulk ledger init design/document-index.json --project . --out design/docu
 
 Classifications are `design`, `reference`, and `exclude`. Replace `reviewer` with the person who made the classification.
 A document index does not require the skeleton used by a code scan. See the
-[bulk input contract](https://github.com/JiHong88/inspan/blob/main/docs/bulk-input.md) for classification under AI decision mode.
+[bulk input contract](https://github.com/hypeup-labs/inspan/blob/main/docs/bulk-input.md) for classification under AI decision mode.
 
 Extract a small batch from the ledger. `--path` matches paths in the index; narrow it if the selected text is too large.
 
@@ -189,5 +189,5 @@ the person's actual acknowledgement in either scope.
 Unread AI activity is summarized under `notifications`; `activity` counts work to handle. Unread notifications do not block the `loop` or `merge` gate. An explicit `--fail-on any` or `cutover` check includes unread decisions, so its result can still require acknowledgement.
 
 Use `inspan open-items --category decisions` or `--details` to read all notifications. Records are never automatically acknowledged or deleted. See the
-[approval contract](https://github.com/JiHong88/inspan/blob/main/docs/operation-approval.md) for detailed conditions
-and [initialization code](https://github.com/JiHong88/inspan/blob/main/src/inspan/core/project.py) for preset values.
+[approval contract](https://github.com/hypeup-labs/inspan/blob/main/docs/operation-approval.md) for detailed conditions
+and [initialization code](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/core/project.py) for preset values.

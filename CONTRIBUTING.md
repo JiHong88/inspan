@@ -1,7 +1,7 @@
 # Contributing to Inspan
 
 This guide describes the local development
-workflow. The repository is [JiHong88/inspan](https://github.com/JiHong88/inspan).
+workflow. The repository is [hypeup-labs/inspan](https://github.com/hypeup-labs/inspan).
 The [PyPI publishing workflow](.github/workflows/publish.yml) builds and publishes releases through GitHub Actions.
 The project is licensed under the [MIT License](LICENSE).
 
@@ -243,7 +243,7 @@ Configure a PyPI Trusted Publisher with these exact values. For the first upload
 | PyPI field | Value |
 | --- | --- |
 | Project name | `inspan` |
-| Owner | `JiHong88` |
+| Owner | `hypeup-labs` |
 | Repository | `inspan` |
 | Workflow filename | `publish.yml` |
 | Environment | `pypi` |

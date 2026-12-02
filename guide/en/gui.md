@@ -4,7 +4,7 @@ Use the local GUI to inspect Nodes and relationships, review pending requests, a
 You need an application directory containing an initialized `.inspan/` store and a browser.
 Node content changes are prepared as Proposals; the GUI supports the approval and review actions described below.
 
-[Overview](README.md) · [한국어](../ko/gui.md) · [Core](core.md) · [GUI contract](https://github.com/JiHong88/inspan/blob/main/docs/gui.md)
+[Overview](README.md) · [한국어](../ko/gui.md) · [Core](core.md) · [GUI contract](https://github.com/hypeup-labs/inspan/blob/main/docs/gui.md)
 
 ## Starting and stopping the server
 
@@ -136,7 +136,7 @@ Server boundaries relevant to contributors:
 - `--read-only` removes those seven routes. `POST /api/export` remains.
 - This is not a security boundary against another local process running with the same user's privileges.
 
-See the [GUI contract](https://github.com/JiHong88/inspan/blob/main/docs/gui.md) for payloads, response shapes, and errors.
+See the [GUI contract](https://github.com/hypeup-labs/inspan/blob/main/docs/gui.md) for payloads, response shapes, and errors.
 
 ## Work files and exports
 
@@ -160,18 +160,18 @@ Paths below are under `src/inspan/`.
 
 | Screen or behavior | Server file / API | Browser modules and checks |
 | --- | --- | --- |
-| Startup, security, routing | [gui/server.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/server.py), `App.routes`, `serve` | [api.mjs](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/static/api.mjs); token, read-only, busy responses |
-| Model reads and caches | [gui/api.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/api.py), `GuiContext` | `app.mjs`, `wiring.mjs`; freshness and payload shape |
-| Connections, search, detail | [gui/focus.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/focus.py), `find.py`, `lens.py`, `reach.py`, `search.py` | `focus*.mjs`, `find.mjs`, `detail.mjs`; selection and list limits |
-| Pending decisions | [gui/pending.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/pending.py), [gui/approve.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/approve.py) | `pending-review.mjs`, `pending.mjs`; hashes and decision slots |
-| Deferred review | [gui/deferred.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/deferred.py), `accept_deferred`, `rollback_deferred` | `pending.mjs`; acceptance versus rollback preparation |
-| Relationship batches | [gui/review.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/review.py), [gui/sessions.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/sessions.py) | `review*.mjs`; stop at compile/prepare |
-| Overall flow and open items | [gui/overview.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/overview.py) | `overview.mjs`, `open-items.mjs`, `harness.mjs`; ownership and aggregates |
-| Structure and steps | [gui/structure.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/structure.py), [gui/steps.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/steps.py) | `structure.mjs`, `steps.mjs`; graph and step selection |
-| Exports | [gui/export.py](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/export.py) | `docs.mjs`; rendering and freshness |
-| Language, color, shared UI | [strings.ko.mjs](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/static/strings.ko.mjs), `strings.en.mjs`, [palette.json](https://github.com/JiHong88/inspan/blob/main/src/inspan/gui/palette.json) | `i18n.mjs`, `tokens.css`, `app.css`; matching language keys and contrast |
+| Startup, security, routing | [gui/server.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/server.py), `App.routes`, `serve` | [api.mjs](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/static/api.mjs); token, read-only, busy responses |
+| Model reads and caches | [gui/api.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/api.py), `GuiContext` | `app.mjs`, `wiring.mjs`; freshness and payload shape |
+| Connections, search, detail | [gui/focus.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/focus.py), `find.py`, `lens.py`, `reach.py`, `search.py` | `focus*.mjs`, `find.mjs`, `detail.mjs`; selection and list limits |
+| Pending decisions | [gui/pending.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/pending.py), [gui/approve.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/approve.py) | `pending-review.mjs`, `pending.mjs`; hashes and decision slots |
+| Deferred review | [gui/deferred.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/deferred.py), `accept_deferred`, `rollback_deferred` | `pending.mjs`; acceptance versus rollback preparation |
+| Relationship batches | [gui/review.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/review.py), [gui/sessions.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/sessions.py) | `review*.mjs`; stop at compile/prepare |
+| Overall flow and open items | [gui/overview.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/overview.py) | `overview.mjs`, `open-items.mjs`, `harness.mjs`; ownership and aggregates |
+| Structure and steps | [gui/structure.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/structure.py), [gui/steps.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/steps.py) | `structure.mjs`, `steps.mjs`; graph and step selection |
+| Exports | [gui/export.py](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/export.py) | `docs.mjs`; rendering and freshness |
+| Language, color, shared UI | [strings.ko.mjs](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/static/strings.ko.mjs), `strings.en.mjs`, [palette.json](https://github.com/hypeup-labs/inspan/blob/main/src/inspan/gui/palette.json) | `i18n.mjs`, `tokens.css`, `app.css`; matching language keys and contrast |
 
-The [architecture index](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md) lists every browser module and its connections.
+The [architecture index](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md) lists every browser module and its connections.
 
 ## Verification for GUI changes
 
@@ -184,4 +184,4 @@ node --test "src/inspan/gui/static/tests/*.test.mjs"
 ```
 
 Edit colors in `palette.json`, then regenerate; do not hand-edit `tokens.css`.
-See the [test map](https://github.com/JiHong88/inspan/blob/main/tests/README.md) and [development guide](development.md) for verification scope.
+See the [test map](https://github.com/hypeup-labs/inspan/blob/main/tests/README.md) and [development guide](development.md) for verification scope.

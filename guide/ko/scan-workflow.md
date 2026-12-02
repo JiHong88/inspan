@@ -180,7 +180,7 @@ inspan open-items --fail-on cutover --ledger design/scan/ledger-3.json --index d
 
 출력에서 추정 비율, 파일 coverage, slot 채움, 품질 진단과 감사 상태를 확인합니다.
 기본값은 전체 추정 10% 이하, L0–L2 추정 0%, 파일 coverage 98% 이상, slot 채움 100% 등이며,
-전체 임계값은 [상세 계약](https://github.com/JiHong88/inspan/blob/main/docs/scan-workflow.md)에 있습니다.
+전체 임계값은 [상세 계약](https://github.com/hypeup-labs/inspan/blob/main/docs/scan-workflow.md)에 있습니다.
 
 사람이 표본을 뽑고 각 Node의 내용과 근거를 읽은 뒤 판정합니다. `reviewer`는 실제 검토자,
 `EX-001`은 출력된 표본의 key 또는 ID로 바꿉니다.

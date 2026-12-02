@@ -17,8 +17,8 @@
 | Core와 데이터 구조 | [Core와 데이터 구조](ko/core.md) | [Core and data model](en/core.md) |
 | 개발·테스트·문서 사이트 | [개발·테스트·문서 사이트](ko/development.md) | [Development, tests, and documentation](en/development.md) |
 
-`guide/en/`과 `guide/ko/`의 Markdown은 [GitHub Pages 문서 사이트](https://JiHong88.github.io/inspan/)의 원본입니다.
+`guide/en/`과 `guide/ko/`의 Markdown은 [GitHub Pages 문서 사이트](https://hypeup-labs.github.io/inspan/)의 원본입니다.
 빌드·배포 설정은 [문서 사이트 관리](ko/development.md#문서-사이트)에서 확인합니다.
 
-명령·필드·실패 조건은 [계약 색인](https://github.com/JiHong88/inspan/blob/main/docs/README.md),
-구현 파일은 [아키텍처](https://github.com/JiHong88/inspan/blob/main/docs/architecture.md)에 있습니다.
+명령·필드·실패 조건은 [계약 색인](https://github.com/hypeup-labs/inspan/blob/main/docs/README.md),
+구현 파일은 [아키텍처](https://github.com/hypeup-labs/inspan/blob/main/docs/architecture.md)에 있습니다.
