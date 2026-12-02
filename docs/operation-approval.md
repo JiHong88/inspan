@@ -403,6 +403,8 @@ inspan config ai-decides off
 - AI 행위자는 `ai:<이름>`이다. `--ai`·`--ai-decide`·영향 검토의 에이전트 `--actor`는 이름만 받아도(`claude`) `ai:<이름>`으로
   맞추고(`ai_decisions.normalize_actor`), 공백·괄호가 든 문구(`Claude (AI decision mode)`)는 `INVALID_INPUT`이다. 사람의 `--by`는
   맞추지 않고 `ai:` 이름을 거부한다.
+- Apply의 `approval_for`는 `approvedBy`가 `ai:`로 시작하는데 `approvedVia`가 `ai_decision`이 아닌 기록(`approvedVia` 없음 포함)을
+  요청과 상관없이 `APPROVAL_REQUIRED`로 거부한다. AI 행위자의 승인은 언제나 AI 결정으로만 들어온다.
 - Apply의 `approval_for`는 재구성한 요청의 `aiDecision`만 본다. 없으면 `AI_DECIDES_OFF`, `decidable: false`이면
   `AI_NOT_DECIDABLE`이다. repair와 `humanTerminal`도 변경 전 유효한 범위를 검사한다.
 - `approve --ai`는 `--by`·`--non-interactive`와 함께 쓸 수 없고, 프로젝트를 읽지 않고 준비 파일의 `aiDecision`을 먼저 본다(종료 2).

@@ -7,7 +7,9 @@ listed test file's latest observation is current, and only for Nodes that test c
 Records live in `test-runs/`, outside the design snapshot, so they never change a prepared
 Apply. Permanent Node erasure deletes records that name the Node. A record that cannot be read is listed
 as an issue and the other records are still read. `summary.failures` (optional) names the tests that failed as the
-session reports them; Core parses nothing from test output. `node_test_states` reads each Node's latest run and
+session reports them, never parsed from test output. The only thing read from output is the pass/fail/skip
+count of a runner's own summary line (`parse_counts`, for `finish`/`fix --output`), and None when no summary
+adds up. `node_test_states` reads each Node's latest run and
 whether it regressed (open-items `tests`).
 """
 from copy import deepcopy

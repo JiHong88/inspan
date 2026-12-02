@@ -1452,7 +1452,13 @@ def submit_command(draft, project_arg=None):
 DRAFT_FOLDER = 'design'  # the agents' working folder: `implementation.ignore` leaves it out by default
 
 
-def binding_draft_path(root, change_set_id=None, file=None):
+def committed_count(root):
+    """The number of committed ChangeSets, the round `binding_draft_path` names (read once by a caller that names
+    many drafts in one state). The caller holds the read gate on `root`; the index cache is not written."""
+    return sum(entry.get('status') == 'committed' for entry in transaction_index(root, write=False).values())
+
+
+def binding_draft_path(root, change_set_id=None, file=None, committed=None):
     """The new file every printed command writes a draft to (`--suggest-out`), as an absolute path: the one place
     that names it. `<app>/design/bind-<chg8>-<n>.proposal.json` for the binding draft of a ChangeSet (`chg8`: the
     first 8 characters of its ID after `chg_`), `<app>/design/register-<n>.proposal.json` for a drift draft that
@@ -1464,8 +1470,10 @@ def binding_draft_path(root, change_set_id=None, file=None):
     (`inspan change` writes `<name>.plan.json` and `<name>.prepared.json` beside the draft). A draft that was
     written and not submitted keeps the name, and `--suggest-out` refuses it. The name is the same for every
     session in one state: sessions that work in parallel each pass a name of their own (docs/code-linking.md).
-    The caller holds the read gate on `root`; the transaction index is read without writing its cache."""
-    committed = sum(entry.get('status') == 'committed' for entry in transaction_index(root, write=False).values())
+    The caller holds the read gate on `root`; the transaction index is read without writing its cache. `committed`
+    is `committed_count(root)` when the caller already has it."""
+    if committed is None:
+        committed = committed_count(root)
     if file is not None:
         stem = re.sub(r'[^A-Za-z0-9_-]+', '-', PurePosixPath(file).stem).strip('-')[:32] or 'file'
         name = f'bind-{stem}-{committed}'
@@ -1474,14 +1482,14 @@ def binding_draft_path(root, change_set_id=None, file=None):
     return Path(root).parent / DRAFT_FOLDER / f'{name}.proposal.json'
 
 
-def binding_draft_arg(root, change_set_id=None, project_arg=None, cwd=None, file=None):
+def binding_draft_arg(root, change_set_id=None, project_arg=None, cwd=None, file=None, committed=None):
     """`binding_draft_path` as a printed command names it where the current folder is not known (open-items, the
     edit hook): `design/<name>` from the application folder, or below the application `--project` named
     (`project_arg`, the folder or its `.inspan`), so the command runs from where the report was asked for.
     `cwd` is the folder the command will run in when the caller knows it and prints no `--project` (the CLI's
     current folder, the session folder of the edit hook): from a folder below the application `design/<name>`
     would name another folder, so the path is then absolute, as `change` prints it there."""
-    path = binding_draft_path(root, change_set_id, file)
+    path = binding_draft_path(root, change_set_id, file, committed)
     if project_arg is None:
         if cwd is not None and Path(cwd).resolve() != path.parent.parent:
             return str(path)
