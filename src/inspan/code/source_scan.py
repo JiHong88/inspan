@@ -185,7 +185,7 @@ def _blank(text, tokens, strings=False, pad=False):
         if token[0] in '"\'`' and not strings:
             return token
         if strings or pad:
-            return re.sub(r'[^\n]', ' ', token)
+            return '\n'.join(' ' * len(line) for line in token.split('\n'))
         return '\n' * token.count('\n')
     return tokens.sub(replace, text)
 

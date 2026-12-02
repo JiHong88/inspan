@@ -8,7 +8,7 @@ from copy import deepcopy
 from datetime import datetime
 
 from .apply_engine import load_manifest, repair_operations, snapshot_value, unpack
-from .model_store import (decode_json, document_hash, project_access, read_optional, read_snapshot, time_order,
+from .model_store import (decode_json, document_hash, project_access, read_documents, read_optional, time_order,
                           transaction_index)
 from .impact_paths import all_edge_ids, edge_ids, hop_index, route_hops
 from .proposal_compiler import validate_entity
@@ -234,9 +234,7 @@ class HistoryQuery:
 
     def _load(self, root):
         changes, attempts = {}, {}
-        for path, raw in read_snapshot(root).items():
-            if not path.startswith('changes/'):
-                continue
+        for path, raw in read_documents(root, 'changes').items():
             change = decode_json(raw)
             validate_entity(change, 'changeset.schema.json')
             if change['id'] in changes:

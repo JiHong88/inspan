@@ -416,6 +416,20 @@ def project_lock(project, *, mode="write", wait=None):
         os.close(fd)
 
 
+def read_documents(project, folder, result=None):
+    """{"<folder>/<name>.json": raw bytes} of one store folder, in name order. The folder's own path is checked
+    once (safe_path); each file then only for being a symlink itself, since every component above it was just
+    checked. Caller must hold project_access."""
+    result = {} if result is None else result
+    directory = safe_path(project, folder)
+    for path in sorted(directory.glob("*.json")):
+        rel = f"{folder}/{path.name}"
+        if path.is_symlink():
+            raise StoreError(f"symlink in managed path: {rel}")
+        result[rel] = path.read_bytes()
+    return result
+
+
 def read_snapshot(project):
     """Raw canonical JSON bytes, keyed by actual path (IDs need not be filenames).
 
@@ -423,10 +437,7 @@ def read_snapshot(project):
     """
     result = {"config.json": safe_path(project, "config.json").read_bytes()}
     for folder in ("model/nodes", "model/edges", "model/views", "model/artifacts", "trash/nodes", "erasures/nodes", "changes"):
-        directory = safe_path(project, folder)
-        for path in sorted(directory.glob("*.json")):
-            rel = path.relative_to(project).as_posix()
-            result[rel] = safe_path(project, rel).read_bytes()
+        read_documents(project, folder, result)
     return result
 
 
