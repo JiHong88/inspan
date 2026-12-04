@@ -191,9 +191,15 @@ class InitTests(TemporaryProject):
                              stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
             for _ in range(2)
         ]
-        for process in processes:
-            process.communicate(timeout=30)
-        self.assertEqual(sorted(p.returncode for p in processes), [0, 75])
+        errors = [process.communicate(timeout=30)[1] for process in processes]
+        winners = [p for p in processes if p.returncode == 0]
+        self.assertEqual(len(winners), 1, errors)
+        # The other one either met the winner's lock (STORE_BUSY, retryable: 75) or started after the winner
+        # published the store (it already exists: 2); which one depends on timing.
+        loser = next(i for i, p in enumerate(processes) if p.returncode != 0)
+        envelope = next(line for line in errors[loser].splitlines() if line.startswith('{"error"'))
+        code = json.loads(envelope)["error"]["code"]
+        self.assertEqual(processes[loser].returncode, 75 if code == "STORE_BUSY" else 2, errors[loser])
         self.assertEqual(validate_project(self.store, quiet=True), ([], []))
 
     def test_init_uses_the_core_gate_even_before_model_exists(self):
