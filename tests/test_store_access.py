@@ -221,7 +221,7 @@ class TwoProcessTests(ProjectCase):
         before, journals = self.snapshot(), set(self.project.glob('transactions/*'))
         holder = self.holder()
         busy = subprocess.run(command, env=env, capture_output=True, text=True, encoding='utf-8', timeout=60)
-        self.assertEqual(busy.returncode, 2, busy.stdout + busy.stderr)
+        self.assertEqual(busy.returncode, 75, busy.stdout + busy.stderr)
         self.assertEqual(json.loads(busy.stderr)['error']['code'], 'STORE_BUSY')
         waiting = subprocess.Popen([*CLI, '--wait', '30', *command[len(CLI):]], env=env,
                                    stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, encoding='utf-8')

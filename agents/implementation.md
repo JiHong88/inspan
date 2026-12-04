@@ -141,7 +141,7 @@ and propose adding its path to `implementation.ignore` (`update_config`; keep th
 `inspan config --effective` lists).
 Then `inspan change <draft> --observe --wait 30` (without `--observe` the registered files
 stay unobserved and the check fails; `--wait` waits for a store another session holds; on
-`STORE_BUSY`, exit 2, nothing was applied: run the command again) and run the check again.
+`STORE_BUSY`, exit 75, nothing was applied: run the command again) and run the check again.
 A compile warning `authored_without_binding` names a file the draft registered without a
 binding: bind it with `update_artifact`. Only a `basis: authored` operation confirms a
 binding: a `drift --suggest-out` draft is `inferred`, it registers a file and a binding added
@@ -268,7 +268,7 @@ agent links: the orchestrator, the session that holds the handoff.
   the merged model with `duplicate artifact path` (reads such as `inspan get` still work)
   until the Artifacts are merged (`inspan repair --check` prints how).
 - **Parallel sessions.** Name your own draft, never delete or submit a draft you did not
-  write, submit with `--wait 30`, and on `STORE_BUSY` run the command again (exit 2: nothing
+  write, submit with `--wait 30`, and on `STORE_BUSY` run the command again (exit 75: nothing
   was applied; add `--replace` when the plan file it wrote is in the way). Exit 5 means
   applied but not every file observed: record the missing observations as its note says.
   Never delete the lock.

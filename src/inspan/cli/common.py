@@ -107,7 +107,7 @@ class OutputError(StoreError):
 
 class StepError(Exception):
     """A later step failed after earlier ones left files (`change`: apply refused after the working files were
-    written). main() prints the partial result on stdout and the step's error envelope on stderr, exit 2."""
+    written). main() prints the partial result on stdout and the step's error envelope on stderr, exit 2 (75 when retryable)."""
 
     def __init__(self, error, result):
         super().__init__(error["message"])

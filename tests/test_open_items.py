@@ -147,7 +147,7 @@ class ImpactItemTests(ReviewProjectCase):
         for keep in (tuple(filled), ('<why>',), ('<your name>', '<what it showed>')):  # unedited, then forgotten parts
             with self.subTest(keep=keep):
                 refused = run_next(line(*keep), work)
-                self.assertEqual(refused.returncode, 2, refused.stderr)
+                self.assertEqual(refused.returncode, 64 if '<human|agent>' in keep else 2, refused.stderr)
                 self.assertNotIn((self.source_id, 'n_consumer'), [(r['changeSetId'], r['nodeId']) for r in
                                   get_impact_reviews(self.project, self.source_id)['items'] if r['state'] != 'unreviewed'])
         self.assertIn('replace the placeholder <why>', json.loads(run_next(line('<why>'), work).stderr)['error']['message'])

@@ -192,9 +192,9 @@ class InitPresetTests(PresetJourney):
         for mode in ('strict', 'balanced', 'autonomous'):
             for args in (('--preset', 'greenfield', '--mode', mode), ('--mode', mode, '--preset', 'greenfield')):
                 with self.subTest(args=args):
-                    result = self.execute('init', *args, code=2)
+                    result = self.execute('init', *args, code=64)
                     self.assertIn('not allowed with argument', result.stderr)
-        self.assertIn('invalid choice', self.execute('init', '--preset', 'unknown', code=2).stderr)
+        self.assertIn('invalid choice', self.execute('init', '--preset', 'unknown', code=64).stderr)
         self.assertEqual(list(self.directory.iterdir()), [self.source])
 
     def test_core_api_rejects_a_mode_beside_a_preset_and_an_unknown_name(self):

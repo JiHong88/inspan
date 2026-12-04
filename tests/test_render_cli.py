@@ -54,7 +54,7 @@ class RenderCLITests(TemporaryProject):
         self.assertEqual(korean['options'], {'lang': 'ko'})
         self.assertEqual({k: v for k, v in english.items() if k not in ('content', 'options')},
                          {k: v for k, v in korean.items() if k not in ('contentOmitted', 'contentBytes', 'outputPath', 'options')})
-        self.execute('render', 'v_design', '--lang', 'fr', code=2)
+        self.execute('render', 'v_design', '--lang', 'fr', code=64)
 
     def test_compact_markdown_option(self):
         normal = json.loads(self.execute('render', 'v_design', '--lang', 'ko').stdout)
@@ -72,7 +72,7 @@ class RenderCLITests(TemporaryProject):
     def test_invalid_model_or_selection_produces_no_document(self):
         target = self.directory / 'out.md'
         self.execute('render', 'v_missing', '--out', target, code=2)
-        self.execute('render', 'v_design', '--format', 'pdf', '--out', target, code=2)
+        self.execute('render', 'v_design', '--format', 'pdf', '--out', target, code=64)
         self.assertFalse(target.exists())
         (self.store / 'model/nodes/n_rule.json').unlink()
         error = json.loads(self.execute('render', 'v_design', '--out', target, code=2).stderr)['error']

@@ -81,7 +81,7 @@ class ErrorEnvelopeTests(DriverCase):
         self.addCleanup(process.stdout.close)
         self.addCleanup(process.stdin.close)
         self.assertEqual(process.stdout.readline().strip(), 'held')
-        error = self.error('--wait', '0', 'validate')
+        error = self.error('--wait', '0', 'validate', code=75)
         self.assertEqual((error['code'], error['action'], error['retryable']), ('STORE_BUSY', 'retry', True))
 
     def crash_prepared(self, root):

@@ -127,7 +127,7 @@ class Parser(argparse.ArgumentParser):
 
     def error(self, message):
         self.print_usage(sys.stderr)
-        self.exit(2, f'{self.prog}: error: {message}\nhint: {usage_hint(self, message)}\n')
+        self.exit(USAGE_ERROR, f'{self.prog}: error: {message}\nhint: {usage_hint(self, message)}\n')
 
 
 def command_parser(top, parsed):
@@ -326,6 +326,18 @@ def error_output(error, status):
     return {"error": error, "exitCode": status}
 
 
+# Process statuses beside 0-5 (docs/cli.md 출력·종료 코드): argparse usage errors print plain text, not an error
+# envelope, so only their status sets them apart; a retryable error (ERROR_ACTIONS `retryable`) gives a shell loop
+# "run the same command again" without reading stderr. Every other refused command is 2.
+USAGE_ERROR = 64  # EX_USAGE
+RETRY_LATER = 75  # EX_TEMPFAIL
+
+
+def error_status(error):
+    """The process status of a refused command's error object: RETRY_LATER when it is retryable, else 2."""
+    return RETRY_LATER if error.get("retryable") else 2
+
+
 # Commands that take config ai.writeWait as their --wait when it is not given (write_wait); init, gui and adapter never
 # do (the GUI server would hold its HTTP requests for the wait).
 WRITE_WAIT_COMMANDS = frozenset({'apply', 'change', 'recover', 'finish', 'fix'})
@@ -422,15 +434,17 @@ def main(argv=None):
         print_json(error_output(with_action({"code": "OUTPUT_WRITE_FAILED", "message": str(exc)}), 2), sys.stderr)
         return 2
     except StepError as exc:
+        status = error_status(exc.error)
         try:
-            emit(with_exit_code(args, exc.result, 2))
+            emit(with_exit_code(args, exc.result, status))
         except StdoutClosed:
             stdout_closed()
-        print_json(error_output(exc.error, 2), sys.stderr)
-        return 2
+        print_json(error_output(exc.error, status), sys.stderr)
+        return status
     except HANDLED_ERRORS as exc:
-        print_json(error_output(error_envelope(exc), 2), sys.stderr)
-        return 2
+        error = error_envelope(exc)
+        print_json(error_output(error, error_status(error)), sys.stderr)
+        return error_status(error)
     except Exception as exc:
         # Unexpected failures must not look like validation failures (exit 1) or print a bare traceback.
         if os.environ.get("INSPAN_DEBUG"):

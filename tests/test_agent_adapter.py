@@ -105,8 +105,8 @@ class AgentCLITests(TemporaryProject):
         self.execute("adapter", "status", "codex", "--project", self.directory / "missing", code=2)
 
     def test_unsupported_commands_and_project_specific_show_are_rejected(self):
-        self.execute("agent", "show", "unknown", code=2)
-        self.execute("adapter", "install", "unknown", code=2)
+        self.execute("agent", "show", "unknown", code=64)
+        self.execute("adapter", "install", "unknown", code=64)
         self.execute("--project", self.directory, "agent", "show", "modeling", code=2)
 
     def test_changed_block_reports_conflict_and_is_preserved(self):
@@ -135,7 +135,7 @@ class AgentCLITests(TemporaryProject):
     def test_install_observes_shared_core_lock(self):
         init_project(self.directory)
         with project_lock(self.store):
-            result = self.execute("adapter", "install", "codex", code=2)
+            result = self.execute("adapter", "install", "codex", code=75)
         self.assertEqual(json.loads(result.stderr)["error"]["code"], "STORE_BUSY")
         self.assertFalse((self.directory / "AGENTS.md").exists())
 
@@ -326,7 +326,7 @@ class AgentSectionTests(TemporaryProject):
     def test_brief_toc_and_section_are_alternatives(self):
         for extra in (("--brief", "--toc"), ("--toc", "--section", "edges"), ("--brief", "--section", "edges")):
             with self.subTest(extra=extra):
-                self.assertIn("not allowed with argument", self.execute("agent", "show", "modeling", *extra, code=2).stderr)
+                self.assertIn("not allowed with argument", self.execute("agent", "show", "modeling", *extra, code=64).stderr)
         with self.assertRaisesRegex(ValueError, "alternatives"):
             agent_adapter.show_agent("modeling", brief=True, toc=True)
 
@@ -522,7 +522,7 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
         data = self.path.read_bytes()
         with project_lock(self.store):
             for action in ("upgrade", "remove"):
-                self.assertEqual(json.loads(self.execute("adapter", action, "codex", code=2).stderr)["error"]["code"],
+                self.assertEqual(json.loads(self.execute("adapter", action, "codex", code=75).stderr)["error"]["code"],
                                  "STORE_BUSY")
         with patch.object(agent_adapter.Path, "unlink", side_effect=OSError("delete failure")):
             with self.assertRaises(OSError):
@@ -539,7 +539,7 @@ class AdapterUpgradeRemoveTests(TemporaryProject):
     def test_upgrade_and_remove_take_no_hook_flag(self):
         for action in ("upgrade", "remove"):
             self.assertIn("unrecognized arguments: --hook",
-                          self.execute("adapter", action, "claude", "--hook", code=2).stderr)
+                          self.execute("adapter", action, "claude", "--hook", code=64).stderr)
 
 
 if __name__ == "__main__":

@@ -686,10 +686,12 @@ stderr의 `{"error": {"code", "message"}}`로 바꾼다. 쓰는 명령(`writes`)
 | --- | --- |
 | 0 | 성공 |
 | 1 | `validate` 실패, `repair --check`가 깨진 레코드를 찾음, `validate-proposal` 오류, `quality` `not_checked`, `render`(stdout)의 `validation.structural: failed`, `implementation-check` `incomplete`, `drift --fail-on warning`·`bulk drift --fail-on warning`에 경고 있음, `open-items --fail-on`으로 고른 범주에 항목이 있음(확인하지 않은 범주는 `draft`, 0), `artifact-observation record` 묶음에 기록하지 못한 파일이 있음, `change`의 Proposal 오류, `finish`가 멈춤(관찰 이유·binding 필요, 관찰 실패)이나 남은 일(`status: open`) |
-| 2 | 처리된 오류(INVALID_INPUT, STORE_ERROR, STORE_BUSY, RECOVERY_REQUIRED, COMPILE_ERROR, BROKEN_RECORD, ApplyError 코드 등), apply 결과가 `applied`가 아님, recover가 `conflicted`/`recovery_required`, `adapter status`가 `installed`가 아님, `guard install`의 `conflict`, `OUTPUT_WRITE_FAILED` |
+| 2 | 처리된 오류(INVALID_INPUT, STORE_ERROR, RECOVERY_REQUIRED, COMPILE_ERROR, BROKEN_RECORD, ApplyError 코드 등), apply 결과가 `applied`가 아님, recover가 `conflicted`/`recovery_required`, `adapter status`가 `installed`가 아님, `guard install`의 `conflict`, `OUTPUT_WRITE_FAILED` |
 | 3 | `INTERNAL_ERROR`(예상하지 못한 예외, `INSPAN_DEBUG`가 있으면 traceback). `cli.common.HANDLED_ERRORS`는 `ValueError`, `OSError`, `NotFoundError`와 구조화 오류만 잡고, 그 밖의 `KeyError`·`TypeError` 등은 Core 버그로 보아 여기로 온다(GUI는 500) |
 | 4 | `change`(그리고 `finish`가 내는 `change`)가 승인이 필요해 prepare 뒤 멈춤(`CHANGE_APPROVAL`) |
 | 5 | `apply`·`change --observe`가 적용은 했지만 관찰을 다 기록하지 못함(`OBSERVE_INCOMPLETE`: `error` 또는 `skipped` 항목) |
+| 64 | argparse 사용법 오류(`main.Parser.error`, `USAGE_ERROR`). 오류 봉투 없는 일반 텍스트 |
+| 75 | `retryable`인 처리된 오류(`STORE_BUSY`, `GENERATED_DOC_CHANGED`, `AUDIT_SAMPLE_MOVED`; `main.error_status`, `RETRY_LATER`). `change`의 `StepError`도 같다 |
 | 130 | `INTERRUPTED`(Ctrl-C) |
 | 141 | stdout을 읽는 쪽이 먼저 닫힘(파이프). 오류 봉투 없음 |
 

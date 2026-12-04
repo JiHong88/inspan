@@ -324,7 +324,7 @@ finish의 Edge 결정은 `design/finish-<chg8>-edges-<n>.proposal.json`, `inspan
 - **초안 이름을 따로 쓴다**: 출력이 안내하는 `bind-<chg8>-<n>`은 세션마다 같다. `design/bind-<chg8>-<n>-<세션 이름>.proposal.json`처럼
   자기 이름을 붙인다. 이름이 다르면 `proposalId`도 달라서 같은 상태에서 만든 두 초안이 제출에서 부딪히지 않는다.
 - **남의 초안은 지우지도 제출하지도 않는다**: `--suggest-out`이 "이미 있다"고 거부한 파일은 다른 세션이 검토 중인 초안일 수 있다.
-- **제출은 `--wait`와 함께**: 출력된 `inspan change <초안> --observe --wait 30` 그대로 실행한다. 그래도 `STORE_BUSY`(종료 코드 2)가 나면
+- **제출은 `--wait`와 함께**: 출력된 `inspan change <초안> --observe --wait 30` 그대로 실행한다. 그래도 `STORE_BUSY`(종료 코드 75)가 나면
   적용된 것이 없다. 같은 명령을 다시 실행한다(`change`가 써 둔 `.plan.json`이 막으면 `--replace`). lock 파일은 지우지 않는다.
 - **편집 hook은 서브에이전트에게 명령을 주지 않는다**: hook 입력에 `agent_id`가 있으면 메모가 "명령을 실행하지 말고 쓴 경로와 그
   Node key·ChangeSet을 위임한 에이전트에게 보고하라"로 바뀐다([hook](ai-adapters.md#claude-code-hook)). 연결은 보고를 받은 쪽이 `--file`로 한다.

@@ -409,7 +409,7 @@ inspan hook claude-pre-tool
 `agent show common`은 공통 규칙만 반환한다. `agent show`는 설치 리소스를 읽는 명령이므로
 `--project`를 받지 않고 어떤 파일도 쓰지 않는다. 역할 선택이 AI를 실행하거나 모델을 수정하지 않는다.
 옵션 없는 기본 출력은 JSON이다. `--format markdown`은 `instructions[].content`를 빈 줄로 이어
-UTF-8 텍스트로 출력한다. `--brief`·`--toc`·`--section`은 서로 배타적이며(둘 이상이면 사용법 오류 2) 기본 형식이 markdown이다.
+UTF-8 텍스트로 출력한다. `--brief`·`--toc`·`--section`은 서로 배타적이며(둘 이상이면 사용법 오류 64) 기본 형식이 markdown이다.
 
 - `--brief`: host AI가 매 턴 읽는 기본 적재량이다. `common.brief.md`(common은 이것만) 뒤에 `<role>.brief.md`를 잇고,
   끝에 `--toc`·`--section`·전체 지침 명령을 붙인다. 역할마다 10 KiB 이내다. JSON은 `brief: true`·`fullInstructions`·`tableOfContents`를 더한다.
@@ -1628,7 +1628,7 @@ inspan apply prepared.json --observe
 | Proposal 오류(validate-proposal과 같은 검사). compile하지 않고 아무 파일도 쓰지 않는다 | `invalid_proposal` | 1 |
 | `approval.deferReview`로 승인 없이 적용됨(사후 검토) | `applied`, `deferredReview` | 0 |
 | 승인이 필요해 prepare 뒤 멈춤 | `approval_required` | 4 |
-| apply가 저널 전에 거부(`PRECONDITION_CONFLICT`·`APPROVAL_REQUIRED`·`APPROVAL_REJECTED`·`STORE_BUSY` 등). 적용하지 않았고 작업 파일은 남는다 | `apply_refused`(stdout), stderr 오류 | 2 |
+| apply가 저널 전에 거부(`PRECONDITION_CONFLICT`·`APPROVAL_REQUIRED`·`APPROVAL_REJECTED`·`STORE_BUSY` 등). 적용하지 않았고 작업 파일은 남는다 | `apply_refused`(stdout), stderr 오류 | 2(`STORE_BUSY`처럼 `retryable`이면 75) |
 | apply가 커밋하지 못함(`rolled_back` 등, `apply`에 ApplyResult) | ApplyResult의 `status` | 2 |
 | compile·prepare 오류(`COMPILE_ERROR`·`STALE_REVISION` 등), 작업 파일 거부·기록 실패(`OUTPUT_WRITE_FAILED`) | stderr 오류 | 2 |
 | `--observe`의 관찰이 일부·전부 기록되지 않음(적용은 끝남) | `applied` | 5 |
@@ -1781,7 +1781,7 @@ loop-mode와 같은 방식(`design/ai-decides[-N].prepared.json`, 이름과 `yes
 `effective`는 Core가 인정하는 decider이며, config.json을 Core 밖에서 고쳐 모드나 범위를 넓힐 수 없다.
 `--scope`를 생략하면 저장된 범위를 유지하고, 필드가 없으면 `standard`다. `all` 활성화는 변경 전 정책으로 판단하므로
 사람 또는 `standard`에서 사람의 터미널 승인이 필요하다. 활성화한 뒤 AI 승인도 `ai:<이름>`·이유·근거를 반드시 남긴다.
-`config`의 설정 이름은 `loop-mode`·`ai-decides`이고 상태는 `on`·`off`·`status`다(그 밖은 argparse 오류, 종료 2).
+`config`의 설정 이름은 `loop-mode`·`ai-decides`이고 상태는 `on`·`off`·`status`다(그 밖은 argparse 오류, 종료 64).
 중요 값·Config·repair·소거·사람 소유 질문·골격·마지막 verifies 등은 `standard`에서 사람 몫, `all`에서 AI 승인 대상이다.
 무결성 검사와 명시적 거절은 어느 범위에서도 유지한다. config에 남은 `approval.important`는
 `validate`가 `IMPORTANT_SETTING_IGNORED`로 알린다([운영 승인](operation-approval.md#중요-값-important_change)).
@@ -1938,7 +1938,7 @@ stdout/stderr의 JSON은 리다이렉트 환경과 로컬 문자 인코딩에 �
 
 | `action` | 코드 | `retryable` |
 | --- | --- | --- |
-| `retry` | `STORE_BUSY`, `GENERATED_DOC_CHANGED` | true |
+| `retry` | `STORE_BUSY`, `GENERATED_DOC_CHANGED`, `AUDIT_SAMPLE_MOVED` | true |
 | `recover` | `RECOVERY_REQUIRED`, `RECOVERY_CONFLICT` | false |
 | `recompile` | `STALE_REVISION`, `KEY_CONFLICT` | false |
 | `prepare_again` | `PRECONDITION_CONFLICT`, `APPROVAL_CONFLICT` | false |
@@ -1957,7 +1957,7 @@ ApplyResult가 `status: recovery_required`이면 `txIds: [transactionId]`가 붙
 `apply-result.schema.json` 객체에 `next`·`observations`(해당할 때)·`exitCode`를 더한 것이다. 저장했다 다시 읽는 문서 출력(`get`, `context`,
 `compile`, `prepare`, `approve`, `rollback`, `delete`, `restore`, export 등)에는 붙지 않는다(`approve`는 prepare 출력의 해시를 본다).
 `OUTPUT_WRITE_FAILED`·apply 거부로 stdout에 결과가 함께 나오면 그 결과의 `exitCode`는 2다. 텍스트 출력에는 없다. 종료 코드 집합은 아래 표 그대로다.
-도움말·버전·argparse의 사용법 오류는 일반 텍스트다. 사용법 오류는 그 명령의 usage(모르는 인자도 최상위가 아니라 그 인자를 받은 하위 명령의 usage)와
+도움말·버전·argparse의 사용법 오류는 일반 텍스트다(사용법 오류는 종료 코드 64). 사용법 오류는 그 명령의 usage(모르는 인자도 최상위가 아니라 그 인자를 받은 하위 명령의 usage)와
 `<prog>: error: …` 뒤에 `hint:` 한 줄을 붙인다: 값 없는 `--project`는 앱 폴더를 주거나(`--project .`) 빼면 작업 폴더에서 찾는다는 것,
 없는 명령은 가까운 명령 이름과 `inspan --help`, 그 밖은 `<prog> --help`.
 `--이름`으로 시작하고 공백이 든 단어는 파싱 전에 `INVALID_INPUT`(종료 2)이다. 단, 공백 앞 첫 부분이 옵션 이름이거나 뒤 부분 중 하나가
@@ -1971,10 +1971,12 @@ Broken pipe는 그대로 `STORE_ERROR`다.
 | --- | --- |
 | 0 | 성공; 복구 명령에서 안전하게 rolled_back 된 경우도 성공 |
 | 1 | validate의 구조 검증 실패(`--fail-on warning`이면 경고도), `repair --check`가 깨진 레코드를 찾음, validate-proposal의 Proposal 오류, quality가 구조 오류로 not_checked, `render`(stdout)의 `validation.structural: failed`, implementation-check가 `incomplete`, `drift --fail-on warning`·`bulk drift --fail-on warning`에서 경고가 있음, `open-items --fail-on`으로 고른 범주에 항목이 있음(확인하지 않은 범주는 `draft`, 0), `artifact-observation record` 묶음에 기록하지 못한 파일이 있음, `render --doc|--docs`가 문서 하나라도 거부함(`status: partial|refused`), `change`의 Proposal 오류, `finish`·`fix`가 끝나지 않음(`needs_binding`·`needs_reason`·`observe_failed`·`open` 등) |
-| 2 | 입력·승인·충돌·저장소 오류, 사용법 오류, apply 실패/rolled_back, `change`의 apply 거부(`apply_refused`), 복구 충돌, `OUTPUT_WRITE_FAILED`, 승인 미확인 |
+| 2 | 입력·승인·충돌·저장소 오류, apply 실패/rolled_back, `change`의 apply 거부(`apply_refused`), 복구 충돌, `OUTPUT_WRITE_FAILED`, 승인 미확인 |
 | 3 | `INTERNAL_ERROR`: 예상하지 못한 내부 오류(입력·저장소 오류가 아닌 `KeyError`·`TypeError` 포함). stderr JSON에 `type`(예외 이름)이 붙고 `INSPAN_DEBUG=1`일 때만 traceback을 추가로 출력한다 |
 | 4 | `change`가 승인이 필요해 prepare 뒤 멈춤(`status: approval_required`, `next`에 `apply --approve` 한 줄, `nextSteps`에 approve·apply 두 줄). `finish`·`fix`가 제출한 연결 변경이 승인을 기다릴 때도 같다(AI 결정 모드에서 AI가 결정할 수 있으면 결과에 `decideArgv`, `blockedOn`에 `ai_decision`). `finish`의 Edge 결정은 멈추지 않고 `waitingOnPerson`에 남는다(AI가 결정할 수 있으면 그 항목에 같은 finish 호출에 AI 결정을 더한 `decideArgv`) |
 | 5 | `apply`·`change --observe`가 적용은 했지만 관찰 일부·전부를 기록하지 못함(`observations.status`가 `partial`·`failed`) |
+| 64 | argparse 사용법 오류(모르는 명령·옵션, 빠진 인자, 허용되지 않는 값, 함께 쓸 수 없는 옵션). 오류 봉투 없이 usage와 `hint:` 줄만 일반 텍스트로 낸다 |
+| 75 | 같은 명령을 그대로 다시 실행하면 되는 오류(`retryable: true`: `STORE_BUSY`, `GENERATED_DOC_CHANGED`, `AUDIT_SAMPLE_MOVED`). 적용된 것은 없다. `change`의 `apply_refused`도 원인이 이 코드면 75다(써 둔 `.plan.json`이 다시 실행을 막으면 `--replace`) |
 | 130 | `INTERRUPTED`: Ctrl-C로 중단 |
 | 141 | stdout이 먼저 닫힘(파이프). 오류 봉투 없음 |
 

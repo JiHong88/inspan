@@ -161,7 +161,7 @@ class ViewRendererTests(ViewProjectCase):
         with project_lock(self.project):
             result = subprocess.run([sys.executable, str(ROOT / 'tests' / 'run_module.py'), 'inspan', 'render', 'v_overview',
                 '--project', str(self.project), '--wait', '0'], capture_output=True, text=True, timeout=15)
-        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.returncode, 75)
         self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         before = render_view(self.project, 'v_overview')
         transaction = self.crash_after(self.prepared(), 1)

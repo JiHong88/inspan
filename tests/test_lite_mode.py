@@ -81,7 +81,7 @@ class LitePresetTests(PresetJourney):
         self.assertEqual(INIT_PRESETS['lite']['layerModes'], LITE['layerModes'])
 
     def test_lite_and_mode_are_exclusive(self):
-        result = self.execute('init', '--preset', 'lite', '--mode', 'strict', code=2)
+        result = self.execute('init', '--preset', 'lite', '--mode', 'strict', code=64)
         self.assertIn('not allowed with argument', result.stderr)
         self.assertEqual(list(self.directory.iterdir()), [self.source])
         with self.assertRaises(ValueError):
@@ -763,7 +763,7 @@ class ChangeFailureTests(PresetJourney):
     def test_a_busy_gate_at_apply_is_reported_with_the_written_files(self):
         with patch.object(cli_apply, 'apply_changeset', side_effect=StoreBusyError('project is busy for the test')):
             code, out, err = run('change', self.proposal, '--project', self.directory)
-        self.assertEqual(code, 2)
+        self.assertEqual(code, 75)
         self.assertEqual(json.loads(err)['error']['code'], 'STORE_BUSY')
         self.assertIn('\nnote: nothing was applied: apply refused (STORE_BUSY); the plan and prepared files stay.', out)
         self.assertTrue((self.proposal.parent / 'step.prepared.json').is_file())
