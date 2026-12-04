@@ -343,8 +343,9 @@ Windows의 디렉터리 fsync 제약을 포함한 적용·복구 범위는 [Appl
 
 옵션을 생략하면 현재 디렉터리부터 상위로 올라가 가장 가까운 `.inspan`을 찾는다.
 가까운 모델이 손상됐거나 미완성이라고 해서 더 먼 프로젝트를 선택하지 않는다.
-`init`은 상위 탐색을 하지 않으며 위치 인자를 사용한다. 대상 디렉터리가 없으면
-`INVALID_INPUT`으로 끝나며 먼저 빈 폴더를 만들어야 한다. 파일이 하나도 없는 `.inspan`(빈 하위 폴더만 있는 경우 포함)은
+`init`은 상위 탐색을 하지 않으며 위치 인자를 사용한다. 대상 디렉터리가 없고 그 상위 폴더가 있으면 `mkdir`처럼 그 폴더 하나만 만들고
+결과에 `createdDirectory: true`를 넣는다(init이 그 뒤 실패하면 빈 채로 남은 그 폴더를 지운다). 상위 폴더도 없으면 `INVALID_INPUT`이다.
+init은 앱을 만들지 않는다. 파일이 하나도 없는 `.inspan`(빈 하위 폴더만 있는 경우 포함)은
 지우고 초기화한다. 파일이 있는 `.inspan`은 덮어쓰지 않고 `STORE_ERROR`로 거부한다.
 
 상위 탐색으로 찾은 `.inspan`이 현재 폴더의 Git worktree 밖에 있으면(앱 안에 만든 worktree에 `.inspan`이 없어 부모 앱의 것을
@@ -391,7 +392,8 @@ inspan adapter upgrade codex --project /path/to/my-project
 # 관리 블록(claude는 install이 더한 hook 그룹도)만 지운다. 사용자 내용은 남고 다시 실행해도 같다.
 inspan adapter remove codex --project /path/to/my-project
 
-# Claude Code hook(선택): CLAUDE.md 블록과 함께 .claude/settings.json에 PostToolUse·SessionStart·UserPromptSubmit hook을 합친다.
+# Claude Code hook(선택): CLAUDE.md 블록과 함께 .claude/settings.json에 PostToolUse·SessionStart·UserPromptSubmit·PreToolUse hook과
+# permissions.deny 규칙(.inspan의 model/·changes/·transactions/·config.json과 *.approval.json의 Edit)을 합친다.
 inspan adapter install claude --hook --project /path/to/my-project
 inspan adapter status claude --hook --project /path/to/my-project
 # hook이 실행하는 명령. stdin의 hook JSON을 읽고 편집된 파일 하나, Bash면 그 명령이 바꾼 파일을 5개까지 확인한다.
@@ -400,6 +402,8 @@ inspan hook claude-post-edit
 # 세션 시작 안내(모델이 하네스, `context --task`)와 프롬프트가 다루는 Node(같은 선택, 작은 예산). 둘 다 stdin의 hook JSON(`cwd`, `prompt`)을 읽는다.
 inspan hook claude-session-start
 inspan hook claude-prompt
+# PreToolUse 가드. host AI가 기록할 수 없는 승인과 .inspan/ 쓰기를 실행 전에 거부하거나 사람의 권한 확인으로 넘긴다.
+inspan hook claude-pre-tool
 ```
 
 `agent show common`은 공통 규칙만 반환한다. `agent show`는 설치 리소스를 읽는 명령이므로
@@ -438,11 +442,12 @@ settings를 다시 쓸 수 없으면(잘못된 JSON·중복 키·`NaN`·링크·
 수정된 연결 블록·비어 있지 않은 `AGENTS.override.md`는 자동 덮어쓰기하지 않는다. 지침 파일이 링크면(예: `CLAUDE.md -> AGENTS.md`) 대상 파일에 쓰고, `CLAUDE.md`가 Codex 블록이 있는 `AGENTS.md`를 가리키면 claude는 이미 설치된 것으로 본다.
 상태 확인은 현재 AI 세션이 지침을 읽었는지 판정하는 기능이 아니다.
 `--hook`은 `claude`에만 있다. `install --hook`은 합친 settings를 먼저 만들고 충돌을 확인한 뒤 두 파일을 설치하고 결과에 `hook`을 더한다.
-`status claude`는 항상 `hook`(missing/partial/installed/conflict, 이벤트별 항목 `hooks[]`)을 보이고, `--hook`을 주면 둘 다 `installed`일 때만 0이다.
-`partial`은 관리 이벤트 일부만 있거나(편집 hook만 있는 이전 설치) 관리 그룹이 이전 빌드의 matcher를 가진 설치다(`outdated`: 그 이벤트 목록, Bash가 없는
-`PostToolUse` matcher). `install --hook`이 빠진 그룹을 더하고 이전 matcher를 바꾼다. 이전 빌드 설치는 `CLAUDE.md` 블록도 이전 빌드 것이어서
+`status claude`는 항상 `hook`(missing/partial/installed/conflict, 이벤트별 항목 `hooks[]`, 관리 권한 규칙 `permissions.deny`)을 보이고, `--hook`을 주면 둘 다 `installed`일 때만 0이다.
+`partial`은 관리 이벤트 일부만 있거나(편집 hook만 있거나 `PreToolUse`가 없는 이전 설치), 관리 그룹이 이전 빌드의 matcher를 가졌거나(`outdated`: 그 이벤트 목록, Bash가 없는
+`PostToolUse` matcher), hook은 모두 있고 관리 권한 규칙이 빠진 설치다. `install --hook`이 빠진 그룹과 규칙을 더하고 이전 matcher를 바꾼다. 이전 빌드 설치는 `CLAUDE.md` 블록도 이전 빌드 것이어서
 `install --hook`이 그 블록에서 멈추고 아무것도 쓰지 않는다: `reason`과 오류가 적는 대로 `adapter upgrade claude` 다음 `install claude --hook`을 실행한다.
-`hook claude-post-edit`·`claude-session-start`·`claude-prompt`는 읽기 전용이며 어떤 경우에도 종료 코드 0이다. 알릴 것이 없으면 아무것도 출력하지 않는다.
+`hook claude-post-edit`·`claude-session-start`·`claude-prompt`·`claude-pre-tool`은 파일을 쓰지 않으며 어떤 경우에도 종료 코드 0이다. 알릴 것이 없으면 아무것도 출력하지 않는다.
+`claude-pre-tool`만 Claude Code에 `permissionDecision`(`deny`·`ask`)을 돌려준다([승인·저장소 가드](ai-adapters.md#승인저장소-가드)).
 자세한 규칙은 [AI Adapter 문서](ai-adapters.md#claude-code-hook)를 본다.
 
 `agent context`는 선택한 View와 Node의 원문·revision/hash·상태를 읽으며 공통 역할 지침을

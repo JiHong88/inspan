@@ -62,7 +62,8 @@ inspan schema proposal --example
 
 `--adapter`를 생략하면 AI 지침을 연결하지 않습니다. 이미 초기화한 프로젝트는 `init`을 반복하지 않고
 `inspan adapter install codex` 또는 `inspan adapter install claude`로 연결합니다.
-Claude hook은 `inspan adapter install claude --hook`으로 따로 설치합니다.
+Claude hook은 `inspan adapter install claude --hook`으로 따로 설치합니다. 문맥 안내와 함께 AI가 자기 변경을 승인하거나
+`.inspan/`을 직접 쓰지 못하게 하는 가드도 설치됩니다. Claude Code가 그런 호출을 거부하고, 대화에서 준 승인을 AI가 기록하려 할 때는 먼저 묻습니다.
 연결 후 앱 루트에서 호스트 세션을 시작하거나 지침을 다시 읽힙니다.
 
 초기화 뒤 adapter 설치가 실패하면 명령은 오류를 알리고, 만든 저장소와 이미 연결한 adapter는 남겨 둡니다.

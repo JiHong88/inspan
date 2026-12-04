@@ -201,13 +201,15 @@ Core 잠금을 따르는 로컬 작업 사이의 보장이다. 잠금을 따르�
 
 ## Claude Code hook
 
-선택 설치다. hook 셋을 함께 설치한다. 모두 읽기 전용이고, 편집·프롬프트를 막지 않으며 모델이나 파일을 쓰지 않는다.
+선택 설치다. hook 넷과 권한 규칙 둘을 함께 설치한다. 넷 다 모델이나 파일을 쓰지 않는다. 문맥 hook 셋은 편집·프롬프트를 막지 않고,
+`PreToolUse` 가드만 도구 호출을 거부하거나 사람에게 넘긴다(아래 [승인·저장소 가드](#승인저장소-가드)).
 
 | 이벤트 | 명령 | 에이전트에게 주는 것 |
 | --- | --- | --- |
 | `PostToolUse`(편집·Bash) | `inspan hook claude-post-edit` | 편집한 파일 하나, 또는 Bash 명령이 바꾼 파일마다 Inspan 메모(아래) |
 | `SessionStart` | `inspan hook claude-session-start` | 모델이 하네스라는 안내와 `inspan context --task` 명령(세션 시작·재개·`/clear`·압축 뒤). 설계 지연이 있으면 `Design lag: …` 한 줄, 생성 문서가 있으면 `Generated docs …` 한 줄(아래) |
 | `UserPromptSubmit` | `inspan hook claude-prompt` | 프롬프트 글에서 Core가 고른 Node와 내용(`inspan context --task`와 같은 선택, 시작 Node 5개·이웃 4개·내용 2,500자)과 Node 줄의 지연 표식. 맞는 Node가 없으면 출력 없음 |
+| `PreToolUse`(Bash·편집) | `inspan hook claude-pre-tool` | host AI가 기록할 수 없는 승인과 `.inspan/` 쓰기를 실행 전에 거부(`deny`)하거나 사람의 권한 확인(`ask`)으로 넘김. 해당 없으면 출력 없음 |
 
 **설계 지연 줄**([open-items `lag`](open-items.md#설계-지연lag)). 셋 다 읽기 잠금 안에서 이력을 저널 색인과 ChangeSet 기록으로만 읽고(`design_lag.JournalTimes`: corpus 폴더와
 anchor) 잠금을 놓은 뒤 Git을 읽으며, 캐시를 쓰지 않는다. 예산(`POST_LAG_MS` 1,500, `SESSION_LAG_MS` 600, `PROMPT_LAG_MS` 800 ms)은 Git 읽기와 파일 읽기 모두를 묶고, 넘기거나 실패하면 그 줄만 빠진다.
@@ -234,16 +236,23 @@ inspan adapter install claude --hook --project /path/to/my-project
 inspan adapter status claude --hook --project /path/to/my-project
 ```
 
-설치 내용: 앱 루트의 `.claude/settings.json`에서 이벤트마다 아래 그룹 하나를 추가한다(`SessionStart`·`UserPromptSubmit`은 matcher 없음).
+설치 내용: 앱 루트의 `.claude/settings.json`에서 이벤트마다 아래 그룹 하나를 `hooks`에 추가하고(`SessionStart`·`UserPromptSubmit`은 matcher 없음),
+`permissions.deny` 끝에 빠진 규칙(`PERMISSION_DENY`)을 더한다.
 
 ```json
-{"PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
-                  "hooks": [{"type": "command", "command": "inspan hook claude-post-edit 2>/dev/null || true", "timeout": 10}]}],
- "SessionStart": [{"hooks": [{"type": "command", "command": "inspan hook claude-session-start 2>/dev/null || true", "timeout": 10}]}],
- "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "inspan hook claude-prompt 2>/dev/null || true", "timeout": 10}]}]}
+{"hooks": {
+   "PostToolUse": [{"matcher": "Edit|Write|MultiEdit|NotebookEdit|Bash",
+                    "hooks": [{"type": "command", "command": "inspan hook claude-post-edit 2>/dev/null || true", "timeout": 10}]}],
+   "SessionStart": [{"hooks": [{"type": "command", "command": "inspan hook claude-session-start 2>/dev/null || true", "timeout": 10}]}],
+   "UserPromptSubmit": [{"hooks": [{"type": "command", "command": "inspan hook claude-prompt 2>/dev/null || true", "timeout": 10}]}],
+   "PreToolUse": [{"matcher": "Bash|Edit|Write|MultiEdit|NotebookEdit",
+                   "hooks": [{"type": "command", "command": "inspan hook claude-pre-tool 2>/dev/null || true", "timeout": 10}]}]},
+ "permissions": {"deny": ["Edit(**/.inspan/model/**)", "Edit(**/.inspan/changes/**)", "Edit(**/.inspan/transactions/**)",
+                         "Edit(**/.inspan/config.json)", "Edit(**/*.approval.json)"]}}
 ```
 
-편집 hook만 있는 설치는 `status`가 `partial`(빠진 이벤트와 `inspan adapter install claude --hook`을 `reason`에 적음)이고, 다시 설치하면
+편집 hook만 있는 설치나 `PreToolUse` 그룹이 없는 설치, hook은 모두 있고 권한 규칙이 빠진 설치(`reason`: `the Inspan permission rules lack …`)는
+모두 `partial`이다. 편집 hook만 있는 설치는 `status`가 `partial`(빠진 이벤트와 `inspan adapter install claude --hook`을 `reason`에 적음)이고, 다시 설치하면
 기존 그룹은 두고 빠진 그룹만 더한다. 이전 빌드가 쓴 matcher(`Edit|Write|MultiEdit|NotebookEdit`, `EARLIER_HOOK_MATCHERS`)의 관리 그룹도
 수정이 아니라 `partial`이다(`outdated: ["PostToolUse"]`, `reason`에 두 matcher). 다시 설치하면 그 자리에서 matcher만 바꾸고, 그 그룹에 사용자
 handler가 있으면 관리 handler만 빼서 새 그룹으로 더한다(사용자 handler에 Bash가 붙지 않게). `remove`는 이전 matcher 그룹도 통째로 지운다.
@@ -258,12 +267,35 @@ install 오류가 순서를 적는다: `inspan adapter upgrade claude`(블록 �
   상위 폴더에서 시작한 세션은 이 hook을 읽지 않는다. 새 hook은 `/hooks`에서 검토를 요구할 수 있다.
 - **보존**: 다른 키·다른 hook·키 순서·값은 그대로다. 들여쓰기(감지)·CRLF·BOM을 따른다. 다만 JSON을 다시 쓰므로
   손으로 맞춘 서식(한 줄 배열 등)은 정리될 수 있고, 그때 결과에 경고를 넣는다. 지침 설치와 같은 잠금·임시 기록·교체를 쓴다.
-- **충돌**: 관리 항목(명령에 `inspan hook claude-post-edit`·`claude-session-start`·`claude-prompt`)이 수정·중복됐거나 다른 이벤트에 있거나, 파일이 JSON 객체가
-  아니거나 `hooks`·관리 이벤트 목록 형식이 다르거나, 중복 키·링크·UTF-8 아님·`NaN`/`Infinity`·범위 밖 숫자·짝 없는 surrogate처럼
+- **충돌**: 관리 항목(명령에 `inspan hook claude-post-edit`·`claude-session-start`·`claude-prompt`·`claude-pre-tool`)이 수정·중복됐거나 다른 이벤트에 있거나, 파일이 JSON 객체가
+  아니거나 `hooks`·관리 이벤트 목록·`permissions`(객체)·`permissions.deny`(목록) 형식이 다르거나, 중복 키·링크·UTF-8 아님·`NaN`/`Infinity`·범위 밖 숫자·짝 없는 surrogate처럼
   유효한 JSON으로 다시 쓸 수 없는 값이면 `conflict`로 멈추고 아무 파일도 쓰지 않는다. 합친 결과는 `CLAUDE.md`보다 먼저 만든다.
-  같은 항목이 있으면 `changed: false`. 제거는 `inspan adapter remove claude`가 블록과 함께 관리 hook 그룹을 지운다.
+  같은 항목이 있으면 `changed: false`. 제거는 `inspan adapter remove claude`가 블록과 함께 관리 hook 그룹과 관리 권한 규칙을 지운다.
+  사용자 규칙은 남고, 규칙을 빼서 `permissions`가 빈 `deny` 하나만 남으면 `permissions`째 지운다.
 - `--hook` 없이는 `.claude/settings.json`을 쓰지 않는다. `status claude`는 `hook` 상태를 항상 보이고, 종료 코드는 `--hook`을 줄 때만 반영한다.
   `disableAllHooks: true`이면 경고한다.
+
+### 승인·저장소 가드
+
+`inspan hook claude-pre-tool`(`ai/claude_guard`)은 지침의 두 규칙, 곧 host AI는 자기 변경을 승인하지 않고 `.inspan/`을 직접 쓰지 않는다는
+규칙을 Claude Code가 실행 전에 강제하게 한다. stdin의 hook JSON만 읽고 표준 라이브러리만 쓰며(도구 호출마다 실행), 판정이 있으면
+`hookSpecificOutput.permissionDecision`(`deny`·`ask`)과 `Inspan: `로 시작하는 이유를 쓰고, 없으면 아무것도 쓰지 않는다. 항상 종료 0이다.
+
+| 판정 | 대상 |
+| --- | --- |
+| `deny` | `.inspan/` 아래 파일(`.inspan/inputs/` 제외)이나 `*.approval.json`의 Edit·Write·MultiEdit·NotebookEdit(경로의 `..`를 풀어 본다). `.inspan/`이나 승인 파일을 쓰는 셸 명령(그쪽으로 가는 출력 리디렉션, `rm`·`mv`·`cp`·`tee`·`touch` 같은 쓰기 명령, `sed -i`, `cd .inspan` 뒤의 쓰기, `.insp*` 같은 glob; `sudo`·`env`·`timeout` 같은 감싸기와 `bash -c`·`eval` 안도 본다). `inspan … --approve`(사람의 터미널 전용). `inspan`을 감싼 의사 터미널(`script`·`unbuffer`·`expect`·`pty.spawn`·`pexpect`: 터미널 검사와 `approvedVia`를 속임). `approve`가 아닌 `inspan` 명령의 `--non-interactive`와 argparse가 받는 그 약어(`--non-i`; `decisions ack`, `change-review` 등). GUI 결정 경로(`/api/pending/`·`/api/deferred/`, 퍼센트 인코딩을 풀어 본다)나 `X-Inspan-Token`을 담은 명령. 따옴표로 쪼갠 이름(`ins""pan`)도 셸이 읽는 대로 합쳐 본다 |
+| `ask` | `inspan approve … --non-interactive`(약어 포함): 중요 표시 값 변경의 사람 줄([questions](../agents/common.md))이라 사람이 Claude Code의 권한 확인에서 직접 허락한다. `.inspan/` 경로를 받은 `git checkout|restore|rm|mv|clean|apply|am|stash|reset`, `.inspan/`을 적은 인터프리터 명령(`python`·`node` 등), `inspan`이 든 `find -delete|-exec`, Inspan Python API를 import하는 명령, 따옴표가 맞지 않아 읽을 수 없는 명령 |
+| 없음 | 그 밖의 전부. `.inspan/` 읽기(`cat`·`ls`·`grep`·`git diff|log`), `.inspan/inputs/`에 원본 자료 넣기, 앱 자신의 API 호출, `inspan change`·`finish`·`context` 같은 일상 명령, AI 결정 모드의 `--ai`·`--ai-decide`(사람이 켠 모드이고 꺼져 있으면 Core가 거부) |
+
+가드는 판정이 틀리면 막는 쪽이 아니라 묻는 쪽(`ask`)으로 기운다. 명령 오류·시간 초과·`inspan` 없음이면 아무것도 하지 않는다(fail open).
+그때도 `permissions.deny`의 Edit 규칙은 Claude Code가 직접 지키므로 모델·이력·저널·정책(`model/`·`changes/`·`transactions/`·`config.json`)과
+승인 파일의 편집 도구 쓰기는 막힌다. 규칙이 `.inspan/` 전체가 아닌 이유는 deny 규칙은 사람도 풀 수 없고, `.inspan/inputs/`는 사람이 원본 자료를
+두는 폴더라서다(나머지 `.inspan/`은 가드가 막는다).
+Core도 같은 쪽을 지킨다: Claude Code가 셸에 두는 `CLAUDECODE`가 있으면 터미널 승인을 받지 않으므로(`cli.apply.host_shell`), 명령 글을 숨긴
+의사 터미널 감싸기도 `interactive_tty` 승인을 만들지 못한다. 가드는 `CLAUDECODE`를 바꾸는 `inspan` 명령을 거부한다.
+콘솔 스크립트 입구(`cli.entry`)가 이 hook을 명령 모듈 import 전에 답하므로 호출당 약 50 ms다.
+이 가드는 host AI의 실수와 지침 우회를 막는 장치이지 승인자 인증이 아니다. 명령 글을 읽고 판정하므로 변수로 옵션을 넘기거나(`F=--non-interactive; … $F`)
+인코딩한 명령을 셸에 넘기는 식의 의도적 은폐는 통과한다. 사람이 자기 터미널에서 실행한 명령은 보지 않는다.
 
 hook 동작(`inspan hook claude-post-edit`):
 

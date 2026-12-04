@@ -186,10 +186,30 @@ PARSERS = {'compile': add_compile, 'prepare': add_prepare, 'apply': add_apply, '
            'restore': add_restore}
 
 
+# Environment variables a host AI sets in the shell it runs commands in: a terminal there (a pseudo-terminal
+# wrapper such as `script`) is the AI's, not a person's, so it never counts as one.
+HOST_SHELLS = (("CLAUDECODE", "Claude Code"),)
+
+
+def host_shell():
+    """The host AI whose shell this process runs in (HOST_SHELLS), or None."""
+    return next((name for variable, name in HOST_SHELLS if os.environ.get(variable)), None)
+
+
 def interactive():
-    """A human at a terminal: prompts go to stderr and the answer comes from stdin."""
+    """A human at a terminal: prompts go to stderr and the answer comes from stdin. Never inside a host AI's shell
+    (`host_shell`), even when a pseudo-terminal wrapper gives it a terminal."""
+    if host_shell():
+        return False
     return all(stream is not None and getattr(stream, "isatty", lambda: False)()
                for stream in (sys.stdin, sys.stderr))
+
+
+def no_terminal():
+    """Why `interactive()` is false, for the refusal it causes."""
+    host = host_shell()
+    return (f"this shell is {host}'s (a host AI), not a person's terminal" if host
+            else "stdin is not a terminal")
 
 
 def describe_request(prepared):
@@ -368,12 +388,12 @@ def approve_request(prepared, path, *, by, non_interactive, project=None, reason
         via = "non_interactive"
     elif important_keys(prepared):
         raise CLIError("NON_INTERACTIVE_APPROVAL",
-                       "stdin is not a terminal, so nothing was recorded. This changes a value marked important ("
+                       no_terminal() + ", so nothing was recorded. This changes a value marked important ("
                        + ", ".join(important_keys(prepared)) + "): " + ASK_PERSON + ": "
                        + person_approve_line(path, "<approval file>"))
     else:
         raise CLIError("NON_INTERACTIVE_APPROVAL",
-                       "stdin is not a terminal, so nothing was recorded: ask the person to run "
+                       no_terminal() + ", so nothing was recorded: ask the person to run "
                        + shlex.join(["inspan", "approve", str(path), "--by", "<their name>", "--out", "<approval file>"])
                        + " in their own terminal, or to approve it in inspan gui")
     record = {"status": "approved", "requestHash": request_hash, "approvedBy": by,
@@ -591,7 +611,7 @@ def approval_at_terminal(args, prepared, project):
     if args.non_interactive or not interactive():
         raise CLIError("NON_INTERACTIVE_APPROVAL",
                        "apply --approve is for a human in their own terminal" + (
-                           " and takes no --non-interactive" if args.non_interactive else ": stdin is not a terminal")
+                           " and takes no --non-interactive" if args.non_interactive else ": " + no_terminal())
                        + "; apply with an approval file a human made instead (--approval FILE)")
     requirement = prepared.get("approvalRequirement") if isinstance(prepared.get("approvalRequirement"), dict) else {}
     deferral = requirement.get("deferral") if isinstance(requirement.get("deferral"), dict) else {}

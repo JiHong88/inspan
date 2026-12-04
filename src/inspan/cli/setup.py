@@ -20,7 +20,8 @@ from ..core.proposal_compiler import KEY_SCHEMES
 def add_init(commands, project):
     init = commands.add_parser("init", help="initialize an empty design store")
     init.add_argument("directory", nargs="?", default=".", type=Path,
-                      help="existing application directory (default: current directory)")
+                      help="application directory (default: current directory); a missing one is created "
+                           "when its parent exists")
     init.add_argument("--name", help="project name (default: directory name)")
     policy = init.add_mutually_exclusive_group()
     policy.add_argument("--mode", choices=("strict", "balanced", "autonomous"),
@@ -82,19 +83,24 @@ def add_adapter(commands, project):
         sub.add_argument("adapter", choices=ADAPTERS)
         if action in ("install", "status"):
             sub.add_argument("--hook", action="store_true",
-                             help="claude only: also " + ("merge the read-only hooks into .claude/settings.json (PostToolUse edit "
-                                                           "feedback, SessionStart harness note, UserPromptSubmit task Nodes; "
-                                                           "adds the missing ones to a partial install)"
-                                                           if action == "install" else "require all three hooks for exit 0"))
+                             help="claude only: also " + ("merge the hooks into .claude/settings.json (PostToolUse edit "
+                                                           "feedback, SessionStart harness note, UserPromptSubmit task Nodes, "
+                                                           "PreToolUse approval and store guard) and the permissions.deny "
+                                                           "rules for edits of the model, history, journal, config and approval files; adds the missing "
+                                                           "ones to a partial install)"
+                                                           if action == "install" else "require all four hooks and the deny rules for exit 0"))
 
 
 def add_hook(commands, project):
     hook = commands.add_parser("hook", help="host hook entry points (read-only; always exit 0)")
     # main() dispatches every hook before argument parsing so a hook never sees an argparse error.
-    hook.add_argument("hook_name", choices=("claude-post-edit", "claude-session-start", "claude-prompt", "git-post-merge"),
+    hook.add_argument("hook_name", choices=("claude-post-edit", "claude-session-start", "claude-prompt", "claude-pre-tool",
+                                                "git-post-merge"),
                       help="claude-post-edit: Claude Code PostToolUse JSON on stdin, feedback for the edited file on stdout; "
                            "claude-session-start: Claude Code SessionStart JSON on stdin, the harness note on stdout; "
                            "claude-prompt: Claude Code UserPromptSubmit JSON on stdin, the Nodes the prompt is about on stdout; "
+                           "claude-pre-tool: Claude Code PreToolUse JSON on stdin; denies, or hands to the person, an "
+                           "approval the host AI may not record and a write of .inspan/ (nothing on stdout otherwise); "
                            "git-post-merge [--project P]: after a merge, the structural errors and repair commands "
                            "(nothing when the store validates)")
 
@@ -230,13 +236,13 @@ def run(args):
         if getattr(args, "project", None) is not None:
             raise ValueError("init uses its directory argument; omit --project")
         if args.preset is not None and "deferReview" in INIT_PRESETS[args.preset]:
-            from .apply import interactive  # late: only a deferred-review preset asks for a terminal
+            from .apply import interactive, no_terminal as cli_no_terminal  # late: only a deferred-review preset asks
             if not interactive():
                 # Deferred review lets changes apply before the person looks: the person chooses it at their own
                 # terminal, as with `config loop-mode on`; a host AI's shell is refused and nothing is written.
                 raise CLIError("NON_INTERACTIVE_APPROVAL",
                                f"--preset {args.preset} turns on deferred review (approval.deferReview), which the "
-                               "person chooses at their own terminal: stdin is not a terminal, so nothing was "
+                               "person chooses at their own terminal: " + cli_no_terminal() + ", so nothing was "
                                "initialized; ask the person to run "
                                + shlex.join(["inspan", "init", str(args.directory), "--preset", args.preset,
                                              *(["--adapter", args.adapter] if args.adapter is not None else [])])

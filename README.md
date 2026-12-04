@@ -130,12 +130,10 @@ Recovery journals in `transactions/` must be retained; they are not disposable c
 ## Work with an AI tool
 
 ```bash
-inspan agent show interview
-inspan agent show modeling
-inspan agent show change-planning
-inspan agent show implementation
-inspan agent show modeling --brief    # what a host AI reads every turn (common + role brief)
+inspan agent show modeling --brief    # what a host AI reads every turn (common + role brief, 8-10 KB)
 inspan agent show modeling --toc      # sections to read only when stuck: --section <id>
+inspan agent show implementation --brief   # roles: interview, modeling, change-planning, implementation, scanner
+# Without --brief, `agent show <role>` prints the whole role and common rules (86-124 KB): reference, not a load.
 
 # Check the connection installed by init.
 inspan adapter status codex --project my-project

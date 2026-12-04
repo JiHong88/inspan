@@ -376,6 +376,9 @@ def stdout_closed():
 
 def main(argv=None):
     raw = sys.argv[1:] if argv is None else list(argv)
+    if raw[:2] == ["hook", "claude-pre-tool"]:
+        from ..ai import claude_guard
+        return claude_guard.run()
     if raw[:1] == ["hook"] and raw[1:2] in (["claude-post-edit"], ["claude-session-start"], ["claude-prompt"]):
         from ..ai.claude_hook import run_hook
         return run_hook(raw[1])

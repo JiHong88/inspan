@@ -17,6 +17,12 @@ from ..intake.source_report import render_source_map
 STATUS_OMITS = ('sections', 'unclassified')
 
 
+def _interactive():
+    """cli.apply.interactive, late: a person at their own terminal, never a host AI's shell."""
+    from .apply import interactive
+    return interactive()
+
+
 def add_bulk(commands, project):
     bulk = commands.add_parser('bulk', help='catalog and classify a whole input folder; does not create design Nodes')
     bulks = bulk.add_subparsers(dest='bulk_command', required=True)
@@ -579,6 +585,6 @@ def _decision_actor(args, *, project, reason):
         raise CLIError('INVALID_INPUT', '--evidence requires --ai')
     if not args.actor:
         raise CLIError('INVALID_INPUT', 'supply --actor or --ai')
-    if project is not None and project_decider(find_project(project)) == 'ai' and not sys.stdin.isatty():
+    if project is not None and project_decider(find_project(project)) == 'ai' and not _interactive():
         raise CLIError('NON_INTERACTIVE_APPROVAL', 'a person decision under AI decision mode requires an interactive terminal')
     return args.actor, {}

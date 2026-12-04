@@ -63,7 +63,9 @@ them from `CLAUDE.md`; existing user instructions are preserved.
 
 Omit `--adapter` to initialize without AI instructions. For an already initialized project, use
 `inspan adapter install codex` (or `claude`) rather than repeating `init`.
-Claude hooks remain optional: install them with `inspan adapter install claude --hook`.
+Claude hooks remain optional: install them with `inspan adapter install claude --hook`. Besides the context notes,
+this adds a guard that stops the AI from approving its own change or writing `.inspan/` directly: Claude Code refuses
+those calls, and asks you before the AI records an approval you gave in the conversation.
 Start or reload the host session at the app root so it reads the connection.
 
 If initialization succeeds but an adapter cannot be installed, the command reports an error and keeps the

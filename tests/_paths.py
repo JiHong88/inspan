@@ -7,6 +7,9 @@ import inspan. A single test module therefore runs on its own, without PYTHONPAT
 Core's Git reads follow the user's own Git config, so the tests point Git at no global or system config:
 a developer's core.excludesFile or core.hooksPath must not change what a test sees. A test that needs a
 global config patches GIT_CONFIG_GLOBAL itself.
+
+A host AI's shell marker (CLAUDECODE, cli.apply.HOST_SHELLS) is taken out too: run from Claude Code, every CLI
+the tests start would otherwise refuse a terminal approval. A test of that refusal sets it itself.
 """
 import os
 from pathlib import Path
@@ -20,3 +23,4 @@ if sys.path[:1] != [SRC]:
     sys.path.insert(0, SRC)
 
 os.environ.update(GIT_CONFIG_GLOBAL=os.devnull, GIT_CONFIG_NOSYSTEM='1')
+os.environ.pop('CLAUDECODE', None)

@@ -649,6 +649,13 @@ HOOK_MATCHER = 'Edit|Write|MultiEdit|NotebookEdit|Bash'
 # so `status` says `partial` and `install --hook` rewrites it.
 EARLIER_HOOK_MATCHERS = {'PostToolUse': frozenset({'Edit|Write|MultiEdit|NotebookEdit'})}
 HOOK_TIMEOUT = 10
+GUARD_MATCHER = 'Bash|Edit|Write|MultiEdit|NotebookEdit'
+# Claude Code permission rules install writes next to the hooks: they hold when `inspan` is missing from PATH, where
+# the guard hook (whose command falls back to `true`) lets everything through. Edit rules cover every edit tool. They
+# name the model, history, journal and policy, not all of .inspan: a deny rule cannot be lifted, and .inspan/inputs/
+# holds the person's source material, which an AI may save there when asked (the guard covers the rest of .inspan).
+PERMISSION_DENY = ('Edit(**/.inspan/model/**)', 'Edit(**/.inspan/changes/**)', 'Edit(**/.inspan/transactions/**)',
+                   'Edit(**/.inspan/config.json)', 'Edit(**/*.approval.json)')
 
 
 def hook_command(name):
@@ -659,12 +666,14 @@ def hook_command(name):
 
 HOOK_COMMAND = hook_command('claude-post-edit')
 # event -> (hook name, matcher or None): the edit feedback, the harness note a session starts with, the Nodes a
-# prompt is about (ai/claude_hook.HOOK_FEEDBACK).
+# prompt is about (ai/claude_hook.HOOK_FEEDBACK), and the guard that denies, or hands to the person, an approval or a
+# write of the design store before the tool runs (ai/claude_guard).
 MANAGED_HOOKS = {'PostToolUse': ('claude-post-edit', HOOK_MATCHER),
                  'SessionStart': ('claude-session-start', None),
-                 'UserPromptSubmit': ('claude-prompt', None)}
+                 'UserPromptSubmit': ('claude-prompt', None),
+                 'PreToolUse': ('claude-pre-tool', GUARD_MATCHER)}
 _HOOK_NAMES = {name: event for event, (name, _) in MANAGED_HOOKS.items()}
-_HOOK_MARK = re.compile(r'(?:^|[\s/\\"\'])inspan(?:\.exe)?["\']?\s+hook\s+(claude-post-edit|claude-session-start|claude-prompt)'
+_HOOK_MARK = re.compile(r'(?:^|[\s/\\"\'])inspan(?:\.exe)?["\']?\s+hook\s+(claude-post-edit|claude-session-start|claude-prompt|claude-pre-tool)'
                         r'(?:[\s"\';|&)]|$)')
 
 
@@ -761,6 +770,19 @@ def _hook_events(document, first=None):
     return 'installed', None, present, outdated
 
 
+def _permission_rules(document):
+    """(conflict reason or None, managed rules missing from `permissions.deny`) of a parsed settings document."""
+    if not isinstance(document, dict):
+        return None, list(PERMISSION_DENY)
+    permissions = document.get('permissions', {})
+    if not isinstance(permissions, dict):
+        return '"permissions" is not an object', []
+    deny = permissions.get('deny', [])
+    if not isinstance(deny, list):
+        return '"permissions.deny" is not a list', []
+    return None, [rule for rule in PERMISSION_DENY if rule not in deny]
+
+
 def _instructions_first(root):
     """Why `install claude --hook` would refuse the CLAUDE.md block (an earlier build's block, which `adapter upgrade
     claude` replaces, or another conflict), as `CLAUDE.md: <reason>`, or None when it would not."""
@@ -794,6 +816,15 @@ def _inspect_hook(root):
                 first = _instructions_first(root)
                 if first:
                     reason = _hook_events(document, first)[1]
+            if status != 'conflict':
+                clash, lacking = _permission_rules(document)
+                if clash:
+                    status, reason = 'conflict', clash
+                elif status == 'installed' and lacking:
+                    first = _instructions_first(root)
+                    step = f'{first}, then run' if first else 'run'
+                    status, reason = 'partial', (f'the Inspan permission rules lack {", ".join(lacking)}; {step} '
+                                                 '`inspan adapter install claude --hook` to add them')
     except (StoreError, ValueError) as exc:
         path = root.parent / HOOK_SETTINGS
         status, reason = 'conflict', str(exc)
@@ -801,6 +832,7 @@ def _inspect_hook(root):
               'command': HOOK_COMMAND, 'timeout': HOOK_TIMEOUT,
               'hooks': [{'event': event, **({'matcher': matcher} if matcher else {}), 'command': hook_command(name),
                          'timeout': HOOK_TIMEOUT} for event, (name, matcher) in MANAGED_HOOKS.items()],
+              'permissions': {'deny': list(PERMISSION_DENY)},
               'warnings': ['Claude Code loads .claude/settings.json from the folder where the session starts: '
                            'start it at the application root, and review new hooks with /hooks if asked.',
                            f'`{HOOK_COMMAND.split()[0]}` must be on PATH for every user of this file; '
@@ -877,6 +909,9 @@ def _prepare_hook(root):
     for event in MANAGED_HOOKS:
         if event not in present:  # a `partial` install keeps its groups and gets the others
             document.setdefault('hooks', {}).setdefault(event, []).append(hook_entry(event))
+    lacking = _permission_rules(document)[1]
+    if lacking:  # after the user's own rules, in PERMISSION_DENY order
+        document.setdefault('permissions', {}).setdefault('deny', []).extend(lacking)
     data = _settings_bytes(result, original, document)
     ensure_directory(Path(result['path']).parent)
     return result, original, mode, data
@@ -924,9 +959,10 @@ def _prepare_hook_removal(root):
                              'review it manually before removing', path=result['path'])
         # Unreadable as settings (or linked), but no Inspan hook can be in it: leave it and remove the block.
         result['warnings'].append('The settings file was left as it is: it cannot be rewritten '
-                                  f"({result['reason']}), and it names no Inspan hook command (`claude-post-edit`, `claude-session-start`, `claude-prompt`).")
+                                  f"({result['reason']}), and it names no Inspan hook command (`claude-post-edit`, `claude-session-start`, `claude-prompt`, `claude-pre-tool`).")
         return result, original, mode, None
-    if result['status'] == 'missing':
+    rules = [rule for rule in PERMISSION_DENY if rule not in _permission_rules(document)[1]]
+    if result['status'] == 'missing' and not rules:
         return result, original, mode, None
     for event in _hook_events(document)[2]:
         groups = document['hooks'][event]
@@ -942,8 +978,13 @@ def _prepare_hook_removal(root):
                 break
         if not groups:
             del document['hooks'][event]
-    if not document['hooks']:
+    if 'hooks' in document and not document['hooks']:
         del document['hooks']
+    if rules:
+        deny = document['permissions']['deny']
+        deny[:] = [rule for rule in deny if rule not in PERMISSION_DENY]
+        if not deny and list(document['permissions']) == ['deny']:  # what install added alone: taken out whole
+            del document['permissions']
     data = _settings_bytes(result, original, document) if document else b''
     return result, original, mode, data
 

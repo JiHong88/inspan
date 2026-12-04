@@ -317,7 +317,7 @@ def change_review_text(result):
 
 def run_change_review(args, project):
     from ..core.change_review import deferred_queue, record_change_review
-    from .apply import interactive
+    from .apply import interactive, no_terminal
     if args.change_review_command == 'accept' and getattr(args, 'ai', None) is not None:
         from ..core.ai_decisions import check_actor, decision_text, evidence_items
         if args.non_interactive:
@@ -334,7 +334,7 @@ def run_change_review(args, project):
             via = 'interactive_tty'
         else:
             raise CLIError("NON_INTERACTIVE_REVIEW",
-                           "stdin is not a terminal, so nothing was recorded: ask the person to run "
+                           no_terminal() + ", so nothing was recorded: ask the person to run "
                            + shlex.join(['inspan', 'change-review', 'accept', *args.change_set_ids, '--by', '<their name>'])
                            + " in their own terminal, or to accept it in inspan gui")
         if via == 'interactive_tty':
@@ -469,7 +469,7 @@ def decisions_text(result):
 
 def run_decisions(args, project):
     from ..core.ai_decisions import decision_feed, record_ack
-    from .apply import interactive
+    from .apply import interactive, no_terminal
     if args.decisions_command != 'ack':
         result = decision_feed(project, since=args.since, project_arg=getattr(args, 'project', None))
         return decisions_text(result) if args.format == 'text' else result
@@ -481,7 +481,7 @@ def run_decisions(args, project):
         via = 'interactive_tty'
     else:
         raise CLIError("NON_INTERACTIVE_REVIEW",
-                       "stdin is not a terminal, so nothing was recorded: acknowledging AI decisions is the person's: "
+                       no_terminal() + ", so nothing was recorded: acknowledging AI decisions is the person's: "
                        "ask them to run " + shlex.join(['inspan', 'decisions', 'ack', '--through', args.through, '--by',
                                                        '<their name>']) + " in their own terminal")
     if via == 'interactive_tty':

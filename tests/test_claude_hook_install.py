@@ -12,8 +12,8 @@ from fs_support import symlink_or_skip
 from unittest.mock import patch
 
 from inspan.ai import agent_adapter
-from inspan.ai.agent_adapter import (EARLIER_HOOK_MATCHERS, HOOK_COMMAND, HOOK_MATCHER, hook_entries, hook_entry,
-                                     hook_status, install_adapter)
+from inspan.ai.agent_adapter import (EARLIER_HOOK_MATCHERS, HOOK_COMMAND, HOOK_MATCHER, PERMISSION_DENY, hook_entries,
+                                     hook_entry, hook_status, install_adapter)
 from inspan.core.model_store import project_lock
 from inspan.core.project import init_project
 
@@ -25,6 +25,8 @@ EXISTING = {
     },
     'env': {'NAME': '값'},
 }
+# What install adds next to the hooks: Edit rules hold when `inspan` is missing from PATH.
+DENY = {'deny': list(PERMISSION_DENY)}
 
 
 class HookInstallTests(TemporaryProject):
@@ -46,10 +48,17 @@ class HookInstallTests(TemporaryProject):
         result = json.loads(self.install().stdout)
         self.assertTrue(result['changed'])
         self.assertEqual((result['hook']['status'], result['hook']['changed']), ('installed', True))
-        self.assertEqual(json.loads(self.settings.read_text()), {'hooks': hook_entries()})
-        self.assertEqual(list(hook_entries()), ['PostToolUse', 'SessionStart', 'UserPromptSubmit'])
+        self.assertEqual(json.loads(self.settings.read_text()), {'hooks': hook_entries(), 'permissions': DENY})
+        self.assertEqual(list(hook_entries()), ['PostToolUse', 'SessionStart', 'UserPromptSubmit', 'PreToolUse'])
         self.assertEqual(hook_entries()['UserPromptSubmit'], [{'hooks': [
             {'type': 'command', 'command': 'inspan hook claude-prompt 2>/dev/null || true', 'timeout': 10}]}])
+        self.assertEqual(hook_entries()['PreToolUse'], [{'matcher': 'Bash|Edit|Write|MultiEdit|NotebookEdit', 'hooks': [
+            {'type': 'command', 'command': 'inspan hook claude-pre-tool 2>/dev/null || true', 'timeout': 10}]}])
+        self.assertEqual(PERMISSION_DENY, ('Edit(**/.inspan/model/**)', 'Edit(**/.inspan/changes/**)',
+                                           'Edit(**/.inspan/transactions/**)', 'Edit(**/.inspan/config.json)',
+                                           'Edit(**/*.approval.json)'))
+        self.assertFalse(any('inputs' in rule or rule == 'Edit(**/.inspan/**)' for rule in PERMISSION_DENY),
+                         'a deny rule cannot be lifted: the person\'s source folder .inspan/inputs/ stays writable')
         self.assertTrue((self.directory / 'CLAUDE.md').exists(), 'the instruction block is installed too')
         data, mtime = self.settings.read_bytes(), self.settings.stat().st_mtime_ns
         again = json.loads(self.install().stdout)
@@ -62,9 +71,9 @@ class HookInstallTests(TemporaryProject):
         result = json.loads(self.install().stdout)['hook']
         merged = json.loads(self.settings.read_text(encoding='utf-8'))
         self.assertEqual(list(merged), ['permissions', 'hooks', 'env'])
-        self.assertEqual(merged['permissions'], EXISTING['permissions'])
+        self.assertEqual(merged['permissions'], {'allow': ['Bash(npm test)'], 'deny': list(PERMISSION_DENY)})
         self.assertEqual(merged['env'], {'NAME': '값'})
-        self.assertEqual(merged['hooks']['PreToolUse'], EXISTING['hooks']['PreToolUse'])
+        self.assertEqual(merged['hooks']['PreToolUse'], [*EXISTING['hooks']['PreToolUse'], hook_entry('PreToolUse')])
         self.assertEqual(merged['hooks']['PostToolUse'], [*EXISTING['hooks']['PostToolUse'], hook_entry()])
         self.assertEqual(merged['hooks']['SessionStart'], [hook_entry('SessionStart')])
         self.assertNotIn('Formatting of the existing settings was normalized; every value and key order is kept.', result['warnings'])
@@ -76,13 +85,13 @@ class HookInstallTests(TemporaryProject):
         data = self.settings.read_bytes()
         self.assertEqual(data.count(b'\n'), data.count(b'\r\n'))
         self.assertIn(b'\r\n    "model": "opus"', data)
-        self.assertEqual(list(json.loads(data)), ['model', 'hooks'])
+        self.assertEqual(list(json.loads(data)), ['model', 'hooks', 'permissions'])
 
     def test_compact_formatting_is_normalized_with_a_warning(self):
         self.write_settings('{"model": "opus", "permissions": {"allow": ["a", "b"]}}\n')
         warnings = json.loads(self.install().stdout)['hook']['warnings']
         self.assertTrue(any('normalized' in w for w in warnings))
-        self.assertEqual(json.loads(self.settings.read_text())['permissions'], {'allow': ['a', 'b']})
+        self.assertEqual(json.loads(self.settings.read_text())['permissions'], {'allow': ['a', 'b'], **DENY})
 
     def test_modified_or_duplicated_entry_is_a_conflict_and_nothing_is_written(self):
         modified = [
@@ -141,13 +150,15 @@ class HookInstallTests(TemporaryProject):
         self.write_settings({'env': {'A': '1'}, 'hooks': {'PostToolUse': [hook_entry()]}})
         status = hook_status(self.store)
         self.assertEqual(status['status'], 'partial')
-        self.assertIn('SessionStart, UserPromptSubmit', status['reason'])
+        self.assertIn('SessionStart, UserPromptSubmit, PreToolUse', status['reason'])
         self.assertIn('inspan adapter install claude --hook', status['reason'])
         self.execute('adapter', 'status', 'claude', '--hook', code=2)
         result = json.loads(self.install().stdout)['hook']
         self.assertEqual((result['status'], result['changed']), ('installed', True))
-        self.assertEqual(json.loads(self.settings.read_text()), {'env': {'A': '1'}, 'hooks': hook_entries()})
-        self.assertEqual([h['event'] for h in result['hooks']], ['PostToolUse', 'SessionStart', 'UserPromptSubmit'])
+        self.assertEqual(json.loads(self.settings.read_text()),
+                         {'env': {'A': '1'}, 'hooks': hook_entries(), 'permissions': DENY})
+        self.assertEqual([h['event'] for h in result['hooks']],
+                         ['PostToolUse', 'SessionStart', 'UserPromptSubmit', 'PreToolUse'])
         self.write_settings({'hooks': {'UserPromptSubmit': [hook_entry('UserPromptSubmit'), hook_entry('UserPromptSubmit')]}})
         self.assertEqual(hook_status(self.store)['status'], 'conflict')
 
@@ -159,7 +170,8 @@ class HookInstallTests(TemporaryProject):
         old = {**hook_entry(), 'matcher': earlier}
         other = {'matcher': 'Write', 'hooks': [{'type': 'command', 'command': 'prettier --write'}]}
         self.write_settings({'hooks': {'PostToolUse': [old, other], 'SessionStart': [hook_entry('SessionStart')],
-                                       'UserPromptSubmit': [hook_entry('UserPromptSubmit')]}})
+                                       'UserPromptSubmit': [hook_entry('UserPromptSubmit')],
+                                       'PreToolUse': [hook_entry('PreToolUse')]}, 'permissions': DENY})
         status = hook_status(self.store)
         self.assertEqual((status['status'], status['outdated']), ('partial', ['PostToolUse']))
         self.assertEqual(status['reason'], f'the Inspan PostToolUse hook has the matcher an earlier build wrote '
@@ -171,10 +183,33 @@ class HookInstallTests(TemporaryProject):
         self.assertEqual(json.loads(self.settings.read_text())['hooks']['PostToolUse'], [hook_entry(), other])
         self.assertNotIn('outdated', hook_status(self.store))
         self.write_settings({'hooks': {'PostToolUse': [old]}})
-        self.assertIn('lack SessionStart, UserPromptSubmit; the Inspan PostToolUse hook has the matcher',
+        self.assertIn('lack SessionStart, UserPromptSubmit, PreToolUse; the Inspan PostToolUse hook has the matcher',
                       hook_status(self.store)['reason'])
         self.execute('adapter', 'remove', 'claude')
         self.assertFalse(self.settings.exists(), 'the old group is the managed one: removed whole')
+
+    def test_missing_deny_rules_are_partial_install_adds_them_and_remove_keeps_the_users_rules(self):
+        # Every hook present but no rule (an install before the guard rules): partial, and install adds them after the
+        # user's own rules; remove takes out only the managed rules.
+        self.write_settings({'hooks': hook_entries(), 'permissions': {'deny': ['Bash(rm:*)']}})
+        status = hook_status(self.store)
+        self.assertEqual(status['status'], 'partial')
+        self.assertIn(f'the Inspan permission rules lack {", ".join(PERMISSION_DENY)}', status['reason'])
+        self.assertIn('inspan adapter install claude --hook', status['reason'])
+        self.install()
+        self.assertEqual(json.loads(self.settings.read_text())['permissions'],
+                         {'deny': ['Bash(rm:*)', *PERMISSION_DENY]})
+        self.assertEqual(hook_status(self.store)['status'], 'installed')
+        self.execute('adapter', 'remove', 'claude')
+        self.assertEqual(json.loads(self.settings.read_text()), {'permissions': {'deny': ['Bash(rm:*)']}})
+        for bad, reason in (({'permissions': []}, '"permissions" is not an object'),
+                            ({'permissions': {'deny': 'Edit'}}, '"permissions.deny" is not a list')):
+            with self.subTest(bad=bad):
+                original = self.write_settings(bad)
+                self.assertEqual((hook_status(self.store)['status'], hook_status(self.store)['reason']),
+                                 ('conflict', reason))
+                self.install(code=2)
+                self.assertEqual(self.settings.read_bytes(), original)
 
     def test_an_earlier_builds_install_names_the_upgrade_before_install_hook(self):
         # Every install of the earlier build has its CLAUDE.md block too: install --hook refuses that block, so status
@@ -408,7 +443,8 @@ class ManagedInitHookTests(TemporaryProject):
         self.assertEqual(words[-1], str(self.directory))
         installed = json.loads(self.execute(*words[1:], cwd=self.directory.parent).stdout)
         self.assertEqual((installed['status'], installed['hook']['status']), ('installed', 'installed'))
-        self.assertEqual(json.loads((self.directory / '.claude' / 'settings.json').read_text()), {'hooks': hook_entries()})
+        self.assertEqual(json.loads((self.directory / '.claude' / 'settings.json').read_text()),
+                         {'hooks': hook_entries(), 'permissions': DENY})
         self.execute('adapter', 'status', 'claude', '--hook')
         # The first code file of a new folder, outside Git and with nothing registered yet.
         (self.directory / 'src').mkdir()
