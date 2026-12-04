@@ -112,6 +112,19 @@ class InitTests(TemporaryProject):
             init_project(other)
         self.assertEqual([p.name for p in (other / ".inspan").rglob("*")], ["model", "keep.txt"])
 
+    def test_a_missing_folder_is_made_when_its_parent_exists_and_removed_when_init_fails(self):
+        fresh = self.directory / "fresh"
+        result = init_project(fresh)
+        self.assertEqual((result["status"], result["createdDirectory"]), ("initialized", True))
+        self.assertTrue((fresh / ".inspan" / "config.json").is_file())
+        self.assertNotIn("createdDirectory", init_project(self.directory))
+        with self.assertRaisesRegex(ValueError, "neither does its parent"):
+            init_project(self.directory / "a" / "b")
+        self.assertFalse((self.directory / "a").exists())
+        with self.assertRaisesRegex(StoreError, "name must not be empty"):
+            init_project(self.directory / "unnamed", name=" ")
+        self.assertFalse((self.directory / "unnamed").exists(), "a failed init leaves no folder behind")
+
     def test_existing_file_is_preserved(self):
         self.store.write_bytes(b"user content")
         with self.assertRaisesRegex(StoreError, "overwrite"):
@@ -131,15 +144,17 @@ class InitTests(TemporaryProject):
                 init_project(self.directory, **kwargs)
         self.assertEqual(list(self.directory.iterdir()), [self.source])
 
-    def test_missing_application_directory_is_not_created(self):
-        with self.assertRaisesRegex(ValueError, "create it first"):
-            init_project(self.directory / "missing")
+    def test_a_missing_application_path_is_made_one_folder_deep_only(self):
+        # The documented first command (`inspan init my-app`) works without mkdir; a missing parent is still refused.
+        with self.assertRaisesRegex(ValueError, "create the parent first"):
+            init_project(self.directory / "missing" / "deeper")
         self.assertFalse((self.directory / "missing").exists())
-        result = self.execute("init", "missing", code=2)
+        result = self.execute("init", "missing/deeper", code=2)
         error = json.loads(result.stderr)["error"]
         self.assertEqual(error["code"], "INVALID_INPUT")
-        self.assertIn("create it first", error["message"])
+        self.assertIn("neither does its parent", error["message"])
         self.assertFalse((self.directory / "missing").exists())
+        self.assertTrue(json.loads(self.execute("init", "missing").stdout)["createdDirectory"])
         result = self.execute("init", "app.py", code=2)
         error = json.loads(result.stderr)["error"]
         self.assertEqual(error["code"], "INVALID_INPUT")

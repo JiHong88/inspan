@@ -172,7 +172,7 @@ def default_config(project_name="project", approval=None):
 
 
 def init_project(directory=".", *, name=None, mode=None, preset=None, key_scheme=None):
-    """Publish an empty, validated store in an existing application directory.
+    """Publish an empty, validated store in an application directory.
 
     Only .inspan, its persistent lock, and private temporary staging are
     created. All cooperating initializers use the same gate as the Core.
@@ -181,6 +181,9 @@ def init_project(directory=".", *, name=None, mode=None, preset=None, key_scheme
     content rules (content_validation.new_project_bindings). `key_scheme`
     (sequential or hashed) is written as config keyScheme when given, else the preset's (loop: hashed).
     A preset that starts a managed project adds `next` (`managed_next`) to the result.
+    A missing directory whose parent exists is created, as `mkdir` would (`createdDirectory: true` in the result;
+    removed again when init then fails and it is still empty); a missing parent is INVALID_INPUT. Init never
+    scaffolds an app inside it.
     """
     if preset is not None:
         if mode is not None:
@@ -194,14 +197,41 @@ def init_project(directory=".", *, name=None, mode=None, preset=None, key_scheme
     else:
         chosen = {}
         approval = {"defaultMode": DEFAULT_APPROVAL_MODE if mode is None else mode, "layerModes": {}}
+    created = None
     try:
         parent = Path(directory).expanduser().resolve(strict=True)
     except OSError as exc:
-        if exc.errno in (errno.ENOENT, errno.ENOTDIR):
+        wanted = Path(directory).expanduser().absolute()
+        if exc.errno == errno.ENOENT and wanted.parent.is_dir() and not wanted.is_symlink():
+            try:
+                wanted.mkdir()
+            except FileExistsError:
+                pass  # made meanwhile: init it as an existing directory
+            else:
+                created = wanted
+            parent = wanted.resolve(strict=True)
+        elif exc.errno in (errno.ENOENT, errno.ENOTDIR):
             # A plain ValueError: the CLI reports it as INVALID_INPUT, not STORE_ERROR.
-            raise ValueError(f"application directory does not exist: {directory}; "
-                             "create it first (init does not scaffold apps)") from exc
+            raise ValueError(f"application directory does not exist: {directory}, and neither does its parent "
+                             f"{wanted.parent}; create the parent first (init makes one folder, not a path)") from exc
+        else:
+            raise
+    try:
+        result = _init_store(parent, directory, name, approval, chosen, key_scheme, preset)
+    except BaseException:
+        if created is not None:
+            try:
+                created.rmdir()
+            except OSError:
+                pass  # it holds something now: leave it
         raise
+    if created is not None:
+        result["createdDirectory"] = True
+    return result
+
+
+def _init_store(parent, directory, name, approval, chosen, key_scheme, preset):
+    """init_project after the directory is settled."""
     if not parent.is_dir():
         raise ValueError(f"application path is not a directory: {directory}; "
                          "create a directory first (init does not scaffold apps)")

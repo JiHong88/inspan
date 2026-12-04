@@ -338,7 +338,7 @@ Proposal과 규칙, 휴지통 항목 repair 뒤 Node 소거, GUI 명령을 본�
 `adapter remove`(사용자 내용·CRLF 복원, 블록만 있던 파일 삭제, 반복 실행, Cursor 파일 삭제, Claude `@AGENTS.md` 가져오기 갱신)도 본다.
 `AgentSectionTests`는 `agent show --brief`(공통 brief + 역할 brief, 파일이 없으면 `AGENT_BRIEF_MISSING`), `--toc`의 JSON 모양과 표,
 `--section`의 요청 순서·중복 제거·JSON 모양, 없는 id의 `AGENT_SECTION_UNKNOWN`(`unknownIds`·`validIds`, 그 id를 다루는 구역 `mentionedIn`), 세 옵션의 배타, 읽기 전용을 확인한다.
-`test_claude_hook_install.py`는 선택 설치 Claude hook 셋(PostToolUse·SessionStart·UserPromptSubmit)의 `.claude/settings.json` 병합(다른 키·hook 보존), 반복 설치, 편집 hook만 있는 설치의 `partial`과 빠진 그룹 추가, Bash 없는 이전 matcher 설치의 `partial`(`outdated`)과 그 자리 갱신(사용자 handler가 든 그룹은 관리 handler만 새 그룹으로)·통째 제거,
+`test_claude_hook_install.py`는 선택 설치 Claude hook 넷(PostToolUse·SessionStart·UserPromptSubmit·PreToolUse)과 권한 규칙(`permissions.deny`)의 `.claude/settings.json` 병합(다른 키·hook·사용자 규칙 보존), 반복 설치, 편집 hook만 있는 설치의 `partial`과 빠진 그룹 추가, 규칙만 빠진 설치의 `partial`과 규칙 추가·remove가 관리 규칙만 빼는지, 객체가 아닌 `permissions`·목록이 아닌 `deny`의 충돌, Bash 없는 이전 matcher 설치의 `partial`(`outdated`)과 그 자리 갱신(사용자 handler가 든 그룹은 관리 handler만 새 그룹으로)·통째 제거,
 CLAUDE.md 블록도 이전 빌드인 설치에서 `reason`·install 오류가 `adapter upgrade claude` 다음 `install --hook`을 적고 그때까지 아무것도 쓰지 않는지,
 수정·중복 항목 충돌, 잘못된 JSON·링크 거부, 상태와 종료 코드를 확인한다. `ManagedInitHookTests`는 `init --preset greenfield`가 hook을
 설치하지 않고 출력 `next`의 명령을 그대로 실행하면 설치되며, 그 hook이 Git 없는 새 폴더의 첫 코드 파일을 알리는지 본다. `adapter remove claude`가 관리 그룹만 지우고
@@ -346,7 +346,9 @@ CLAUDE.md 블록도 이전 빌드인 설치에서 `reason`·install 오류가 `a
 `ADAPTER_HOOK_CONFLICT`로 두 파일 모두 쓰지 않는지, 반복 실행이 아무것도 쓰지 않는지도 본다. 다시 쓸 수 없는 settings(중복 키·`NaN`·
 잘못된 JSON·객체가 아닌 `hooks`·링크)는 원문에 `claude-post-edit`가 없으면 그대로 두고 블록만 지우며, 있으면 `ADAPTER_HOOK_CONFLICT`로
 두 파일 모두 쓰지 않는지, BOM+CRLF settings의 install → remove가 바이트 그대로 돌아오는지도 본다. `test_claude_hook.py`는 hook 출력의 각 경우,
-관련 없을 때의 침묵, 잘못된 입력·프로젝트 없음·깨진 모델·복구 대기·잠금 중에도 종료 코드 0을 확인한다. managed 프로젝트
+관련 없을 때의 침묵, 잘못된 입력·프로젝트 없음·깨진 모델·복구 대기·잠금 중에도 종료 코드 0을 확인한다. `test_claude_guard.py`는 PreToolUse 가드가 일상 명령·`.inspan/` 읽기·AI 결정 모드의 `--ai`는 통과시키고,
+의사 터미널 감싸기·`--approve`·`approve` 밖의 `--non-interactive`·GUI 결정 경로와 `.inspan/`·승인 파일 쓰기(편집 도구, 리디렉션, 쓰기 명령, `bash -c` 안)는 `deny`,
+사람 줄(`approve --non-interactive`)과 git·인터프리터·`find`의 `.inspan/` 명령은 `ask`로 판정하는지, 잘못된 입력에 출력 없이 종료 0인지, CLI 입구가 가드를 실행하는지 본다. `HostShellTests`는 `CLAUDECODE`가 있는 셸에서는 TTY가 있어도 `interactive()`가 거짓이고 거부 문구가 그 이유를 말하는지, 가드가 그 표식을 바꾸는 명령을 거부하는지 본다. `_paths.py`는 Claude Code에서 테스트를 돌려도 결과가 같도록 `CLAUDECODE`를 지운다. managed 프로젝트
 (`implementation.managed`)에서는 등록 파일이 없는 새 폴더의 첫 코드 파일을 Git 없이 알리는지, binding이 없는 등록 파일을 이으라고(`inspan finish <chg> --bind PATH=KEY` 또는 Proposal) 알리는지,
 메모의 `inspan finish` 명령이 구현 대상 레이어 Node를 바꾼 최신(되돌리지 않은) ChangeSet을 가리키는지, 더 오래된 ChangeSet이 코드를 빚지면 ChangeSet을 고르지 않는지, 명령이 세션 폴더에서 그대로 도는지, `implementation.managed`가 없으면 그대로 조용한지 본다.
 서브에이전트(`agent_id`)의 managed 메모가 명령 없는 보고형인지, 세션의 것이 아닌 Git worktree의 파일에 사본 안내 줄이 붙는지

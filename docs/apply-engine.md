@@ -289,7 +289,10 @@ Config 기록 직후 프로세스가 종료되어도 Core 읽기는 복구 전�
 4. `approvalRequirement.required: true`이면 `status: approved`, 해당 `requestHash`, 비어 있지 않은 `approvedBy`, 유효한 `approvedAt`이 필요하다. `false`이면 승인 파일 없이 실행하고 ChangeSet에 `approval.status: not_required`로 기록한다.
    Config에 `approval.deferReview`가 있으면 모드가 승인을 요구한 요청에 `deferral`이 붙는다. `deferral.status: deferred`면 `required: false`이지만 `requiredBy`는 그대로 남고, 승인 없이 적용한 ChangeSet은 `approval.status: deferred`로 기록한다(사람이 승인해 적용하면 `approved`). `blocked`면 `required: true`와 `blockedBy`를 둔다. 열린 사후 검토 수가 `maxOpen`에 닿았는지도 요청 해시에 들어가므로, prepare 뒤 큐가 차면 Apply는 `PRECONDITION_CONFLICT`로 거부한다([사후 검토](operation-approval.md#사후-검토-loop-모드)).
    `approvedAt`은 RFC 3339 `date-time`으로 검사한다. `not-a-date`나 `2026-13-45T99:99:99Z` 같은 값은 저널을 만들기 전에 `INVALID_CONTRACT`(`approval.schema.json`)로 거부한다. 이 검사는 선언된 의존성 `rfc3339-validator`가 제공하며, 없는 환경에서는 Core가 기동 시 `RuntimeError`로 멈춘다. 설치 환경에 따라 같은 승인 파일이 다르게 판정되는 일은 없다.
-   선택 필드 `approvedVia`(`interactive_tty` | `non_interactive` | `gui` | `ai_decision`)는 결정을 받은 경로를 적는다(`gui`는 GUI 승인 대기 패널에서 사람이 승인·거부한 것). 있으면 ChangeSet과 저널 이력에 그대로 보존하고 `trace`에서 읽을 수 있다. 없는 승인 파일도 유효하며 Core는 이 값으로 승인 요구를 완화하지 않는다. `standard`의 repair 요청(`alwaysExplicit`)은 `interactive_tty`여야 한다. 유효한 `all`은 근거를 기록한 AI 승인도 받는다.
+   선택 필드 `approvedVia`(`interactive_tty` | `non_interactive` | `gui` | `ai_decision`)는 결정을 받은 경로를 적는다
+   (`interactive_tty`는 stdin·stderr가 TTY이고 host AI의 셸이 아닐 때만: `CLAUDECODE`가 있는 Claude Code의 셸은 의사 터미널 감싸기로 TTY가 생겨도
+   사람의 터미널이 아니라 `NON_INTERACTIVE_APPROVAL`이다. 같은 판정이 `config loop-mode|ai-decides|migration`, `change-review accept`, `decisions ack`,
+   지연 검토 프리셋의 `init`에도 쓰인다)(`gui`는 GUI 승인 대기 패널에서 사람이 승인·거부한 것). 있으면 ChangeSet과 저널 이력에 그대로 보존하고 `trace`에서 읽을 수 있다. 없는 승인 파일도 유효하며 Core는 이 값으로 승인 요구를 완화하지 않는다. `standard`의 repair 요청(`alwaysExplicit`)은 `interactive_tty`여야 한다. 유효한 `all`은 근거를 기록한 AI 승인도 받는다.
    `humanTerminal`(승인 정책을 약하게 바꾸는 Config 변경: `approval.decider`를 `ai`로, `approval.deferReview` 켜기·넓히기, `approval.policy` 모드 낮추기·명시 목록 줄이기)도
    `standard`에서 `interactive_tty`만 받는다(`APPROVAL_REQUIRED`). 이 요청은 모드와 관계없이 `required: true`다. `all` 활성화도 변경 전 정책으로
    승인하므로 새 권한을 자기 요청에 쓰지 못한다. 이미 유효한 `all`의 후속 요청은 그 범위의 AI 승인을 받는다. `approvedVia: ai_decision`은

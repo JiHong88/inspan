@@ -18,7 +18,7 @@ Issues = "https://github.com/hypeup-labs/inspan/issues"
 Documentation = "https://hypeup-labs.github.io/inspan/"
 
 [project.scripts]
-inspan = "inspan.cli.main:main"
+inspan = "inspan.cli.entry:main"
 
 # One importable package (src/inspan) with its subpackages. The contract folders stay at the repository
 # root for reading on GitHub; they have no __init__.py and are shipped as package data

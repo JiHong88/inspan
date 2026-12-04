@@ -63,7 +63,7 @@ def _terminal(label, state):
     if not cli_apply.interactive():
         raise CLIError('NON_INTERACTIVE_APPROVAL',
                        f'config {label} {state} changes the {"code-migration setting" if label == "migration" else "approval policy"}, so a person approves it at their own '
-                       'terminal: stdin is not a terminal, so nothing was changed; ask the person to run '
+                       'terminal: ' + cli_apply.no_terminal() + ', so nothing was changed; ask the person to run '
                        + shlex.join(['inspan', 'config', label, state]) + ' in their own terminal')
 
 

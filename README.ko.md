@@ -124,12 +124,10 @@ my-project/
 ## AI와 작업하기
 
 ```bash
-inspan agent show interview
-inspan agent show modeling
-inspan agent show change-planning
-inspan agent show implementation
-inspan agent show modeling --brief    # host AI가 매 턴 읽는 요약(공통 + 역할 brief)
+inspan agent show modeling --brief    # host AI가 매 턴 읽는 요약(공통 + 역할 brief, 8~10 KB)
 inspan agent show modeling --toc      # 막혔을 때만 읽을 구역 목록: --section <id>
+inspan agent show implementation --brief   # 역할: interview, modeling, change-planning, implementation, scanner
+# --brief 없는 `agent show <역할>`은 역할 전체와 공통 규칙(86~124 KB)을 출력합니다. 적재용이 아니라 참고용입니다.
 
 # init에서 연결한 지침을 확인합니다.
 inspan adapter status codex --project my-project
