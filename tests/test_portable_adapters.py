@@ -296,7 +296,7 @@ class PortableAdapterTests(TemporaryProject):
     def test_all_hosts_use_core_lock(self):
         with project_lock(self.store):
             for host in NEW_ADAPTERS:
-                result = self.execute('adapter', 'install', host, code=2)
+                result = self.execute('adapter', 'install', host, code=75)
                 self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
 
     def test_publication_failure_preserves_prior_file_and_cleanup(self):

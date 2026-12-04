@@ -291,7 +291,7 @@ class HookInstallTests(TemporaryProject):
 
     def test_install_observes_shared_core_lock(self):
         with project_lock(self.store):
-            result = self.install(code=2)
+            result = self.install(code=75)
         self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         self.assertFalse(self.settings.parent.exists())
 

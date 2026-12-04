@@ -566,7 +566,7 @@ class IgnoredSettingJourneyTests(ImportantJourney):
         self.assertIn('approval.important ("ai") is ignored', line)
         self.assertEqual(self.execute('validate', '--fail-on', 'warning', code=1).returncode, 1)
         for args in (('important',), ('important', 'status'), ('important', 'ai'), ('ai-decides', 'confirm')):
-            self.assertIn('invalid choice', self.execute('config', *args, code=2).stderr)  # no such setting
+            self.assertIn('invalid choice', self.execute('config', *args, code=64).stderr)  # no such setting
         self.config_change({'op': 'remove', 'path': '/approval/important'}, 'op_drop_setting')
         self.assertNotIn('important', ModelQuery(self.store).config['approval'])
         self.assertFalse(any(IGNORED in line for line in self.warnings()))

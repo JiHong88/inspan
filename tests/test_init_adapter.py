@@ -194,7 +194,7 @@ class InitAdapterCLITests(TemporaryProject):
     def test_invalid_selection_creates_no_store_or_instructions(self):
         for selection in ('unknown', ''):
             with self.subTest(selection=selection):
-                self.execute('init', '--adapter', selection, code=2)
+                self.execute('init', '--adapter', selection, code=64)
                 self.assertFalse(self.store.exists())
                 self.assertFalse((self.directory / 'AGENTS.md').exists())
                 self.assertFalse((self.directory / 'CLAUDE.md').exists())

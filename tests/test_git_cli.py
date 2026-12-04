@@ -117,8 +117,8 @@ class GitCLITests(GitFixture, TemporaryProject):
         self.assertEqual([item['changeSetId'] for item in links['changeSets']], [change])
         self.assertEqual(links['changeSets'][0]['links'], traced['gitLinks'])
         self.assertEqual(json.loads(self.execute('git', 'links', '--node', 'n_missing').stdout)['changeSets'], [])
-        self.execute('git', 'links', code=2)
-        self.execute('git', 'links', change, '--node', node_id, code=2)
+        self.execute('git', 'links', code=64)
+        self.execute('git', 'links', change, '--node', node_id, code=64)
 
     def test_guard_ci_runs_the_merge_gate_in_a_managed_project_and_validate_alone_otherwise(self):
         """An unmanaged project's workflow is the validate step alone, byte for byte as before; a managed one adds the

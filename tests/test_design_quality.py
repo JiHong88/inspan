@@ -301,7 +301,7 @@ class QualityConnectionsTests(QualityCase):
         with project_lock(self.project):
             result = subprocess.run([sys.executable, str(ROOT / 'tests' / 'run_module.py'), 'inspan', 'quality',
                 '--project', str(self.project), '--wait', '0'], capture_output=True, text=True, timeout=15)
-        self.assertEqual(result.returncode, 2)
+        self.assertEqual(result.returncode, 75)
         self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         before = self.check()
         transaction = self.crash_after(self.prepared(), 1)

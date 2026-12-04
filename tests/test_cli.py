@@ -193,12 +193,12 @@ class InitTests(TemporaryProject):
         ]
         for process in processes:
             process.communicate(timeout=30)
-        self.assertEqual(sorted(p.returncode for p in processes), [0, 2])
+        self.assertEqual(sorted(p.returncode for p in processes), [0, 75])
         self.assertEqual(validate_project(self.store, quiet=True), ([], []))
 
     def test_init_uses_the_core_gate_even_before_model_exists(self):
         with project_lock(self.store):
-            result = self.execute("init", code=2)
+            result = self.execute("init", code=75)
         self.assertEqual(json.loads(result.stderr)["error"]["code"], "STORE_BUSY")
         self.assertFalse(self.store.exists())
 
@@ -329,7 +329,7 @@ class ImpactReviewCLITests(TemporaryProject):
         path, request = self.request()
         with project_lock(self.store):
             for args in (('show', self.source_id), ('record', path), ('prepare', self.source_id, self.consumer)):
-                result = self.execute('--wait', '0', 'impact-review', *args, code=2)
+                result = self.execute('--wait', '0', 'impact-review', *args, code=75)
                 self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         self.execute('impact-review', 'record', path)
         request['assessment']['reason'] = 'Concurrent competing report'
@@ -416,7 +416,7 @@ class AgentContextCLITests(TemporaryProject):
             self.assertEqual(context['content'][node_id], json.loads(self.execute('get', node_id).stdout)['content'])
         self.execute('agent', 'context', view_id, '--max-chars', '10', code=2)
         with project_lock(self.store):
-            locked = self.execute('--wait', '0', 'agent', 'context', view_id, code=2)
+            locked = self.execute('--wait', '0', 'agent', 'context', view_id, code=75)
         self.assertEqual(json.loads(locked.stderr)['error']['code'], 'STORE_BUSY')
 
     def test_missing_project_view_and_invalid_arguments_have_no_automatic_fallback(self):
@@ -428,7 +428,7 @@ class AgentContextCLITests(TemporaryProject):
             with self.subTest(arguments=arguments):
                 result = self.execute('agent', 'context', *arguments, code=2)
                 self.assertEqual(json.loads(result.stderr)['error']['code'], 'INVALID_INPUT')
-        self.execute('agent', 'context', code=2)
+        self.execute('agent', 'context', code=64)
         self.assertEqual(read_snapshot(self.store), before)
         self.assertEqual(json.loads(self.execute('agent', 'show', 'modeling').stdout)['role'], 'modeling')
 
@@ -466,7 +466,7 @@ class DesignQualityCLITests(TemporaryProject):
         self.assertEqual(report['scope']['semantic'], 'unverified')
         self.assertEqual(read_snapshot(self.store), before)
         with project_lock(self.store):
-            locked = self.execute('--wait', '0', 'quality', code=2)
+            locked = self.execute('--wait', '0', 'quality', code=75)
         self.assertEqual(json.loads(locked.stderr)['error']['code'], 'STORE_BUSY')
 
     def test_warnings_are_read_only_exit_zero_and_resolve_only_after_explicit_design_changes(self):
@@ -1054,7 +1054,7 @@ class CLIJourneyTests(TemporaryProject):
             result = self.execute(*args, code=2)
             self.assertEqual(json.loads(result.stderr)["error"]["code"], expected)
         with project_lock(self.store):
-            result = self.execute("--wait", "0", "log", code=2)
+            result = self.execute("--wait", "0", "log", code=75)
         self.assertEqual(json.loads(result.stderr)["error"]["code"], "STORE_BUSY")
 
     def test_rollback_prepares_then_uses_existing_approval_apply_and_history_commands(self):
@@ -1098,9 +1098,9 @@ class CLIJourneyTests(TemporaryProject):
         self.execute("init")
         unknown = self.execute("rollback", "chg_missing", "--reason", "Inspect source", code=2)
         self.assertEqual(json.loads(unknown.stderr)["error"]["code"], "UNKNOWN_CHANGESET")
-        self.execute("rollback", "chg_missing", code=2)
+        self.execute("rollback", "chg_missing", code=64)
         with project_lock(self.store):
-            result = self.execute("--wait", "0", "rollback", "chg_missing", "--reason", "Inspect source", code=2)
+            result = self.execute("--wait", "0", "rollback", "chg_missing", "--reason", "Inspect source", code=75)
         self.assertEqual(json.loads(result.stderr)["error"]["code"], "STORE_BUSY")
 
     def test_denied_approval_and_stale_prepared_preserve_model(self):
@@ -1340,7 +1340,7 @@ class CLIContractTests(TemporaryProject):
         self.assertEqual(set(compact[0]), set(nodes[0]) & {"id", "key", "layer", "type", "lifecycle", "revision",
                                                            "title", "summary"})
         self.assertEqual(json.loads(self.execute("list", "--summary").stdout), compact)
-        self.execute("list", "--summary", "--details", code=2)
+        self.execute("list", "--summary", "--details", code=64)
         page = json.loads(self.execute("list", "--limit", "3", "--offset", "6", "--details").stdout)
         self.assertEqual({k: v for k, v in page.items() if k != "items"},
                          {"total": 8, "offset": 6, "limit": 3, "hasMore": False})
@@ -1435,7 +1435,7 @@ class CLIContractTests(TemporaryProject):
         for role in ("interview", "modeling", "change-planning", "implementation", "scanner", "common"):
             self.assertTrue((agents / f"{role}.brief.md").is_file(), role)
         # The parts are alternatives: argparse refuses two of them (exit 2, usage on stderr).
-        result = self.execute("agent", "show", "modeling", "--brief", "--toc", code=2)
+        result = self.execute("agent", "show", "modeling", "--brief", "--toc", code=64)
         self.assertIn("not allowed with argument", result.stderr)
 
     def test_project_given_twice_must_agree(self):
@@ -1745,7 +1745,7 @@ class ArtifactCLITests(TemporaryProject):
     def test_reference_cli_uses_shared_cross_process_gate(self):
         before = read_snapshot(self.store)
         with project_lock(self.store):
-            result = self.execute('--wait', '0', 'references', self.consumer, code=2)
+            result = self.execute('--wait', '0', 'references', self.consumer, code=75)
             self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         self.assertEqual(read_snapshot(self.store), before)
 
@@ -1836,7 +1836,7 @@ class ArtifactCLITests(TemporaryProject):
             self.execute('restructure-context', *ids, code=2)
         self.execute('restructure-context', self.consumer, '--out', self.store / 'context.json', code=2)
         with project_lock(self.store):
-            result = self.execute('--wait', '0', 'restructure-context', self.consumer, code=2)
+            result = self.execute('--wait', '0', 'restructure-context', self.consumer, code=75)
             self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         self.assertEqual(read_snapshot(self.store), before)
 
@@ -1961,7 +1961,7 @@ class ArtifactCLITests(TemporaryProject):
     def test_observation_cli_uses_shared_cross_process_gate(self):
         with project_lock(self.store):
             for action in ('record', 'show'):
-                result = self.execute('--wait','0','artifact-observation',action,self.artifact_id,code=2)
+                result = self.execute('--wait','0','artifact-observation',action,self.artifact_id,code=75)
                 self.assertEqual(json.loads(result.stderr)['error']['code'], 'STORE_BUSY')
         self.assertFalse((self.store / 'artifact-observations').exists())
 

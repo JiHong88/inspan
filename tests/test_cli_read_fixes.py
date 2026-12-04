@@ -112,7 +112,7 @@ class GuessedCommandTests(unittest.TestCase):
         err = io.StringIO()
         with redirect_stderr(err), redirect_stdout(io.StringIO()), self.assertRaises(SystemExit) as stop:
             cli.main(['--project', str(self.store), *args])
-        self.assertEqual(stop.exception.code, 2)
+        self.assertEqual(stop.exception.code, 64)
         return err.getvalue()
 
     def test_get_reads_view_ids_takes_details_and_points_other_ids_to_their_command(self):
@@ -242,7 +242,7 @@ class ExternalCommandParsingTests(unittest.TestCase):
             with self.subTest(prefix=prefix), redirect_stderr(io.StringIO()) as error:
                 with self.assertRaises(SystemExit) as raised:
                     cli.parser().parse_args([*prefix, '--unknown', 'value', '--', 'python', '-m', 'unittest'])
-                self.assertEqual(raised.exception.code, 2)
+                self.assertEqual(raised.exception.code, 64)
                 self.assertIn('unrecognized arguments: --unknown', error.getvalue())
 
     def test_a_first_separator_after_command_words_is_still_consumed(self):

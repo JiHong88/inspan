@@ -216,7 +216,7 @@ class ReadWaitTests(CLICase):
         self.assertEqual(self.inspan('get', 'n_feat_012')['id'], 'n_feat_012')
         self.hold_write(0.5)
         status, _, err = run('--project', self.project, '--wait', '0', 'get', 'n_feat_012')
-        self.assertEqual((status, json.loads(err)['error']['code']), (2, 'STORE_BUSY'))
+        self.assertEqual((status, json.loads(err)['error']['code']), (75, 'STORE_BUSY'))
 
     def test_only_reads_get_the_default_wait(self):
         parse = cli.parser().parse_args

@@ -149,7 +149,7 @@ class ObservationBatchTests(ObservationCase):
                                            capture_output=True, text=True, encoding='utf-8', timeout=60)
         refused = run('record', self.aid)
         self.assertEqual((refused.returncode, json.loads(refused.stderr)['error']['code']), (2, 'DESIGN_CHANGE_UNACKNOWLEDGED'))
-        self.assertEqual(run('record', self.aid, '--impact-review', 'ir_' + 'a' * 32, '--reason', 'x').returncode, 2,
+        self.assertEqual(run('record', self.aid, '--impact-review', 'ir_' + 'a' * 32, '--reason', 'x').returncode, 64,
                          'the two flags are exclusive')
         unknown = run('record', self.aid, '--impact-review', 'ir_' + 'a' * 32)
         self.assertEqual((unknown.returncode, json.loads(unknown.stderr)['error']['code']), (2, 'UNKNOWN_IMPACT_REVIEW'))

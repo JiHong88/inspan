@@ -1143,7 +1143,7 @@ class KeySchemeTests(MergeCase):
             self.assertEqual(validate_project(Path(temp) / '.inspan', quiet=True)[0], [])
             with redirect_stderr(io.StringIO()), self.assertRaises(SystemExit) as caught:
                 cli.main(['init', str(Path(temp) / 'other'), '--key-scheme', 'random'])
-            self.assertEqual(caught.exception.code, 2)
+            self.assertEqual(caught.exception.code, 64)
             self.assertFalse((Path(temp) / 'other' / '.inspan').exists())
 
 

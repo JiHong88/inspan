@@ -104,6 +104,8 @@ inspan change design/title-required.proposal.json
 | 1 | Proposal error | Correct the reported field, reference, or content |
 | 2 | Compile, prepare, apply, or work-file error | Follow the specific error and resumption instructions |
 | 5 | Applied, with some failed observations | Investigate observations without repeating the applied change |
+| 75 | Another Inspan process held the project (`STORE_BUSY`); nothing was applied | Run the same command again |
+| 64 | Usage error: unknown option or missing argument | Read the printed usage and `hint:` line |
 
 Under the default person decider, the AI does not manufacture a person's approval.
 A changed request hash requires renewed review. A rejected request needs a new Proposal name;

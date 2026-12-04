@@ -74,7 +74,7 @@ class DelegationRuleTests(unittest.TestCase):
                 'A file nobody reported is not `authored`',
                 # 5. parallel sessions
                 'Name your own draft, never delete or submit a draft you did not write, submit with `--wait 30`, '
-                'and on `STORE_BUSY` run the command again (exit 2: nothing was applied',
+                'and on `STORE_BUSY` run the command again (exit 75: nothing was applied',
                 # 6. the gate
                 'in the main checkout, after every delegated agent has finished and its work is merged',
                 # 7. files that are not code
@@ -239,7 +239,7 @@ class DelegationFactTests(PresetJourney):
         self.execute('implementation-check', alpha, '--suggest-out', draft, '--file', 'src/alpha.py', '--file',
                      'tests/test_alpha.py', code=1)
         with project_lock(self.store):  # another session holds the store
-            busy = self.execute('change', draft, '--observe', code=2)
+            busy = self.execute('change', draft, '--observe', code=75)
         self.assertEqual(json.loads(busy.stderr)['error']['code'], 'STORE_BUSY')
         self.assertEqual(json.loads(self.execute('artifacts', '--details').stdout), [], 'nothing was applied')
         self.execute('change', draft, '--observe', '--wait', '30')

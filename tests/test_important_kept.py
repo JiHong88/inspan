@@ -273,7 +273,7 @@ class KeepCommandTests(KeptJourney):
                          'INVALID_INPUT')
         self.assertEqual(self.error('important', 'keep', 'n_missing_node', '--path', '/content/description', '--asked', ASKED,
                                     '--reason', 'kept'), 'INVALID_INPUT')  # no such Node
-        self.execute('important', 'keep', self.key(), '--path', '/content/description', '--by', 'x', code=2)
+        self.execute('important', 'keep', self.key(), '--path', '/content/description', '--by', 'x', code=64)
         self.assertEqual(self.records(), [])
         self.assertEqual(read_snapshot(self.store), before)
 

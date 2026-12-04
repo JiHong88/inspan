@@ -352,7 +352,7 @@ class BulkCLITests(TemporaryProject):
                      ('bulk', 'scan', self.directory / 'missing')):
             result = self.execute(*args, code=2)
             self.assertIn('"code"', result.stdout + result.stderr)
-        self.execute('bulk', 'scan', folder, '--project', self.directory, code=2)
+        self.execute('bulk', 'scan', folder, '--project', self.directory, code=64)
         self.execute('bulk', 'scan', folder, '--max-files', '1', code=2)
 
     def test_scan_folder_inside_managed_store_is_refused(self):
