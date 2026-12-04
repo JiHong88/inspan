@@ -30,7 +30,7 @@ their instructions from `agents/` and `adapters/`, not from this file.
 | `intake/` | input work documents and the bulk-input ledger (`ledger_*`) |
 | `ai/` | host adapters, role context, Claude Code hook |
 | `report/` | View renderer, design-status report, open items, quality, layout, color tokens |
-| `cli/` | `main.py` builds the parser (console script `inspan.cli.main:main`); one module per command family |
+| `cli/` | `main.py` builds the parser; console script `inspan.cli.entry:main` answers the PreToolUse guard hook before importing it; one module per command family |
 | `gui/` | local HTTP server, read API, review/approval writes, `static/*.mjs` browser modules |
 
 `schemas/`, `agents/`, `adapters/` and `docs/` sit at the repository root and ship as package data

@@ -391,7 +391,7 @@ Proposal과 repair 연산(`replace_*`, `discard_*`, `restore_journal_*`, `rekey_
 | `intake/` | `intake`, `ledger`(`ledger_core`, `ledger_records`, `ledger_inflight`, `ledger_progress`, `ledger_sources`, `ledger_drift`, `ledger_find`, `ledger_fork`), `source_report` | 모델 밖 입력 작업 문서와 대량 입력 장부, 골격 발췌·scan 상태·AI 판단 전달 |
 | `ai/` | `agent_adapter`, `agent_context`, `claude_hook`, `claude_guard` | host AI 지침 연결(`init --adapter`의 순차 설치 포함), 역할 문맥, Claude Code hook과 승인·저장소 가드 |
 | `report/` | `view_renderer`, `generated_docs`, `renderer`, `text`, `tokens`, `design_overview`, `design_quality`, `graph_layout`, `open_items`, `scope_gate`, `session_start` | View 문서와 생성 문서, 설계 점검 보고서, 공용 집계, 레이아웃, 색 토큰, 품질 조언, 남은 일과 작업 범위 게이트, 세션 시작 묶음. 남은 작업(`activity`)과 AI 활동 알림(`notifications`)을 별도 집계한다. |
-| `cli/` | `main`, `common`, `setup`, `intake`, `bulk`, `apply`, `check`, `finish`, `fix`, `history`, `query`, `loop_mode`, `render`, `answers`, `audit` | 명령 파싱과 명령별 실행. 콘솔 스크립트는 `inspan.cli.main:main`. `finish --include-change`는 실제 실행 전 관련 변경의 검증 범위를 고정한다. |
+| `cli/` | `entry`, `main`, `common`, `setup`, `intake`, `bulk`, `apply`, `check`, `finish`, `fix`, `history`, `query`, `loop_mode`, `render`, `answers`, `audit` | 명령 파싱과 명령별 실행. 콘솔 스크립트는 `inspan.cli.entry:main`(PreToolUse 가드 hook만 바로 답하고 나머지는 `main.main`으로). `finish --include-change`는 실제 실행 전 관련 변경의 검증 범위를 고정한다. |
 | `gui/` | `server`, `api`, `overview`, `find`, `focus`, `lens`, `reach`, `source`, `history`, `search`, `steps`, `structure`, `review`, `sessions`, `pending`, `approve`, `deferred`, `export`, `static/*` | 로컬 HTTP 서버, 읽기 API, 연결·전체 플로우·업무 단계·구조·검토 탭, 승인 대기 카드, 문서 저장, 브라우저 모듈 |
 
 의존 방향은 대체로 `cli`·`gui` → `report`·`intake`·`code`·`ai` → `core`다. 예외로 `core.artifact_observation`이 함수 안에서
